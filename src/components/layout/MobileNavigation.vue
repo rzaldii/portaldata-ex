@@ -52,11 +52,10 @@ function isActive(to: string): boolean {
         v-for="link in navLinks"
         :key="link.to"
         :to="link.to"
-        class="block px-4 py-3 text-sm font-medium rounded-lg transition-colors"
-        :class="isActive(link.to)
-          ? 'text-primary-700 bg-primary-50 dark:bg-primary-950/40'
-          : 'hover:bg-[var(--bg-surface)]'"
-        :style="{ color: isActive(link.to) ? undefined : 'var(--text-secondary)' }"
+        class="block px-4 py-3 text-sm text-white font-medium rounded-lg"
+        :class="isActive(link.to) 
+          ? 'text-white bg-primary-600'
+          : 'text-white hover:bg-primary-600'"
         @click="closeMobile"
       >
         {{ link.name }}

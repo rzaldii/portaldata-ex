@@ -1,0 +1,224 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Primary - Marun */
+  --color-primary-50: #fdf2f4;
+  --color-primary-100: #fce7ea;
+  --color-primary-200: #f9d0d7;
+  --color-primary-300: #f4a9b6;
+  --color-primary-400: #ec7a90;
+  --color-primary-500: #df4d6d;
+  --color-primary-600: #c62d55;
+  --color-primary-700: #a82145;
+  --color-primary-800: #7a1a34;
+  --color-primary-900: #651a2f;
+  --color-primary-950: #3a0917;
+
+  /* Surface colors */
+  --color-surface-50: #f8f9fa;
+  --color-surface-100: #f1f3f5;
+  --color-surface-200: #e9ecef;
+  --color-surface-300: #dee2e6;
+  --color-surface-400: #ced4da;
+  --color-surface-500: #adb5bd;
+  --color-surface-600: #868e96;
+  --color-surface-700: #495057;
+  --color-surface-800: #343a40;
+  --color-surface-900: #212529;
+  --color-surface-950: #0d1117;
+
+  /* Semantic */
+  --color-success: #2b9348;
+  --color-success-light: #d8f3dc;
+  --color-warning: #c77f00;
+  --color-warning-light: #fef3c7;
+  --color-error: #d00000;
+  --color-error-light: #fee2e2;
+
+  /* Radius */
+  --radius-btn: 8px;
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --radius-badge: 6px;
+  --radius-modal: 12px;
+
+  /* Font */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* Animation */
+  --animate-fade-up: fade-up 0.45s ease-out both;
+  --animate-count-up: count-up 0.6s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes count-up {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+
+/* ─── Base ────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Light mode (default) ────────────────────────── */
+
+:root {
+  --bg: #ffffff;
+  --bg-surface: #f8f9fa;
+  --bg-surface-2: #f1f3f5;
+  --text: #1a1a2e;
+  --text-secondary: #495057;
+  --text-muted: #868e96;
+  --border: #dee2e6;
+  --border-hover: var(--color-primary-700);
+  --navbar-bg: rgba(255, 255, 255, 0.85);
+  --card-bg: #ffffff;
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --skeleton-base: #e9ecef;
+  --skeleton-shine: #f1f3f5;
+  --table-stripe: #f8f9fa;
+  --footer-bg: #1a1a2e;
+  --footer-text: #e9ecef;
+}
+
+/* ─── Dark mode ───────────────────────────────────── */
+
+.dark {
+  --bg: #0d1117;
+  --bg-surface: #161b22;
+  --bg-surface-2: #1c2333;
+  --text: #e6edf3;
+  --text-secondary: #b1bac4;
+  --text-muted: #7d8590;
+  --border: #30363d;
+  --border-hover: var(--color-primary-500);
+  --navbar-bg: rgba(13, 17, 23, 0.85);
+  --card-bg: #161b22;
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.15);
+  --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2);
+  --skeleton-base: #21262d;
+  --skeleton-shine: #30363d;
+  --table-stripe: #161b22;
+  --footer-bg: #1a1a2e;
+  --footer-text: #e9ecef;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ─── Skeleton animation ──────────────────────────── */
+
+@keyframes skeleton-pulse {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+.skeleton {
+  background: var(--skeleton-base);
+  animation: skeleton-pulse 1.8s ease-in-out infinite;
+  border-radius: var(--radius-card);
+}
+
+/* ─── Scroll reveal ───────────────────────────────── */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.45s ease-out, transform 0.45s ease-out;
+}
+
+.reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── Leaflet overrides ───────────────────────────── */
+
+.leaflet-container {
+  font-family: var(--font-sans) !important;
+  border-radius: var(--radius-card);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--card-shadow) !important;
+}
+
+/* ─── Scrollbar ───────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}

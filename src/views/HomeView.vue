@@ -47,7 +47,7 @@ function getCategoryName(categoryId: string): string {
   <div>
     <!-- Hero Section -->
     <section
-      class="pt-16 pb-16 md:pt-4 md:pb-24"
+      class="pt-12 pb-16 md:pt-4 md:pb-24"
       :style="{
         backgroundColor: 'var(--bg)',
         backgroundImage: `url('/images/hero-bg.png')`,

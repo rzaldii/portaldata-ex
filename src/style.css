@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Primary - Marun */
+  /* Primary Maroon */
   --color-primary-50: #fdf2f4;
   --color-primary-100: #fce7ea;
   --color-primary-200: #f9d0d7;

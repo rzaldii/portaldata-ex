@@ -125,7 +125,7 @@ function getCategoryName(categoryId: string): string {
           </div>
         </ScrollReveal>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <ScrollReveal v-for="(cat, i) in categories" :key="cat.id">
+          <ScrollReveal v-for="(cat) in categories" :key="cat.id">
             <RouterLink :to="`/dataset?category=${cat.slug}`">
               <BaseCard hoverable clickable>
                 <div class="flex flex-col items-center text-center py-2">

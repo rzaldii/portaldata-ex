@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue'
-import DemoDataNotice from '@/components/common/DemoDataNotice.vue'
+// import DemoDataNotice from '@/components/common/DemoDataNotice.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import UmkmMap from '@/components/dashboard/UmkmMap.vue'

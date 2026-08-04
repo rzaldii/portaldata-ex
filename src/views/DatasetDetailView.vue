@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue'
-import DemoDataNotice from '@/components/common/DemoDataNotice.vue'
+// import DemoDataNotice from '@/components/common/DemoDataNotice.vue'
 import BaseBadge from '@/components/base/BaseBadge.vue'
 import DatasetSummary from '@/components/dataset/DatasetSummary.vue'
 import DatasetTabs from '@/components/dataset/DatasetTabs.vue'

@@ -47,9 +47,9 @@ function getCategoryImage(categoryId: string): string {
   return categories.find(c => c.id === categoryId)?.image || ''
 } 
 
-function getDashboardImage(id: string): string {
-  return dashboards.find(c => c.id === id)?.imageUrl || '/images/dashboards/sebaran-umkm.png'
-}
+// function getDashboardImage(id: string): string {
+//   return dashboards.find(c => c.id === id)?.imageUrl || '/images/dashboards/sebaran-umkm.png'
+// }
 </script>
 
 <template>

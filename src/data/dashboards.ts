@@ -9,6 +9,7 @@ export const dashboards: Dashboard[] = [
       'Visualisasi sebaran lokasi dan kategori UMKM menggunakan peta interaktif.',
     indicatorCount: 4,
     route: '/dashboard/sebaran-umkm',
+    imageUrl: '/images/dashboards/sebaran-umkm.png',
   },
   {
     id: 'dash-2',
@@ -18,5 +19,6 @@ export const dashboards: Dashboard[] = [
       'Visualisasi tren dan perbandingan harga beberapa komoditas.',
     indicatorCount: 6,
     route: '/dashboard/harga-komoditas',
+    imageUrl: '/images/dashboards/harga-komoditas.jpg',
   },
 ]

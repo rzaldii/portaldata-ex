@@ -88,8 +88,6 @@ function resetFilters() {
       </p>
     </div>
 
-    <DemoDataNotice class="mb-6" />
-
     <!-- Filters -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
       <BaseSelect v-model="filterKecamatan" :options="kecamatanOptions" />

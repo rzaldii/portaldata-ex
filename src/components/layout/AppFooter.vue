@@ -54,13 +54,17 @@ import { RouterLink } from 'vue-router'
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              <span>Jl. Panji No. 158, Kepanjen, Kabupaten Malang</span>
+              <a href="https://maps.app.goo.gl/v4TETxP3oUJMmCo6A" target="_blank">
+                Jl. Agus Salim, Kiduldalem, Kec. Klojen, Kota Malang, Jawa Timur 65143
+              </a>
             </li>
             <li class="flex items-start gap-2">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
-              <span>info@portaldata.malangkab.go.id</span>
+              <a href="https://kominfo.malangkab.go.id" target="_blank">
+                kominfo.malangkab.go.id
+              </a>
             </li>
           </ul>
         </div>
@@ -69,10 +73,10 @@ import { RouterLink } from 'vue-router'
       <!-- Bottom -->
       <div class="mt-10 pt-6" style="border-top: 1px solid rgba(255,255,255,0.1);">
         <p class="text-xs mb-3 px-3 py-2 rounded-lg" style="background: rgba(255,255,255,0.05); color: var(--footer-text);">
-          PortalData saat ini merupakan prototype. Seluruh data yang ditampilkan digunakan untuk keperluan demonstrasi dan bukan data resmi Pemerintah Kabupaten Malang.
+          PortalData saat ini merupakan prototype. Seluruh data yang ditampilkan digunakan untuk keperluan demonstrasi dan bukan data resmi Diskominfo Kabupaten Malang.
         </p>
         <p class="text-xs text-center" style="color: var(--footer-text);">
-          &copy; 2024 PortalData — Pemerintah Kabupaten Malang (Prototype)
+          &copy; 2026 PortalData - Tim Magang Diskominfo Kabupaten Malang (Prototype)
         </p>
       </div>
     </div>

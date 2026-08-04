@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue'
-import DemoDataNotice from '@/components/common/DemoDataNotice.vue'
+// import DemoDataNotice from '@/components/common/DemoDataNotice.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import CommodityTrendChart from '@/components/dashboard/CommodityTrendChart.vue'
@@ -152,8 +152,6 @@ function resetFilters() {
         Visualisasi tren dan perbandingan harga beberapa komoditas.
       </p>
     </div>
-
-    <DemoDataNotice class="mb-6" />
 
     <!-- Filters -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">

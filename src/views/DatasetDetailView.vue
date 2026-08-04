@@ -74,7 +74,6 @@ onMounted(() => {
       <div class="mb-6">
         <div class="flex flex-wrap items-center gap-2 mb-3">
           <BaseBadge variant="primary">{{ categoryName }}</BaseBadge>
-          <BaseBadge variant="warning">Data Demonstrasi</BaseBadge>
         </div>
         <h1 class="text-2xl md:text-3xl font-bold mb-3" style="color: var(--text);">{{ dataset.title }}</h1>
         <p class="text-sm mb-4" style="color: var(--text-secondary);">{{ dataset.description }}</p>
@@ -91,8 +90,6 @@ onMounted(() => {
           <span>Frekuensi: {{ dataset.frequency }}</span>
         </div>
       </div>
-
-      <DemoDataNotice class="mb-6" />
 
       <!-- Summary Stats -->
       <DatasetSummary :statistics="dataset.summaryStatistics" />

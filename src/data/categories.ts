@@ -7,6 +7,7 @@ export const categories: Category[] = [
     slug: 'kesehatan',
     datasetCount: 2,
     icon: 'health',
+    image: '/images/categories/health.png',
   },
   {
     id: 'cat-2',
@@ -14,6 +15,7 @@ export const categories: Category[] = [
     slug: 'pendidikan',
     datasetCount: 1,
     icon: 'education',
+    image: '/images/categories/education.png',
   },
   {
     id: 'cat-3',
@@ -21,6 +23,7 @@ export const categories: Category[] = [
     slug: 'pertanian',
     datasetCount: 2,
     icon: 'agriculture',
+    image: '/images/categories/agriculture.png',
   },
   {
     id: 'cat-4',
@@ -28,6 +31,7 @@ export const categories: Category[] = [
     slug: 'pangan',
     datasetCount: 1,
     icon: 'food',
+    image: '/images/categories/food.png',
   },
   {
     id: 'cat-5',
@@ -35,6 +39,7 @@ export const categories: Category[] = [
     slug: 'ekonomi-dan-umkm',
     datasetCount: 2,
     icon: 'economy',
+    image: '/images/categories/economy.png',
   },
   {
     id: 'cat-6',
@@ -42,6 +47,7 @@ export const categories: Category[] = [
     slug: 'lingkungan-hidup',
     datasetCount: 2,
     icon: 'environment',
+    image: '/images/categories/environment.png',
   },
   {
     id: 'cat-7',
@@ -49,6 +55,7 @@ export const categories: Category[] = [
     slug: 'kependudukan',
     datasetCount: 2,
     icon: 'population',
+    image: '/images/categories/population.png',
   },
   {
     id: 'cat-8',
@@ -56,5 +63,6 @@ export const categories: Category[] = [
     slug: 'komunikasi-dan-informatika',
     datasetCount: 1,
     icon: 'communication',
+    image: '/images/categories/communication.png',
   },
 ]

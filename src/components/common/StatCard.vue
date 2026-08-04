@@ -18,16 +18,12 @@ const { displayValue } = useCountUp(targetValue, isVisible)
 <template>
   <div
     ref="el"
-    class="text-center p-5 rounded-xl transition-all duration-300 reveal"
+    class="bg-white/30 text-[#1a1a2e] border border-white/50 shadow-xl backdrop-blur-xs hover:bg-white/60 active:bg-white/50 text-center p-4  rounded-xl transition-all duration-300 reveal"
     :class="{ revealed: isVisible }"
-    :style="{
-      backgroundColor: 'var(--bg-surface)',
-      border: '1px solid var(--border)',
-    }"
   >
-    <div class="text-3xl font-bold text-primary-700 mb-1">
+    <div class="text-2xl font-bold mb-1" style="color: var(--text);">
       {{ displayValue }}<span v-if="suffix" class="text-lg ml-0.5">{{ suffix }}</span>
     </div>
-    <div class="text-sm font-medium" style="color: var(--text-secondary);">{{ label }}</div>
+    <div class="text-xs font-medium" style="color: var(--text-secondary);">{{ label }}</div>
   </div>
 </template>

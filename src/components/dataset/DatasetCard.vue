@@ -12,6 +12,10 @@ function getCategoryName(id: string): string {
   return categories.find(c => c.id === id)?.name || ''
 }
 
+function getCategoryImage(id: string): string {
+  return categories.find(c => c.id === id)?.image || '/images/categories/economy.png'
+}
+
 function getAgencyName(id: string): string {
   return agencies.find(a => a.id === id)?.name || ''
 }
@@ -24,14 +28,9 @@ function formatDate(dateStr: string): string {
 <template>
   <RouterLink :to="`/dataset/${dataset.slug}`">
     <BaseCard hoverable clickable>
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div
-          class="w-full sm:w-32 h-24 shrink-0 rounded-lg flex items-center justify-center"
-          :style="{ backgroundColor: 'var(--bg-surface-2)' }"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" style="color: var(--text-muted);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
-          </svg>
+      <div class="flex gap-2 items-center">
+        <div class="w-20 h-20 md:w-24 md:h-24 p-4 shrink-0 rounded-lg flex items-center justify-center">
+          <img :src="getCategoryImage(dataset.categoryId)" alt="Category">
         </div>
         <div class="min-w-0 flex-1">
           <h3 class="text-base font-semibold mb-2 line-clamp-2" style="color: var(--text);">{{ dataset.title }}</h3>

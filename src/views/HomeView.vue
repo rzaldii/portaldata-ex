@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import ScrollReveal from '@/components/common/ScrollReveal.vue'
-import StatCard from '@/components/common/StatCard.vue'
+// import StatCard from '@/components/common/StatCard.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { categories } from '@/data/categories'
@@ -13,26 +13,26 @@ const latestDatasets = datasets.slice().sort((a, b) => new Date(b.releaseDate).g
 const features = [
   { title: 'Mudah Diakses', desc: 'Data terbuka yang dapat diakses oleh siapa saja, kapan saja, dan di mana saja melalui perangkat apapun.' },
   { title: 'Data Terstruktur', desc: 'Setiap dataset memiliki metadata yang mempermudah pemahaman konteks dan penggunaan data.' },
-  { title: 'Visualisasi Dinamis', desc: 'Grafik dan dashboard interaktif membantu memahami pola dan tren data secara visual.' },
+  { title: 'Visualisasi Dinamis', desc: 'Grafik dan dashboard interaktif dapat membantu mempermudah dalam memahami pola dan tren data secara visual.' },
   { title: 'Format Terbuka', desc: 'Data tersedia dalam format CSV dan Excel yang dapat diolah dengan berbagai perangkat lunak.' },
   { title: 'Responsif', desc: 'Tampilan yang menyesuaikan di semua ukuran layar, dari desktop hingga perangkat mobile.' },
   { title: 'Mudah Dipahami', desc: 'Antarmuka yang intuitif dan informasi yang disajikan dengan bahasa yang mudah dipahami.' },
 ]
 
-const categoryIcons: Record<string, string> = {
-  health: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
-  education: 'M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z',
-  agriculture: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064',
-  food: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z',
-  economy: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6',
-  environment: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064',
-  population: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
-  communication: 'M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.858 15.355-5.858 21.213 0',
-}
+// const categoryIcons: Record<string, string> = {
+//   health: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
+//   education: 'M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z',
+//   agriculture: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064',
+//   food: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z',
+//   economy: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6',
+//   environment: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064',
+//   population: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
+//   communication: 'M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.858 15.355-5.858 21.213 0',
+// }
 
-function getCategoryIcon(icon: string): string {
-  return categoryIcons[icon] || categoryIcons['economy']
-}
+// function getCategoryIcon(icon: string): string {
+//   return categoryIcons[icon] || categoryIcons['economy'] 
+// }
 
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -41,6 +41,10 @@ function formatDate(dateStr: string): string {
 function getCategoryName(categoryId: string): string {
   return categories.find(c => c.id === categoryId)?.name || ''
 }
+
+function getCategoryImage(categoryId: string): string {
+  return categories.find(c => c.id === categoryId)?.image || ''
+} 
 </script>
 
 <template>
@@ -85,14 +89,14 @@ function getCategoryName(categoryId: string): string {
               </RouterLink>
 
               <RouterLink to="/dashboard">
-                <BaseButton variant="another" size="lg">
+                <BaseButton variant="glass" size="lg">
                   Lihat Dashboard
                 </BaseButton>
               </RouterLink>
             </div>
           </div>
 
-          <div class="hidden md:flex items-center justify-center p-12">
+          <div class="hidden md:flex md:flex-col items-center justify-center p-12">
             <img
               src="/images/hero-data.png"
               alt="PortalData"
@@ -104,7 +108,7 @@ function getCategoryName(categoryId: string): string {
     </section>
 
     <!-- Stats Section -->
-    <section class="py-12" :style="{ backgroundColor: 'var(--bg-surface)' }">
+    <!-- <section class="py-12" :style="{ backgroundColor: 'var(--bg-surface)' }">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
           <StatCard :value="12" label="Dataset" />
@@ -113,7 +117,7 @@ function getCategoryName(categoryId: string): string {
           <StatCard :value="2" label="Dashboard" />
         </div>
       </div>
-    </section>
+    </section> -->
 
     <!-- Categories Section -->
     <section class="py-16" :style="{ backgroundColor: 'var(--bg)' }">
@@ -128,14 +132,9 @@ function getCategoryName(categoryId: string): string {
           <ScrollReveal v-for="(cat) in categories" :key="cat.id">
             <RouterLink :to="`/dataset?category=${cat.slug}`">
               <BaseCard hoverable clickable>
-                <div class="flex flex-col items-center text-center py-2">
-                  <div
-                    class="w-12 h-12 rounded-xl flex items-center justify-center mb-3"
-                    :style="{ backgroundColor: 'var(--color-primary-50)' }"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-primary-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round" :d="getCategoryIcon(cat.icon)" />
-                    </svg>
+                <div class="flex flex-col items-center text-center py-3">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-2">
+                    <img :src="getCategoryImage(cat.id)" alt="Category">
                   </div>
                   <h3 class="text-sm font-semibold mb-1" style="color: var(--text);">{{ cat.name }}</h3>
                   <p class="text-xs" style="color: var(--text-muted);">{{ cat.datasetCount }} dataset</p>
@@ -165,14 +164,9 @@ function getCategoryName(categoryId: string): string {
           <ScrollReveal v-for="ds in latestDatasets" :key="ds.id">
             <RouterLink :to="`/dataset/${ds.slug}`">
               <BaseCard hoverable clickable>
-                <div class="flex gap-4">
-                  <div
-                    class="w-20 h-20 md:w-28 md:h-20 shrink-0 rounded-lg flex items-center justify-center"
-                    :style="{ backgroundColor: 'var(--bg-surface-2)' }"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" style="color: var(--text-muted);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
-                    </svg>
+                <div class="flex gap-2 items-center">
+                  <div class="w-20 h-20 md:w-24 md:h-24 p-4 shrink-0 rounded-lg flex items-center justify-center">
+                    <img :src="getCategoryImage(ds.categoryId)" alt="Category">
                   </div>
                   <div class="min-w-0 flex-1">
                     <h3 class="text-sm font-semibold mb-1.5 line-clamp-2" style="color: var(--text);">{{ ds.title }}</h3>
@@ -180,7 +174,7 @@ function getCategoryName(categoryId: string): string {
                     <p class="text-xs" style="color: var(--text-muted);">{{ formatDate(ds.releaseDate) }}</p>
                   </div>
                 </div>
-              </BaseCard>
+              </BaseCard> 
             </RouterLink>
           </ScrollReveal>
         </div>
@@ -238,7 +232,7 @@ function getCategoryName(categoryId: string): string {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <ScrollReveal v-for="(feat, i) in features" :key="i">
             <BaseCard>
-              <div class="flex items-start gap-4">
+              <div class="flex items-center p-4 gap-4">
                 <div
                   class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
                   :style="{ backgroundColor: 'var(--color-primary-50)' }"

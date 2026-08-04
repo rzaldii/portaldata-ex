@@ -4,6 +4,7 @@ export interface Category {
   slug: string
   datasetCount: number
   icon: string
+  image: string
 }
 
 export interface Agency {

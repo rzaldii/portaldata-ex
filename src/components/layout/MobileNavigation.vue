@@ -52,7 +52,7 @@ function isActive(to: string): boolean {
         v-for="link in navLinks"
         :key="link.to"
         :to="link.to"
-        class="block px-4 py-3 text-sm text-white font-medium rounded-lg"
+        class="block px-4 py-3 text-sm text-white font-medium rounded-lg bg-primary-700 transition-colors"
         :class="isActive(link.to) 
           ? 'text-white bg-primary-600'
           : 'text-white hover:bg-primary-600'"

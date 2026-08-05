@@ -198,7 +198,7 @@ function getCategoryImage(categoryId: string): string {
             <p class="text-sm md:text-base" style="color: var(--text-secondary);">Visualisasi data interaktif untuk analisis mendalam</p>
           </div>
         </ScrollReveal>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-2 md:grid-cols-2 gap-4 md:gap-6">
           <ScrollReveal v-for="dash in dashboards" :key="dash.id">
             <DashboardCard :dashboard="dash" />
           </ScrollReveal>

@@ -119,7 +119,7 @@ const breadcrumbs = [
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 mb-8">
     <AppBreadcrumb :items="breadcrumbs" />
 
     <div class="mb-6">

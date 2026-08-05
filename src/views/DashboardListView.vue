@@ -11,7 +11,7 @@ const breadcrumbs = [
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 mb-8">
     <AppBreadcrumb :items="breadcrumbs" />
 
     <div class="mb-8">
@@ -21,7 +21,7 @@ const breadcrumbs = [
       </p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="grid grid-cols-2 md:grid-cols-2 gap-4 md:gap-6">
       <ScrollReveal v-for="dash in dashboards" :key="dash.id">
         <DashboardCard :dashboard="dash" />
       </ScrollReveal>

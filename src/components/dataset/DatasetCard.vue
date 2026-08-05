@@ -32,7 +32,7 @@ function formatDate(dateStr: string): string {
         <div class="w-20 h-20 md:w-24 md:h-24 p-4 shrink-0 rounded-lg flex items-center justify-center">
           <img :src="getCategoryImage(dataset.categoryId)" alt="Category">
         </div>
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0 flex-1 py-2 pr-2">
           <h3 class="text-base font-semibold mb-2 line-clamp-2" style="color: var(--text);">{{ dataset.title }}</h3>
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs" style="color: var(--text-muted);">
             <span class="inline-flex items-center gap-1">

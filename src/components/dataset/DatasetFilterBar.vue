@@ -70,7 +70,7 @@ const hasActiveFilters = computed(() =>
       placeholder="Cari dataset..."
       :icon="true"
     />
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3">
       <BaseSelect
         :model-value="category"
         @update:model-value="emit('update:category', $event)"

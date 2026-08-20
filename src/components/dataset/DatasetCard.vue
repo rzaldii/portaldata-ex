@@ -27,14 +27,14 @@ function formatDate(dateStr: string): string {
 
 <template>
   <RouterLink :to="`/dataset/${dataset.slug}`">
-    <BaseCard hoverable clickable>
+    <BaseCard hoverable clickable> 
       <div class="flex gap-2 items-center">
-        <div class="w-20 h-20 md:w-24 md:h-24 p-4 shrink-0 rounded-lg flex items-center justify-center">
+        <div class="w-20 h-20 md:w-30 md:h-30 p-4 shrink-0 rounded-lg flex items-center justify-center">
           <img :src="getCategoryImage(dataset.categoryId)" alt="Category">
         </div>
         <div class="min-w-0 flex-1 py-2 pr-2">
-          <h3 class="text-base font-semibold mb-2 line-clamp-2" style="color: var(--text);">{{ dataset.title }}</h3>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs" style="color: var(--text-muted);">
+          <h3 class="text-base md:text-xl font-semibold mb-2 line-clamp-2" style="color: var(--text);">{{ dataset.title }}</h3>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs md:text-sm" style="color: var(--text-muted);">
             <span class="inline-flex items-center gap-1">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />

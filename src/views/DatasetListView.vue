@@ -142,7 +142,7 @@ const breadcrumbs = [
 
     <template v-else>
       <div v-if="paginatedDatasets.length > 0">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-1 gap-4 mb-6">
           <DatasetCard v-for="ds in paginatedDatasets" :key="ds.id" :dataset="ds" />
         </div>
 

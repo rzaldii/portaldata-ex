@@ -100,9 +100,9 @@ const tabs = [
 
 const categoryName = computed(() => '');
 
-const agencyName = computed(
-  () => dataset.value?.summaryStatistics.find((s) => s.label === 'OPD')?.value ?? ''
-);
+// const agencyName = computed(
+//   () => dataset.value?.summaryStatistics.find((s) => s.label === 'OPD')?.value ?? ''
+// );
 
 function formatDate(date: string) {
   return new Date(date).toLocaleDateString('id-ID', {

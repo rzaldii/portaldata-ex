@@ -17,6 +17,8 @@ export function mapDataset(item: ApiDataset): Dataset {
 
     agencyId: '',
 
+    sumberData: item.sumberData,
+
     releaseDate: `${item.tahun}-01-01`,
 
     updatedAt: `${item.tahun}-01-01`,
@@ -29,13 +31,18 @@ export function mapDataset(item: ApiDataset): Dataset {
 
     summaryStatistics: [
       {
-        label: 'Tahun',
-        value: item.tahun,
+        label: 'ID',
+        value: item.id,
       },
 
       {
         label: 'Sumber Data',
         value: item.sumberData,
+      },
+
+      {
+        label: 'Tahun',
+        value: item.tahun,
       },
 
       {

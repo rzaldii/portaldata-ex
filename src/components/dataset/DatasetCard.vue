@@ -29,7 +29,7 @@ function formatDate(dateStr: string): string {
   <RouterLink :to="`/dataset/${dataset.slug}`">
     <BaseCard hoverable clickable> 
       <div class="flex gap-2 items-center">
-        <div class="w-20 h-20 md:w-30 md:h-30 p-4 shrink-0 rounded-lg flex items-center justify-center">
+        <div class="w-20 h-20 md:w-28 md:h-28 p-3 md:p-4 md:ml-2 shrink-0 rounded-lg flex items-center justify-center">
           <img :src="getCategoryImage(dataset.categoryId)" alt="Category">
         </div>
         <div class="min-w-0 flex-1 py-2 pr-2">

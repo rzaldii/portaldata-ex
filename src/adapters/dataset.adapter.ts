@@ -1,0 +1,69 @@
+import type { Dataset } from '@/types';
+import type { ApiDataset } from '@/api/dataset.api';
+
+export function mapDataset(item: ApiDataset): Dataset {
+  return {
+    id: String(item.id),
+
+    slug: item.slug,
+
+    title: item.judul,
+
+    summary: `Dataset tahun ${item.tahun}`,
+
+    description: item.judul,
+
+    categoryId: '',
+
+    agencyId: '',
+
+    releaseDate: `${item.tahun}-01-01`,
+
+    updatedAt: `${item.tahun}-01-01`,
+
+    frequency: 'Tahunan',
+
+    availableYears: [Number(item.tahun)],
+
+    isDemo: false,
+
+    summaryStatistics: [
+      {
+        label: 'Tahun',
+        value: item.tahun,
+      },
+
+      {
+        label: 'Sumber Data',
+        value: item.sumberData,
+      },
+
+      {
+        label: 'OPD',
+        value: item.opd,
+      },
+    ],
+
+    metadata: {
+      kode: '',
+
+      nama: item.judul,
+
+      ukuran: '',
+
+      satuan: '',
+
+      produsenData: item.sumberData,
+
+      bidangUrusan: '',
+
+      frekuensi: 'Tahunan',
+    },
+
+    columns: [],
+
+    chartConfig: {
+      type: 'bar',
+    },
+  };
+}

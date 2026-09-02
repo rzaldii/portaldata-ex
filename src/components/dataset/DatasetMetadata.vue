@@ -13,19 +13,11 @@ const { downloadMetadataPDF } = useDownload()
 const metadataFields: { key: keyof MetadataItem; label: string }[] = [
   { key: 'kode', label: 'Kode' },
   { key: 'nama', label: 'Nama' },
-  { key: 'konsep', label: 'Konsep' },
-  { key: 'definisi', label: 'Definisi' },
-  { key: 'metodeRumusPerhitungan', label: 'Metode/Rumus Perhitungan' },
   { key: 'ukuran', label: 'Ukuran' },
   { key: 'satuan', label: 'Satuan' },
-  { key: 'klasifikasi', label: 'Klasifikasi' },
-  { key: 'topik', label: 'Topik' },
-  { key: 'subTopik', label: 'Sub Topik' },
-  { key: 'interpretasi', label: 'Interpretasi' },
   { key: 'produsenData', label: 'Produsen Data' },
   { key: 'bidangUrusan', label: 'Bidang Urusan' },
   { key: 'frekuensi', label: 'Frekuensi' },
-  { key: 'kodeSdsn', label: 'Kode SDSN' },
 ]
 
 function handleDownloadPDF() {

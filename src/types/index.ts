@@ -22,19 +22,11 @@ export interface SummaryStatistic {
 export interface MetadataItem {
   kode: string
   nama: string
-  konsep: string
-  definisi: string
-  metodeRumusPerhitungan: string
   ukuran: string
   satuan: string
-  klasifikasi: string
-  topik: string
-  subTopik: string
-  interpretasi: string
   produsenData: string
   bidangUrusan: string
   frekuensi: string
-  kodeSdsn: string
 }
 
 export interface ColumnDef {

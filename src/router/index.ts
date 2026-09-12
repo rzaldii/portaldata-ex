@@ -1,14 +1,14 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router';
 
-const comingSoonView = () => import('@/views/ComingSoonView.vue')
+const comingSoonView = () => import('@/views/ComingSoonView.vue');
 
 const router = createRouter({
   history: createWebHistory(),
 
   scrollBehavior(_to, _from, savedPosition) {
-    if (savedPosition) return savedPosition
+    if (savedPosition) return savedPosition;
 
-    return { top: 0 }
+    return { top: 0 };
   },
 
   routes: [
@@ -83,6 +83,14 @@ const router = createRouter({
       },
     },
     {
+      path: '/umkm',
+      name: 'umkm',
+      component: comingSoonView,
+      meta: {
+        title: 'UMKM',
+      },
+    },
+    {
       path: '/jadwal-kegiatan',
       name: 'schedule',
       component: comingSoonView,
@@ -110,6 +118,6 @@ const router = createRouter({
       component: () => import('@/views/NotFoundView.vue'),
     },
   ],
-})
+});
 
-export default router
+export default router;

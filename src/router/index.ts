@@ -56,8 +56,6 @@ const router = createRouter({
         title: 'Infografis',
       },
     },
-
-    // Services
     {
       path: '/permohonan',
       name: 'request',
@@ -80,14 +78,6 @@ const router = createRouter({
       component: comingSoonView,
       meta: {
         title: 'Publikasi',
-      },
-    },
-    {
-      path: '/umkm',
-      name: 'umkm',
-      component: comingSoonView,
-      meta: {
-        title: 'UMKM',
       },
     },
     {

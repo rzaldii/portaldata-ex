@@ -27,8 +27,8 @@ const navLinks = [
     to: '/publikasi',
   },
   {
-    name: 'UMKM',
-    to: '/umkm',
+    name: 'Jadwal Kegiatan',
+    to: '/jadwal-kegiatan',
   },
 ]
 

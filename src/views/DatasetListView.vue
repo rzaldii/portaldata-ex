@@ -31,7 +31,7 @@ async function fetchDatasets() {
       tahun: year.value,
     });
 
-    datasets.value = response.data.map(mapDataset);
+    datasets.value = response.data.map((item) => mapDataset(item));
 
     totalItems.value = response.meta.total;
   } catch (error) {

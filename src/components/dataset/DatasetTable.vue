@@ -73,48 +73,42 @@ function handleDownloadExcel() {
 <template>
   <div>
     <div class="flex flex-col sm:flex-row gap-3 mb-4">
-      <BaseInput
-        v-model="search"
-        placeholder="Cari dalam tabel..."
-        :icon="true"
-        class="flex-1"
-      />
+      <BaseInput v-model="search" placeholder="Cari dalam tabel..." :icon="true" class="flex-1" />
       <div class="flex gap-2">
-        <BaseButton variant="outline" size="sm" @click="handleDownloadCSV">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          CSV
+        <BaseButton variant="outline" class="bg-blue-400 hover:bg-blue-500 text-white" size="sm"
+          @click="handleDownloadCSV">
+          <img src="/images/csv.png" class="w-6 h-6" alt="Download CSV">
+          <span class="text-white">CSV</span>
         </BaseButton>
-        <BaseButton variant="outline" size="sm" @click="handleDownloadExcel">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          Excel
+        <BaseButton variant="outline" class="bg-green-400 hover:bg-green-500 text-white" size="sm"
+          @click="handleDownloadExcel">
+          <img src="/images/excel.png" class="w-6 h-6" alt="Download Excel">
+          <span class="text-white">Excel</span>
         </BaseButton>
       </div>
     </div>
 
     <div class="overflow-x-auto rounded-xl" :style="{ border: '1px solid var(--border)' }">
-      <table class="w-full text-sm">
+      <table class="w-full text-sm border-collapse">
         <thead>
-          <tr :style="{ backgroundColor: 'var(--bg-surface)' }">
-            <th
-              v-for="col in columns"
-              :key="col.key"
-              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap"
-              :style="{ color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }"
+          <tr class="divide-x divide-surface-300 dark:divide-surface-800">
+            <th v-for="col in columns" :key="col.key"
+              class="px-4 py-3 text-left text-sm font-semibold uppercase tracking-wider whitespace-nowrap bg-primary-700 text-white"
+              :style="{ borderBottom: '1px solid var(--border)' }"
               :class="col.sortable ? 'cursor-pointer select-none hover:text-primary-700' : ''"
-              @click="col.sortable && toggleSort(col.key)"
-            >
+              @click="col.sortable && toggleSort(col.key)">
               <span class="inline-flex items-center gap-1">
                 {{ col.label }}
                 <template v-if="col.sortable">
-                  <svg v-if="sortKey === col.key" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" :d="sortDir === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'" />
+                  <svg v-if="sortKey === col.key" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      :d="sortDir === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'" />
                   </svg>
-                  <svg v-else xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                  <svg v-else xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 opacity-30" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
                   </svg>
                 </template>
               </span>
@@ -122,21 +116,13 @@ function handleDownloadExcel() {
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="(row, i) in paginatedRows"
-            :key="i"
-            class="transition-colors"
-            :style="{
+          <tr v-for="(row, i) in paginatedRows" :key="i"
+            class="transition-colors divide-x divide-surface-300 dark:divide-surface-800" :style="{
               backgroundColor: i % 2 === 1 ? 'var(--table-stripe)' : 'transparent',
               borderBottom: '1px solid var(--border)',
-            }"
-          >
-            <td
-              v-for="col in columns"
-              :key="col.key"
-              class="px-4 py-3 whitespace-nowrap"
-              :style="{ color: 'var(--text)' }"
-            >
+            }">
+            <td v-for="col in columns" :key="col.key" class="px-4 py-3 whitespace-nowrap"
+              :style="{ color: 'var(--text)' }">
               {{ row[col.key] }}
             </td>
           </tr>
@@ -145,12 +131,8 @@ function handleDownloadExcel() {
     </div>
 
     <div class="mt-4">
-      <BasePagination
-        v-model:current-page="page"
-        v-model:per-page="perPage"
-        :total-items="filteredRows.length"
-        :per-page-options="[10, 20, 50, 100]"
-      />
+      <BasePagination v-model:current-page="page" v-model:per-page="perPage" :total-items="filteredRows.length"
+        :per-page-options="[10, 20, 50, 100]" />
     </div>
   </div>
 </template>

@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue';
-import BaseBadge from '@/components/base/BaseBadge.vue';
+// import BaseBadge from '@/components/base/BaseBadge.vue';
 import DatasetSummary from '@/components/dataset/DatasetSummary.vue';
 import DatasetTabs from '@/components/dataset/DatasetTabs.vue';
 import DatasetTable from '@/components/dataset/DatasetTable.vue';
@@ -45,7 +45,9 @@ async function fetchDataset() {
 
     metadata.value = mapMetadata(metadataResponse.data);
 
-    dataset.value = mapDataset(detailResponse.data);
+    const totalRows = tableResponse.data?.total ?? tableResponse.data?.rows?.length ?? 0;
+
+    dataset.value = mapDataset(detailResponse.data, totalRows);
 
     rows.value = tableResponse.data.rows;
 
@@ -98,11 +100,7 @@ const tabs = [
   //  }
 ];
 
-const categoryName = computed(() => '');
-
-// const agencyName = computed(
-//   () => dataset.value?.summaryStatistics.find((s) => s.label === 'OPD')?.value ?? ''
-// );
+// const categoryName = computed(() => '');
 
 function formatDate(date: string) {
   return new Date(date).toLocaleDateString('id-ID', {
@@ -126,13 +124,13 @@ onMounted(fetchDataset);
 
       <!-- Header -->
       <div class="mb-6">
-        <div class="flex flex-wrap items-center gap-2 mb-3">
+        <!-- <div class="flex flex-wrap items-center gap-2 mb-3">
           <BaseBadge variant="primary">{{ categoryName }}</BaseBadge>
-        </div>
+        </div> -->
         <h1 class="text-2xl md:text-3xl font-bold mb-3" style="color: var(--text)">
           {{ dataset.title }}
         </h1>
-        <p class="text-sm mb-4" style="color: var(--text-secondary)">{{ dataset.description }}</p>
+        <!-- <p class="text-sm mb-4" style="color: var(--text-secondary)">{{ dataset.description }}</p> -->
 
         <div class="flex flex-wrap gap-x-6 gap-y-2 text-xs" style="color: var(--text-muted)">
           <span class="inline-flex items-center gap-1.5">

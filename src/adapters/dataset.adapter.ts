@@ -1,7 +1,7 @@
 import type { Dataset } from '@/types';
 import type { ApiDataset } from '@/api/dataset.api';
 
-export function mapDataset(item: ApiDataset): Dataset {
+export function mapDataset(item: ApiDataset, totalRows?: number): Dataset {
   return {
     id: String(item.id),
 
@@ -46,8 +46,8 @@ export function mapDataset(item: ApiDataset): Dataset {
       },
 
       {
-        label: 'OPD',
-        value: item.opd,
+        label: 'Total Data',
+        value: typeof totalRows === 'number' ? totalRows.toLocaleString('id-ID') : 0,
       },
     ],
 

@@ -13,7 +13,7 @@ export const datasets: Dataset[] = [
     releaseDate: '2024-06-15',
     updatedAt: '2024-06-15',
     frequency: 'Tahunan',
-    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
     isDemo: true,
     summaryStatistics: [
       { label: 'Total Data', value: 7 },
@@ -56,7 +56,7 @@ export const datasets: Dataset[] = [
     releaseDate: '2024-05-10',
     updatedAt: '2024-05-10',
     frequency: 'Tahunan',
-    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
     isDemo: true,
     summaryStatistics: [
       { label: 'Total Data', value: 7 },
@@ -99,7 +99,7 @@ export const datasets: Dataset[] = [
     releaseDate: '2024-04-20',
     updatedAt: '2024-04-20',
     frequency: 'Tahunan',
-    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
     isDemo: true,
     summaryStatistics: [
       { label: 'Total Data', value: 7 },
@@ -142,7 +142,7 @@ export const datasets: Dataset[] = [
     releaseDate: '2024-03-15',
     updatedAt: '2024-03-15',
     frequency: 'Tahunan',
-    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
     isDemo: true,
     summaryStatistics: [
       { label: 'Total Data', value: 7 },
@@ -185,7 +185,7 @@ export const datasets: Dataset[] = [
     releaseDate: '2024-07-01',
     updatedAt: '2024-07-01',
     frequency: 'Tahunan',
-    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
     isDemo: true,
     summaryStatistics: [
       { label: 'Total Data', value: 7 },
@@ -228,7 +228,7 @@ export const datasets: Dataset[] = [
     releaseDate: '2024-08-01',
     updatedAt: '2024-08-01',
     frequency: 'Tahunan',
-    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
     isDemo: true,
     summaryStatistics: [
       { label: 'Total Data', value: 7 },
@@ -271,7 +271,7 @@ export const datasets: Dataset[] = [
     releaseDate: '2024-02-28',
     updatedAt: '2024-02-28',
     frequency: 'Tahunan',
-    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
     isDemo: true,
     summaryStatistics: [
       { label: 'Total Data', value: 7 },
@@ -314,7 +314,7 @@ export const datasets: Dataset[] = [
     releaseDate: '2024-01-20',
     updatedAt: '2024-01-20',
     frequency: 'Tahunan',
-    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    availableYears: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
     isDemo: true,
     summaryStatistics: [
       { label: 'Total Data', value: 7 },
@@ -357,7 +357,7 @@ export const datasets: Dataset[] = [
     releaseDate: '2024-06-01',
     updatedAt: '2024-06-01',
     frequency: 'Bulanan',
-    availableYears: [2023, 2024],
+    availableYears: [2023, 2024, 2025, 2026],
     isDemo: true,
     summaryStatistics: [
       { label: 'Total Data', value: 24 },
@@ -402,7 +402,7 @@ export const datasets: Dataset[] = [
     releaseDate: '2024-06-01',
     updatedAt: '2024-06-01',
     frequency: 'Bulanan',
-    availableYears: [2023, 2024],
+    availableYears: [2023, 2024, 2025, 2026],
     isDemo: true,
     summaryStatistics: [
       { label: 'Total Data', value: 24 },
@@ -447,7 +447,7 @@ export const datasets: Dataset[] = [
     releaseDate: '2024-07-15',
     updatedAt: '2024-07-15',
     frequency: 'Bulanan',
-    availableYears: [2023, 2024],
+    availableYears: [2023, 2024, 2025, 2026],
     isDemo: true,
     summaryStatistics: [
       { label: 'Total Data', value: 36 },
@@ -492,7 +492,7 @@ export const datasets: Dataset[] = [
     releaseDate: '2024-05-20',
     updatedAt: '2024-05-20',
     frequency: 'Tahunan',
-    availableYears: [2023, 2024],
+    availableYears: [2023, 2024, 2025, 2026],
     isDemo: true,
     summaryStatistics: [
       { label: 'Total Data', value: 48 },

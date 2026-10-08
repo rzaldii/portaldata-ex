@@ -13,6 +13,7 @@ const props = defineProps<{
   agency: string
   year: string
   sort: string
+  years?: number[]
 }>()
 
 const emit = defineEmits<{
@@ -35,8 +36,16 @@ const agencyOptions = computed(() => [
 ])
 
 const yearOptions = computed(() => {
+  const currentYear = Math.max(new Date().getFullYear(), 2026)
+  const minYear = 2017
   const years = new Set<number>()
-  datasets.forEach(d => d.availableYears.forEach(y => years.add(y)))
+  for (let y = currentYear; y >= minYear; y--) {
+    years.add(y)
+  }
+  datasets.forEach(d => d.availableYears?.forEach(y => years.add(y)))
+  if (props.years && props.years.length > 0) {
+    props.years.forEach(y => years.add(y))
+  }
   const sorted = Array.from(years).sort((a, b) => b - a)
   return [
     { value: '', label: 'Semua Tahun' },

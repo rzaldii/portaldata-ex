@@ -37,6 +37,8 @@ export async function getDatasets(params?: {
   tahun?: string;
 
   opd?: string;
+
+  sort?: string;
 }) {
   const response = await apiClient.get<DatasetListResponse>('/datasets', {
     params,

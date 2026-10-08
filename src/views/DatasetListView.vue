@@ -23,12 +23,10 @@ async function fetchDatasets() {
 
     const response = await getDatasets({
       page: page.value,
-
       perPage: perPage.value,
-
       search: q.value,
-
       tahun: year.value,
+      sort: sort.value,
     });
 
     datasets.value = response.data.map((item) => mapDataset(item));
@@ -53,13 +51,20 @@ const page = ref(1);
 const perPage = ref(15);
 const isLoading = ref(true);
 
-watch([page, perPage, q, year], async () => {
+watch([page, perPage, q, year, sort], async () => {
   await fetchDatasets();
 });
 
 // Sync from URL on mount
 onMounted(async () => {
   q.value = (route.query.q as string) || '';
+  category.value = (route.query.category as string) || '';
+  agency.value = (route.query.agency as string) || '';
+  year.value = (route.query.year as string) || '';
+  sort.value = (route.query.sort as string) || 'latest';
+  if (route.query.page) {
+    page.value = parseInt(route.query.page as string, 10) || 1;
+  }
 
   await fetchDatasets();
 });
@@ -108,16 +113,28 @@ const filteredDatasets = computed(() => {
 
   switch (sort.value as SortOrder) {
     case 'latest':
-      result.sort((a, b) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime());
+      result.sort((a, b) => {
+        const yearDiff = Number(b.availableYears[0] || 0) - Number(a.availableYears[0] || 0);
+        if (yearDiff !== 0) return yearDiff;
+        const timeDiff = new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime();
+        if (timeDiff !== 0) return timeDiff;
+        return Number(b.id) - Number(a.id);
+      });
       break;
     case 'oldest':
-      result.sort((a, b) => new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime());
+      result.sort((a, b) => {
+        const yearDiff = Number(a.availableYears[0] || 0) - Number(b.availableYears[0] || 0);
+        if (yearDiff !== 0) return yearDiff;
+        const timeDiff = new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime();
+        if (timeDiff !== 0) return timeDiff;
+        return Number(a.id) - Number(b.id);
+      });
       break;
     case 'az':
-      result.sort((a, b) => a.title.localeCompare(b.title));
+      result.sort((a, b) => a.title.localeCompare(b.title, 'id'));
       break;
     case 'za':
-      result.sort((a, b) => b.title.localeCompare(a.title));
+      result.sort((a, b) => b.title.localeCompare(a.title, 'id'));
       break;
   }
 

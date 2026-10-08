@@ -13,7 +13,7 @@ function getCategoryName(id: string): string {
 }
 
 function getCategoryImage(id: string): string {
-  return categories.find(c => c.id === id)?.image || '/images/categories/economy.png'
+  return categories.find(c => c.id === id)?.image || '/images/categories/notes.png'
 }
 
 // function getAgencyName(id: string): string {

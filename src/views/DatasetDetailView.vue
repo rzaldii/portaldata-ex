@@ -2,66 +2,62 @@
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue';
-// import BaseBadge from '@/components/base/BaseBadge.vue';
+import BaseButton from '@/components/base/BaseButton.vue';
 import DatasetSummary from '@/components/dataset/DatasetSummary.vue';
 import DatasetTabs from '@/components/dataset/DatasetTabs.vue';
 import DatasetTable from '@/components/dataset/DatasetTable.vue';
-import DatasetMetadata from '@/components/dataset/DatasetMetadata.vue';
-// import DatasetChart from '@/components/dataset/DatasetChart.vue'
+import DatasetMetadataKegiatan from '@/components/dataset/DatasetMetadataKegiatan.vue';
+import DatasetMetadataVariabel from '@/components/dataset/DatasetMetadataVariabel.vue';
+import DatasetMetadataIndikator from '@/components/dataset/DatasetMetadataIndikator.vue';
 import LoadingState from '@/components/common/LoadingState.vue';
 import ErrorState from '@/components/common/ErrorState.vue';
 import { getDatasetDetail, getDatasetTable } from '@/api/dataset.api';
 import { mapDataset } from '@/adapters/dataset.adapter';
-import type { Dataset } from '@/types';
-import { getDatasetMetadata } from '@/api/dataset.api';
-import { mapMetadata } from '@/adapters/metadata.adapter';
 import { generateChartConfig } from '@/adapters/chart.adapter';
+import { getMetadataTemplate } from '@/data/metadataTemplate';
+import { useDownload } from '@/composables/useDownload';
+import type { Dataset, FullMetadata } from '@/types';
+
+type TabId = 'tabel' | 'kegiatan' | 'variabel' | 'indikator';
 
 const route = useRoute();
-
-const activeTab = ref<'tabel' | 'metadata' | 'grafik'>('tabel');
-
+const activeTab = ref<TabId>('tabel');
 const isLoading = ref(true);
-
 const dataset = ref<Dataset | null>(null);
-
 const rows = ref<Record<string, string | number>[]>([]);
-
-const metadata = ref<any>(null);
-
 const chartConfig = ref<any>(null);
+const fullMetadata = ref<FullMetadata | null>(null);
+
+const { downloadFullMetadataPDF } = useDownload();
+
+const isMetadataTabActive = computed(() => ['kegiatan', 'variabel', 'indikator'].includes(activeTab.value));
 
 async function fetchDataset() {
   try {
     const slug = route.params.slug as string;
 
-    const [detailResponse, tableResponse, metadataResponse] = await Promise.all([
+    const [detailResponse, tableResponse] = await Promise.all([
       getDatasetDetail(slug),
-
       getDatasetTable(slug),
-
-      getDatasetMetadata(slug),
     ]);
-
-    metadata.value = mapMetadata(metadataResponse.data);
 
     const totalRows = tableResponse.data?.total ?? tableResponse.data?.rows?.length ?? 0;
 
     dataset.value = mapDataset(detailResponse.data, totalRows);
-
     rows.value = tableResponse.data.rows;
-
     chartConfig.value = generateChartConfig(tableResponse.data.columns);
-
-    // inject columns dari API
 
     if (dataset.value) {
       dataset.value.columns = tableResponse.data.columns;
+      fullMetadata.value = getMetadataTemplate(
+        dataset.value.title,
+        detailResponse.data?.tahun ?? dataset.value.releaseDate?.slice(0, 4) ?? ''
+      );
     }
   } catch (error) {
     console.error(error);
-
     dataset.value = null;
+    fullMetadata.value = null;
   } finally {
     isLoading.value = false;
   }
@@ -72,12 +68,10 @@ const breadcrumbs = computed(() => [
     label: 'Beranda',
     to: '/',
   },
-
   {
     label: 'Dataset',
     to: '/dataset',
   },
-
   {
     label: dataset.value?.title ?? '...',
   },
@@ -85,22 +79,22 @@ const breadcrumbs = computed(() => [
 
 const tabs = [
   {
-    id: 'tabel' as const,
+    id: 'tabel',
     label: 'Tabel',
   },
-
   {
-    id: 'metadata' as const,
+    id: 'kegiatan',
+    label: 'Metadata Kegiatan',
+  },
+  {
+    id: 'variabel',
+    label: 'Metadata Variabel',
+  },
+  {
+    id: 'indikator',
     label: 'Metadata Indikator',
   },
-
-  //  {
-  //   id:'grafik' as const,
-  //   label:'Grafik'
-  //  }
 ];
-
-// const categoryName = computed(() => '');
 
 function formatDate(date: string) {
   return new Date(date).toLocaleDateString('id-ID', {
@@ -108,6 +102,11 @@ function formatDate(date: string) {
     month: 'long',
     year: 'numeric',
   });
+}
+
+function handleDownloadPDF() {
+  if (!fullMetadata.value || !dataset.value) return;
+  downloadFullMetadataPDF(fullMetadata.value, dataset.value.title);
 }
 
 onMounted(fetchDataset);
@@ -124,13 +123,9 @@ onMounted(fetchDataset);
 
       <!-- Header -->
       <div class="mb-6">
-        <!-- <div class="flex flex-wrap items-center gap-2 mb-3">
-          <BaseBadge variant="primary">{{ categoryName }}</BaseBadge>
-        </div> -->
         <h1 class="text-2xl md:text-3xl font-bold mb-3" style="color: var(--text)">
           {{ dataset.title }}
         </h1>
-        <!-- <p class="text-sm mb-4" style="color: var(--text-secondary)">{{ dataset.description }}</p> -->
 
         <div class="flex flex-wrap gap-x-6 gap-y-2 text-xs" style="color: var(--text-muted)">
           <span class="inline-flex items-center gap-1.5">
@@ -150,20 +145,31 @@ onMounted(fetchDataset);
       <!-- Summary Stats -->
       <DatasetSummary :statistics="dataset.summaryStatistics" />
 
-      <!-- Tabs -->
-      <DatasetTabs :active-tab="activeTab" :tabs="tabs"
-        @update:active-tab="activeTab = $event as 'tabel' | 'metadata' | 'grafik'" />
+      <!-- Tabs with Right Action (Download PDF) aligned on Y-axis -->
+      <DatasetTabs :active-tab="activeTab" :tabs="tabs" @update:active-tab="activeTab = $event as TabId">
+        <template #actions>
+          <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="opacity-0 scale-95"
+            enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-100 ease-in"
+            leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
+            <BaseButton v-if="isMetadataTabActive" variant="outline"
+              class="bg-red-500 hover:bg-red-600 text-white px-3 py-2.5 shadow-sm transition-all" size="sm"
+              @click="handleDownloadPDF">
+              <img src="/images/pdf.png" class="w-5 h-5 object-contain" alt="Download PDF" />
+              <span class="text-white font-medium text-xs sm:text-sm">Unduh Semua Metadata (PDF)</span>
+            </BaseButton>
+          </Transition>
+        </template>
+      </DatasetTabs>
 
       <!-- Tab Content -->
       <div>
         <DatasetTable v-if="activeTab === 'tabel'" :rows="rows" :columns="dataset.columns" :title="dataset.title" />
-        <DatasetMetadata v-else-if="activeTab === 'metadata'" :metadata="metadata" :title="dataset.title" />
-        <!-- <DatasetChart
-          v-if="chartConfig && activeTab === 'grafik'"
-          :rows="rows"
-          :chart-config="chartConfig"
-          :title="dataset.title"
-        /> -->
+        <DatasetMetadataKegiatan v-else-if="activeTab === 'kegiatan' && fullMetadata"
+          :kegiatan="fullMetadata.kegiatan" />
+        <DatasetMetadataVariabel v-else-if="activeTab === 'variabel' && fullMetadata"
+          :variabel="fullMetadata.variabel" />
+        <DatasetMetadataIndikator v-else-if="activeTab === 'indikator' && fullMetadata"
+          :indikator="fullMetadata.indikator" />
       </div>
     </template>
   </div>

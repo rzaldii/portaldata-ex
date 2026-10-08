@@ -29,6 +29,123 @@ export interface MetadataItem {
   frekuensi: string;
 }
 
+export interface MetadataKegiatan {
+  blok1: {
+    judulKegiatan: string;
+    tahun: string | number;
+    jenisStatistik: string;
+    caraPengumpulanData: string;
+    sektorKegiatan: string;
+    identitasRekomendasi: string;
+    instansiPenyelenggara: string | {
+      nama: string;
+      alamat?: string;
+      telepon?: string;
+      faksimile?: string;
+      email?: string;
+    };
+  };
+  blok2: {
+    eselon1: string;
+    eselon2: string;
+    penanggungJawabTeknis: string;
+    jabatan: string;
+    alamat: string;
+    telepon: string;
+    faksimile: string;
+    email: string;
+  };
+  blok3: {
+    latarBelakang: string;
+    tujuanKegiatan: string;
+    rencanaJadwal: string | {
+      perencanaan?: string;
+      desain?: string;
+      pengumpulan?: string;
+      pengolahan?: string;
+      analisis?: string;
+      diseminasi?: string;
+      evaluasi?: string;
+    };
+    variabelYangDikumpulkan: string[];
+  };
+  blok4: {
+    frekuensiPenyelenggaraan: string;
+    pelaksanaanKegiatanBerulang: string;
+    tipePengumpulanData: string;
+    cakupanWilayah: string;
+    cakupanKegiatan: string;
+    metodePengumpulanData: string;
+    saranaPengumpulanData: string;
+    unitPengumpulanData: string;
+  };
+  blok5: {
+    ujiCobaSurvey: string;
+    metodePemeriksaanKualitas: string;
+    penyesuaianNonRespon: string;
+    petugasPengumpulanData: string;
+    persyaratanPendidikanTerendah: string;
+    jumlahPetugas: string | {
+      supervisor?: string;
+      enumerator?: string;
+    };
+    pelatihanPetugas: string;
+  };
+  blok6: {
+    tahapanPengolahan: string | {
+      editing?: string;
+      coding?: string;
+      dataEntry?: string;
+      validasi?: string;
+    };
+    metodeAnalisis: string;
+    unitAnalisis: string;
+    tingkatPenyajian: string;
+  };
+  blok7: {
+    produkData: string;
+  };
+}
+
+export interface MetadataVariabelItem {
+  id?: number | string;
+  namaVariabel: string;
+  aliasKode: string;
+  definisi: string;
+  konsep: string;
+  referensi: string;
+  periode: string;
+  ukuran: string;
+  satuan: string;
+  tipeData: string;
+  klasifikasiIsian: string;
+  pertanyaan: string;
+  aturanValidasi: string;
+  aksesUmum: string;
+}
+
+export interface MetadataIndikatorItem {
+  id?: number | string;
+  namaIndikator: string;
+  aliasKode: string;
+  definisi: string;
+  konsep: string;
+  interpretasi: string;
+  metodeRumus: string;
+  ukuran: string;
+  satuan: string;
+  klasifikasiPenyajian: string;
+  indikatorKomposit: string;
+  levelEstimasi: string;
+  aksesUmum: string;
+}
+
+export interface FullMetadata {
+  kegiatan: MetadataKegiatan;
+  variabel: MetadataVariabelItem[];
+  indikator: MetadataIndikatorItem[];
+}
+
 export interface ColumnDef {
   key: string;
   label: string;

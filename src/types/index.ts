@@ -195,7 +195,6 @@ export interface Dashboard {
   slug: string;
   title: string;
   description: string;
-  indicatorCount: number;
   imageUrl?: string;
   route: string;
 }

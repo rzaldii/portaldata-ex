@@ -21,7 +21,7 @@ const breadcrumbs = [
       </p>
     </div>
 
-    <div class="grid grid-cols-2 md:grid-cols-2 gap-4 md:gap-6">
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
       <ScrollReveal v-for="dash in dashboards" :key="dash.id">
         <DashboardCard :dashboard="dash" />
       </ScrollReveal>

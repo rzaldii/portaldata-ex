@@ -46,6 +46,22 @@ const router = createRouter({
       name: 'commodity-dashboard',
       component: () => import('@/views/CommodityDashboardView.vue'),
     },
+    {
+      path: '/dashboard/katalog-produk-umkm',
+      name: 'umkm-catalog',
+      component: () => import('@/views/ComingSoonView.vue'),
+      meta: {
+        title: 'Katalog Produk UMKM',
+      }
+    },
+    {
+      path: '/dashboard/data-stunting',
+      name: 'stunting-dashboard',
+      component: () => import('@/views/ComingSoonView.vue'),
+      meta: {
+        title: 'Data Stunting',
+      }
+    },
 
     // Main Navigation
     {

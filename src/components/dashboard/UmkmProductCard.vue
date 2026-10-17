@@ -45,6 +45,7 @@ function handleClick(url: string) {
         v-if="product.image_url"
         :src="product.image_url"
         :alt="product.product_name"
+        referrerpolicy="no-referrer"
         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
       />
       <div v-else class="w-full h-full flex items-center justify-center" :style="{ color: 'var(--text-muted)' }">
@@ -74,13 +75,13 @@ function handleClick(url: string) {
 
       <!-- Rating and Sold -->
       <div class="flex items-center justify-between mb-3 text-xs" :style="{ color: 'var(--text-muted)' }">
-        <span>{{ renderRating(product.rating) }} {{ product.rating.toFixed(1) }}</span>
-        <span>{{ product.sold_count }}+ terjual</span>
+        <span>{{ renderRating(Number(product.rating)) }} {{ Number(product.rating).toFixed(1) }}</span>
+        <span>{{ Number(product.sold_count) }}+ terjual</span>
       </div>
 
       <!-- Price -->
       <div class="font-semibold text-sm" :style="{ color: 'var(--primary-700)' }">
-        {{ formatPrice(product.price) }}
+        {{ formatPrice(Number(product.price)) }}
       </div>
 
       <!-- Location -->

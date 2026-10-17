@@ -65,8 +65,8 @@ function handleClick(url: string) {
 
       <!-- Rating and Sold -->
       <div class="flex items-center justify-between mb-3 text-xs" :style="{ color: 'var(--text-muted)' }">
-        <span>{{ renderRating(store.rating) }} {{ store.rating.toFixed(1) }}</span>
-        <span>{{ store.sold_count }}+ terjual</span>
+        <span>{{ renderRating(Number(store.rating)) }} {{ Number(store.rating).toFixed(1) }}</span>
+        <span>{{ Number(store.sold_count) }}+ terjual</span>
       </div>
 
       <!-- View Store Button -->

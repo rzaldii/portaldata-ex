@@ -240,9 +240,9 @@ export interface UmkmProduct {
   product_url: string;
   image_url: string | null;
   product_name: string;
-  price: number;
-  rating: number;
-  sold_count: number;
+  price: string;
+  rating: string;
+  sold_count: string;
   location: string | null;
   store_name: string | null;
   marketplace: string;
@@ -255,8 +255,8 @@ export interface UmkmStore {
   store_url: string;
   image_url: string | null;
   store_name: string;
-  rating: number;
-  sold_count: number;
+  rating: string;
+  sold_count: string;
   marketplace: string;
   created_at: string;
   updated_at: string;

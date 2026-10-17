@@ -27,26 +27,6 @@ export interface DatasetListResponse {
   };
 }
 
-export async function getDatasets(params?: {
-  page?: number;
-
-  perPage?: number;
-
-  search?: string;
-
-  tahun?: string;
-
-  opd?: string;
-
-  sort?: string;
-}) {
-  const response = await apiClient.get<DatasetListResponse>('/datasets', {
-    params,
-  });
-
-  return response.data;
-}
-
 export interface DatasetDetailResponse {
   success: boolean;
 
@@ -80,6 +60,26 @@ export interface DatasetTableResponse {
 
     total: number;
   };
+}
+
+export async function getDatasets(params?: {
+  page?: number;
+
+  perPage?: number;
+
+  search?: string;
+
+  tahun?: string;
+
+  opd?: string;
+
+  sort?: string;
+}) {
+  const response = await apiClient.get<DatasetListResponse>('/datasets', {
+    params,
+  });
+
+  return response.data;
 }
 
 export async function getDatasetDetail(slug: string) {

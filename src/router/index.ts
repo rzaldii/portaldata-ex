@@ -49,7 +49,7 @@ const router = createRouter({
     {
       path: '/dashboard/katalog-produk-umkm',
       name: 'umkm-catalog',
-      component: () => import('@/views/ComingSoonView.vue'),
+      component: () => import('@/views/UmkmCatalogView.vue'),
       meta: {
         title: 'Katalog Produk UMKM',
       }

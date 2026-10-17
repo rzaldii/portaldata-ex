@@ -28,13 +28,4 @@ export const dashboards: Dashboard[] = [
     route: '/dashboard/harga-komoditas',
     imageUrl: '/images/dashboards/harga-komoditas.jpg',
   },
-  //   {
-  //   id: 'dash-4',
-  //   slug: 'sebaran-umkm',
-  //   title: 'Dashboard Sebaran UMKM Kabupaten Malang',
-  //   description:
-  //     'Visualisasi sebaran lokasi dan kategori UMKM menggunakan peta interaktif.',
-  //   route: '/dashboard/sebaran-umkm',
-  //   imageUrl: '/images/dashboards/sebaran-umkm.png',
-  // },
 ]

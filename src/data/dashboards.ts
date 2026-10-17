@@ -21,4 +21,14 @@ export const dashboards: Dashboard[] = [
     route: '/dashboard/harga-komoditas',
     imageUrl: '/images/dashboards/harga-komoditas.jpg',
   },
+  {
+    id: 'dash-3',
+    slug: 'katalog-produk-umkm',
+    title: 'Katalog Produk UMKM',
+    description:
+      'Katalog produk dan toko UMKM dari berbagai marketplace.',
+    indicatorCount: 2,
+    route: '/dashboard/katalog-produk-umkm',
+    imageUrl: '/images/dashboards/sebaran-umkm.png',
+  },
 ]

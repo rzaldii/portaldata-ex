@@ -1,3 +1,7 @@
+export type ThemeMode = 'light' | 'dark';
+
+
+// DATASET
 export interface Category {
   id: string;
   name: string;
@@ -190,6 +194,18 @@ export interface DatasetRow {
   rows: Record<string, string | number>[];
 }
 
+export type SortOrder = 'latest' | 'oldest' | 'az' | 'za';
+
+export interface FilterState {
+  q: string;
+  category: string;
+  agency: string;
+  year: string;
+  sort: SortOrder;
+}
+
+
+// DASHBOARD
 export interface Dashboard {
   id: string;
   slug: string;
@@ -220,14 +236,56 @@ export interface CommodityPrice {
   mataUang: string;
 }
 
-export type SortOrder = 'latest' | 'oldest' | 'az' | 'za';
-
-export interface FilterState {
-  q: string;
-  category: string;
-  agency: string;
-  year: string;
-  sort: SortOrder;
+export interface UmkmProduct {
+  id: number;
+  product_url: string;
+  image_url: string | null;
+  product_name: string;
+  price: number;
+  rating: number;
+  sold_count: number;
+  location: string | null;
+  store_name: string | null;
+  marketplace: string;
+  created_at: string;
+  updated_at: string;
 }
 
-export type ThemeMode = 'light' | 'dark';
+export interface UmkmStore {
+  id: number;
+  store_url: string;
+  image_url: string | null;
+  store_name: string;
+  rating: number;
+  sold_count: number;
+  marketplace: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UmkmPagination {
+  total: number;
+  page: number;
+  perPage: number;
+  totalPages: number;
+}
+
+export interface UmkmProductResponse {
+  success: boolean;
+  data: UmkmProduct[];
+  meta: UmkmPagination;
+}
+
+export interface UmkmStoreResponse {
+  success: boolean;
+  data: UmkmStore[];
+  meta: UmkmPagination;
+}
+
+export interface UmkmQuery {
+  page?: number;
+  perPage?: number;
+  search?: string;
+  marketplace?: string;
+  sort?: string;
+}

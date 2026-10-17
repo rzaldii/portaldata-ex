@@ -107,7 +107,7 @@ function resetFilters() {
         <div class="text-xs mt-1" style="color: var(--text-muted);">Kecamatan</div>
       </div>
       <div class="p-4 rounded-xl text-center" :style="{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border)' }">
-        <div class="text-2xl font-bold text-primary-700 text-base">{{ kategoriFavorit }}</div>
+        <div class="text-2xl font-bold text-primary-700">{{ kategoriFavorit }}</div>
         <div class="text-xs mt-1" style="color: var(--text-muted);">Kategori Terbanyak</div>
       </div>
       <div class="p-4 rounded-xl text-center" :style="{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border)' }">

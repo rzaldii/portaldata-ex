@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
 import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
@@ -49,6 +49,15 @@ const storeSort = ref('rating_desc')
 const storePage = ref(1)
 const storePerPage = ref(20)
 
+// Computed: Check if filters are active
+const hasProductFilters = computed(() =>
+  productSearch.value || productMarketplace.value !== 'semua' || productSort.value !== 'rating_desc'
+)
+
+const hasStoreFilters = computed(() =>
+  storeSearch.value || storeMarketplace.value !== 'semua' || storeSort.value !== 'rating_desc'
+)
+
 // Options
 const marketplaceOptions = [
   { value: 'semua', label: 'Semua Marketplace' },
@@ -63,7 +72,7 @@ const sortOptions = [
   { value: 'sold_asc', label: 'Terjual Terendah' },
 ]
 
-const perPageOptions = [20, 40, 60, 80, 100]
+const perPageOptions = [20, 50, 100]
 
 // Fetch Products
 async function fetchProducts() {
@@ -189,51 +198,62 @@ fetchProducts()
     </div>
 
     <!-- Tabs -->
-    <div class="flex gap-2 mb-6" :style="{ borderBottom: '2px solid var(--border)' }">
+    <div class="mb-6 flex gap-0 overflow-x-auto" :style="{ borderBottom: '1px solid var(--border)' }">
       <button
         @click="activeTab = 'products'"
-        class="px-4 py-2 font-medium text-sm transition-colors duration-200"
-        :class="activeTab === 'products' ? 'border-b-2 border-primary-700' : ''"
-        :style="{
-          color: activeTab === 'products' ? 'var(--primary-700)' : 'var(--text-secondary)',
-          marginBottom: '-2px',
-        }"
+        class="px-4 md:px-5 py-3 text-sm font-medium transition-colors relative shrink-0"
+        :class="activeTab === 'products' ? 'text-primary-700' : 'hover:text-primary-700 cursor-pointer'"
+        :style="{ color: activeTab !== 'products' ? 'var(--text-muted)' : undefined }"
       >
         Produk
+        <span
+          v-if="activeTab === 'products'"
+          class="absolute bottom-0 left-2 right-2 h-0.5 bg-primary-700 rounded-full"
+        />
       </button>
       <button
         @click="activeTab = 'stores'"
-        class="px-4 py-2 font-medium text-sm transition-colors duration-200"
-        :class="activeTab === 'stores' ? 'border-b-2 border-primary-700' : ''"
-        :style="{
-          color: activeTab === 'stores' ? 'var(--primary-700)' : 'var(--text-secondary)',
-          marginBottom: '-2px',
-        }"
+        class="px-4 md:px-5 py-3 text-sm font-medium transition-colors relative shrink-0"
+        :class="activeTab === 'stores' ? 'text-primary-700' : 'hover:text-primary-700 cursor-pointer'"
+        :style="{ color: activeTab !== 'stores' ? 'var(--text-muted)' : undefined }"
       >
         Toko
+        <span
+          v-if="activeTab === 'stores'"
+          class="absolute bottom-0 left-2 right-2 h-0.5 bg-primary-700 rounded-full"
+        />
       </button>
     </div>
 
     <!-- Products Tab -->
     <div v-show="activeTab === 'products'">
       <!-- Filters -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-        <BaseInput
-          v-model="productSearch"
-          placeholder="Cari produk atau toko..."
-          :icon="true"
-        />
-        <BaseSelect
-          v-model="productMarketplace"
-          :options="marketplaceOptions"
-        />
-        <BaseSelect
-          v-model="productSort"
-          :options="sortOptions"
-        />
-        <BaseButton variant="outline" @click="resetProductFilters" class="w-full">
-          Reset Filter
-        </BaseButton>
+      <div class="mb-6 space-y-3">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="col-span-2">
+            <BaseInput
+              v-model="productSearch"
+              placeholder="Cari produk atau toko..."
+              :icon="true"
+            />
+          </div>
+          <BaseSelect
+            v-model="productMarketplace"
+            :options="marketplaceOptions"
+          />
+          <BaseSelect
+            v-model="productSort"
+            :options="sortOptions"
+          />
+        </div>
+        <div v-if="hasProductFilters" class="flex justify-end">
+          <BaseButton variant="ghost" size="sm" @click="resetProductFilters">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reset Filter
+          </BaseButton>
+        </div>
       </div>
 
       <!-- Loading -->
@@ -291,23 +311,32 @@ fetchProducts()
     <!-- Stores Tab -->
     <div v-show="activeTab === 'stores'">
       <!-- Filters -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-        <BaseInput
-          v-model="storeSearch"
-          placeholder="Cari nama toko..."
-          :icon="true"
-        />
-        <BaseSelect
-          v-model="storeMarketplace"
-          :options="marketplaceOptions"
-        />
-        <BaseSelect
-          v-model="storeSort"
-          :options="sortOptions"
-        />
-        <BaseButton variant="outline" @click="resetStoreFilters" class="w-full">
-          Reset Filter
-        </BaseButton>
+      <div class="mb-6 space-y-3">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="col-span-2">
+            <BaseInput
+              v-model="storeSearch"
+              placeholder="Cari nama toko..."
+              :icon="true"
+            />
+          </div>
+          <BaseSelect
+            v-model="storeMarketplace"
+            :options="marketplaceOptions"
+          />
+          <BaseSelect
+            v-model="storeSort"
+            :options="sortOptions"
+          />
+        </div>
+        <div v-if="hasStoreFilters" class="flex justify-end">
+          <BaseButton variant="ghost" size="sm" @click="resetStoreFilters">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reset Filter
+          </BaseButton>
+        </div>
       </div>
 
       <!-- Loading -->

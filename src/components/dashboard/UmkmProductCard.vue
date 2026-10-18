@@ -1,22 +1,27 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import type { UmkmProduct } from '@/types'
 import BaseBadge from '@/components/base/BaseBadge.vue'
+import { getFullImageUrl } from '@/utils/image'
 
-defineProps<{
+const props = defineProps<{
   product: UmkmProduct
 }>()
 
-function getMarketplaceColor(marketplace: string): string {
-  const colors: Record<string, string> = {
-    tokopedia: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-    shopee: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-  }
-  return colors[marketplace.toLowerCase()] || 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
+const imageError = ref(false)
+
+function handleImageError() {
+  imageError.value = true
 }
 
-function renderRating(rating: number) {
-  const stars = Math.round(rating)
-  return '⭐'.repeat(Math.min(stars, 5)) + (stars < 5 ? '☆'.repeat(5 - stars) : '')
+function getMarketplaceStyle(marketplace: string): string {
+  const lower = marketplace.toLowerCase()
+  if (lower === 'tokopedia') {
+    return 'background-color: #42b549; color: white;'
+  } else if (lower === 'shopee') {
+    return 'background-color: #ee4d2d; color: white;'
+  }
+  return 'background-color: #6b7280; color: white;'
 }
 
 function formatPrice(price: number): string {
@@ -40,13 +45,15 @@ function handleClick(url: string) {
     }"
   >
     <!-- Image -->
-    <div class="relative h-40 bg-gray-200 dark:bg-gray-700 overflow-hidden">
+    <div class="relative h-50 bg-gray-200 dark:bg-gray-700 overflow-hidden">
       <img
-        v-if="product.image_url"
-        :src="product.image_url"
-        :alt="product.product_name"
+        v-if="props.product.image_url && !imageError"
+        :src="getFullImageUrl(props.product.image_url)"
+        :alt="props.product.product_name"
         referrerpolicy="no-referrer"
+        crossorigin="anonymous"
         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        @error="handleImageError"
       />
       <div v-else class="w-full h-full flex items-center justify-center" :style="{ color: 'var(--text-muted)' }">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -55,9 +62,12 @@ function handleClick(url: string) {
       </div>
       <!-- Marketplace Badge -->
       <div class="absolute top-2 right-2">
-        <BaseBadge :class="getMarketplaceColor(product.marketplace)">
+        <span 
+          class="inline-flex items-center px-2 py-1 text-xs font-medium rounded"
+          :style="getMarketplaceStyle(product.marketplace)"
+        >
           {{ product.marketplace }}
-        </BaseBadge>
+        </span>
       </div>
     </div>
 
@@ -75,7 +85,32 @@ function handleClick(url: string) {
 
       <!-- Rating and Sold -->
       <div class="flex items-center justify-between mb-3 text-xs" :style="{ color: 'var(--text-muted)' }">
-        <span>{{ renderRating(Number(product.rating)) }} {{ Number(product.rating).toFixed(1) }}</span>
+        <div class="flex items-center gap-1">
+          <!-- Star Rating SVG -->
+          <div class="flex items-center">
+            <svg v-for="i in 5" :key="i" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient :id="`star-p-${product.id || String(product.product_name).replace(/[^a-zA-Z0-9]/g, '')}-${i}`">
+                  <stop 
+                    :offset="`${Math.max(0, Math.min(1, Number(product.rating) - (i - 1))) * 100}%`" 
+                    stop-color="#fbbf24"
+                  />
+                  <stop 
+                    :offset="`${Math.max(0, Math.min(1, Number(product.rating) - (i - 1))) * 100}%`" 
+                    stop-color="#d1d5db"
+                  />
+                </linearGradient>
+              </defs>
+              <path 
+                d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" 
+                :fill="`url(#star-p-${product.id || String(product.product_name).replace(/[^a-zA-Z0-9]/g, '')}-${i})`"
+                stroke="#d1d5db"
+                stroke-width="0.5"
+              />
+            </svg>
+          </div>
+          <span>{{ Number(product.rating).toFixed(1) }}</span>
+        </div>
         <span>{{ Number(product.sold_count) }}+ terjual</span>
       </div>
 
@@ -83,11 +118,6 @@ function handleClick(url: string) {
       <div class="font-semibold text-sm" :style="{ color: 'var(--primary-700)' }">
         {{ formatPrice(Number(product.price)) }}
       </div>
-
-      <!-- Location -->
-      <p v-if="product.location" class="text-xs mt-2 truncate" :style="{ color: 'var(--text-muted)' }">
-        📍 {{ product.location }}
-      </p>
     </div>
   </div>
 </template>

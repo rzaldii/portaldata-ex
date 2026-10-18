@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { UmkmProduct } from '@/types'
-import BaseBadge from '@/components/base/BaseBadge.vue'
+// import BaseBadge from '@/components/base/BaseBadge.vue'
 import { getFullImageUrl } from '@/utils/image'
 
 const props = defineProps<{

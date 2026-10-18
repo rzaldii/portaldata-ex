@@ -40,8 +40,14 @@ const navLinks = [
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         <!-- About -->
         <div class="sm:col-span-2 lg:col-span-1">
-          <div class="flex items-center gap-2 mb-4">
+          <div class="flex items-center mb-4 gap-4">
+            <img src="/images/logo/kabupaten-malang.png" class="h-12 w-auto">
+            <img src="/images/logo/kamasuta.png" class="h-12 w-auto">
+            <img src="/images/logo/satu-data-indonesia.png" class="h-12 w-auto">
+          </div>
+          <div class="flex flex-col mb-4">
             <span class="font-bold text-2xl text-white">PortalData</span>
+            <span class="font-bold text-sm text-white">Kab. Malang</span>
           </div>
           <p class="text-sm leading-relaxed" style="color: var(--footer-text);">
             Portal data publik Kabupaten Malang untuk mendukung transparansi, perencanaan, penelitian, dan pengambilan

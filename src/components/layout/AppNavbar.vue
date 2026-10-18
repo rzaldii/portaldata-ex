@@ -121,12 +121,13 @@ onUnmounted(() => {
 
 <template>
   <header class="fixed left-0 right-0 top-0 z-[1000] bg-primary-700 shadow-sm">
-    <nav class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+    <nav class="mx-auto max-w-[1400px] md:py-1 px-4 sm:px-6 lg:px-8">
       <div class="flex h-16 items-center justify-between">
         <!-- Logo -->
-        <RouterLink to="/" class="flex items-center gap-2 text-xl font-bold text-white md:text-2xl"
+        <RouterLink to="/" class="flex flex-col font-bold text-white"
           @click="closeMobile">
-          <span>PortalData</span>
+          <span class="font-bold text-xl md:text-2xl">PortalData</span>
+          <span class="text-xs md:text-sm">Kab. Malang</span>
         </RouterLink>
 
         <!-- Desktop Navigation -->

@@ -34,12 +34,12 @@ const breadcrumbs = [
       </p>
 
       <h2 class="text-lg font-semibold mt-8 mb-3" style="color: var(--text);">Kontak</h2>
-      <p>
-        Untuk pertanyaan terkait kebijakan privasi, silakan hubungi melalui email
-        <a href="mailto:info@portaldata.malangkab.go.id" class="text-primary-700 hover:underline">info@portaldata.malangkab.go.id</a>.
+      <p class="flex flex-col">
+        Untuk pertanyaan terkait kebijakan privasi, silakan hubungi melalui email:
+        <a href="mailto:info@portaldata.malangkab.go.id" class="text-primary-700 hover:underline">kominfo.malangkab.go.id</a>.
       </p>
 
-      <div
+      <!-- <div
         class="mt-8 p-4 rounded-xl text-xs"
         :style="{
           backgroundColor: 'var(--bg-surface)',
@@ -48,7 +48,7 @@ const breadcrumbs = [
         }"
       >
         Dokumen ini merupakan bagian dari prototype dan bukan dokumen resmi.
-      </div>
+      </div> -->
     </div>
   </div>
 </template>

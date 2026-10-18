@@ -35,10 +35,10 @@ const breadcrumbs = [
       <ul class="list-disc pl-5 space-y-2">
         <li><strong style="color: var(--text);">Katalog Dataset</strong> — Pencarian dan filter dataset publik berdasarkan kategori, OPD, dan tahun.</li>
         <li><strong style="color: var(--text);">Detail Dataset</strong> — Tabel interaktif, metadata lengkap, dan grafik visualisasi.</li>
-        <li><strong style="color: var(--text);">Dashboard Interaktif</strong> — Peta sebaran UMKM dan panel harga komoditas.</li>
+        <li><strong style="color: var(--text);">Dashboard Interaktif</strong> — Kumpulan visualisasi dashboard yang tersedia.</li>
         <li><strong style="color: var(--text);">Unduh Data</strong> — Ekspor data dalam format CSV, Excel, dan PDF.</li>
       </ul>
-
+<!-- 
       <div
         class="mt-8 p-4 rounded-xl text-xs"
         :style="{
@@ -48,7 +48,7 @@ const breadcrumbs = [
         }"
       >
         PortalData saat ini merupakan prototype. Seluruh data yang ditampilkan digunakan untuk keperluan demonstrasi dan bukan data resmi Pemerintah Kabupaten Malang.
-      </div>
+      </div> -->
     </div>
   </div>
 </template>

@@ -288,7 +288,7 @@ fetchProducts()
 
       <!-- Products Grid -->
       <template v-else>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mb-6">
           <UmkmProductCard
             v-for="product in productsData"
             :key="product.id"

@@ -18,38 +18,48 @@ const servicesMenu = ref<HTMLElement | null>(null)
 
 const navLinks = [
   {
+    id: 'beranda',
     name: 'Beranda',
     to: '/',
   },
   {
+    id: 'dataset',
     name: 'Dataset',
     to: '/dataset',
   },
   {
+    id: 'dashboard',
     name: 'Dashboard',
     to: '/dashboard',
   },
   {
+    id: 'infografis',
     name: 'Infografis',
     to: '/infografis',
   },
   {
+    id: 'grafik',
     name: 'Grafik',
     to: '/grafik',
   },
   {
+    id: 'publikasi',
     name: 'Publikasi',
     to: '/publikasi',
   },
   {
+    id: 'jadwal',
     name: 'Jadwal Kegiatan',
-    to: '/jadwal-kegiatan',
+    href: 'https://kamasuta.malangkab.go.id/jadwal-public',
+    isExternal: true,
   },
 ]
 
 const showThemeToggle = computed(() => route.path !== '/')
 
-function isActive(to: string): boolean {
+function isActive(to?: string): boolean {
+  if (!to) return false
+
   if (to === '/') {
     return route.path === '/'
   }
@@ -109,12 +119,17 @@ onUnmounted(() => {
 
         <!-- Desktop Navigation -->
         <div class="hidden items-center gap-1 lg:flex">
-          <RouterLink v-for="link in navLinks" :key="link.to" :to="link.to"
-            class="relative rounded-lg px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-600">
-            {{ link.name }}
-
-            <span v-if="isActive(link.to)" class="absolute bottom-0 left-3 right-3 h-0.5 rounded-full bg-white" />
-          </RouterLink>
+          <template v-for="link in navLinks" :key="link.id">
+            <RouterLink v-if="!link.isExternal" :to="link.to!"
+              class="relative rounded-lg px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-600">
+              {{ link.name }}
+              <span v-if="isActive(link.to)" class="absolute bottom-0 left-3 right-3 h-0.5 rounded-full bg-white" />
+            </RouterLink>
+            <a v-else :href="link.href" target="_blank" rel="noopener"
+              class="relative rounded-lg px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-600">
+              {{ link.name }}
+            </a>
+          </template>
         </div>
 
         <!-- Right -->
@@ -144,12 +159,18 @@ onUnmounted(() => {
         enter-to-class="translate-y-0 opacity-100" leave-active-class="transition duration-150 ease-in"
         leave-from-class="translate-y-0 opacity-100" leave-to-class="-translate-y-2 opacity-0">
         <div v-if="isMobileOpen" class="space-y-1 pb-4 pt-2 lg:hidden">
-          <RouterLink v-for="link in navLinks" :key="link.to" :to="link.to"
-            class="block rounded-lg px-4 py-3 text-sm font-medium text-white transition-colors" :class="isActive(link.to)
-              ? 'bg-primary-600'
-              : 'hover:bg-primary-600'" @click="closeMobile">
-            {{ link.name }}
-          </RouterLink>
+          <template v-for="link in navLinks" :key="link.id">
+            <RouterLink v-if="!link.isExternal" :to="link.to!"
+              class="block rounded-lg px-4 py-3 text-sm font-medium text-white transition-colors" :class="isActive(link.to)
+                ? 'bg-primary-600'
+                : 'hover:bg-primary-600'" @click="closeMobile">
+              {{ link.name }}
+            </RouterLink>
+            <a v-else :href="link.href" target="_blank" rel="noopener"
+              class="block rounded-lg px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-primary-600" @click="closeMobile">
+              {{ link.name }}
+            </a>
+          </template>
         </div>
       </transition>
     </nav>

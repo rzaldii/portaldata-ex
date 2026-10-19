@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
+import PageContainer from '@/components/layout/PageContainer.vue'
 import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
@@ -185,7 +186,7 @@ fetchProducts()
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+  <PageContainer>
     <AppBreadcrumb :items="breadcrumbs" />
 
     <div class="mb-6">
@@ -390,5 +391,5 @@ fetchProducts()
         />
       </template>
     </div>
-  </div>
+  </PageContainer>
 </template>

@@ -15,7 +15,7 @@ function getDashboardImage(id: string): string {
 <template>
   <RouterLink :to="dashboard.route">
     <BaseCard hoverable clickable>
-      <div class="h-36 sm:h-48 md:h-64 rounded-t-xl flex items-center justify-center overflow-hidden">
+      <div class="h-36 sm:h-52 md:h-70 w-auto rounded-t-xl flex items-center justify-center overflow-hidden">
         <img :src="getDashboardImage(dashboard.id)" :alt="dashboard.title" class="w-full h-full object-cover rounded-t-xl border-b border-surface-300 dark:border-surface-800" /> 
       </div>
       <div class="px-3 py-3 sm:px-4 sm:py-4">

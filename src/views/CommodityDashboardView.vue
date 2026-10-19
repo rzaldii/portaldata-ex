@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import PageContainer from '@/components/layout/PageContainer.vue'
 import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue'
 // import DemoDataNotice from '@/components/common/DemoDataNotice.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
@@ -143,7 +144,7 @@ function resetFilters() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+  <PageContainer>
     <AppBreadcrumb :items="breadcrumbs" />
 
     <div class="mb-6">
@@ -228,5 +229,5 @@ function resetFilters() {
         </tbody>
       </table>
     </div>
-  </div>
+  </PageContainer>
 </template>

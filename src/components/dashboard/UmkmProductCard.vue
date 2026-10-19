@@ -45,7 +45,7 @@ function handleClick(url: string) {
     }"
   >
     <!-- Image -->
-    <div class="relative h-50 bg-gray-200 dark:bg-gray-700 overflow-hidden">
+    <div class="relative h-56 bg-gray-200 dark:bg-gray-700 overflow-hidden">
       <img
         v-if="props.product.image_url && !imageError"
         :src="getFullImageUrl(props.product.image_url)"

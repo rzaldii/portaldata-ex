@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import PageContainer from '@/components/layout/PageContainer.vue';
 import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue';
 import DatasetFilterBar from '@/components/dataset/DatasetFilterBar.vue';
 import DatasetCard from '@/components/dataset/DatasetCard.vue';
@@ -158,7 +159,7 @@ const breadcrumbs = [{ label: 'Beranda', to: '/' }, { label: 'Katalog Dataset' }
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 mb-8">
+  <PageContainer>
     <AppBreadcrumb :items="breadcrumbs" />
 
     <div class="mb-6">
@@ -188,5 +189,5 @@ const breadcrumbs = [{ label: 'Beranda', to: '/' }, { label: 'Katalog Dataset' }
       <EmptyState v-else message="Tidak ada dataset yang sesuai dengan filter." action-label="Reset Filter"
         @action="resetFilters" />
     </template>
-  </div>
+  </PageContainer>
 </template>

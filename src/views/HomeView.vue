@@ -25,7 +25,7 @@ function formatDatasetCount(value: number): string {
       />
 
       <div
-        class="relative mx-auto max-w-[1400px] px-4 py-5 sm:px-6 md:py-6 lg:px-8"
+        class="relative mx-auto max-w-[1400px] px-4 py-5 sm:px-6 md:py-6 lg:px-12"
       >
         <!-- Compact Heading -->
         <div class="mb-5 flex items-center justify-center">

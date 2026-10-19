@@ -36,7 +36,7 @@ const navLinks = [
 
 <template>
   <footer :style="{ backgroundColor: 'var(--footer-bg)', color: 'var(--footer-text)' }">
-    <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-12">
+    <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-12 py-12">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         <!-- About -->
         <div class="sm:col-span-2 lg:col-span-1">

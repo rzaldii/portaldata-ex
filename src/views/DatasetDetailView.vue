@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
+import PageContainer from '@/components/layout/PageContainer.vue';
 import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue';
 import BaseButton from '@/components/base/BaseButton.vue';
 import DatasetSummary from '@/components/dataset/DatasetSummary.vue';
@@ -113,7 +114,7 @@ onMounted(fetchDataset);
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+  <PageContainer>
     <LoadingState v-if="isLoading" type="detail" />
 
     <ErrorState v-else-if="!dataset" message="Dataset tidak ditemukan." @retry="$router.push('/dataset')" />
@@ -172,5 +173,5 @@ onMounted(fetchDataset);
           :indikator="fullMetadata.indikator" />
       </div>
     </template>
-  </div>
+  </PageContainer>
 </template>

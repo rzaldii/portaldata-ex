@@ -91,7 +91,7 @@ const router = createRouter({
     {
       path: '/publikasi',
       name: 'publications',
-      component: comingSoonView,
+      component: () => import('@/views/PublicationListView.vue'),
       meta: {
         title: 'Publikasi',
       },

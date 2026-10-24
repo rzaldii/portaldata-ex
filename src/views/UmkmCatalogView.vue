@@ -18,7 +18,7 @@ type TabId = 'products' | 'stores'
 const breadcrumbs = [
   { label: 'Beranda', to: '/' },
   { label: 'Dashboard', to: '/dashboard' },
-  { label: 'Katalog Produk UMKM' },
+  { label: 'Katalog Produk UMKM Kabupaten Malang' },
 ]
 
 // Tabs
@@ -191,10 +191,10 @@ fetchProducts()
 
     <div class="mb-6">
       <h1 class="text-2xl md:text-3xl font-bold mb-2" :style="{ color: 'var(--text)' }">
-        Katalog Produk UMKM
+        Katalog Produk UMKM Kabupaten Malang
       </h1>
       <p class="text-sm" :style="{ color: 'var(--text-secondary)' }">
-        Jelajahi produk dan toko UMKM dari berbagai marketplace.
+        Jelajahi produk dan toko UMKM Kabupaten Malang dari berbagai marketplace.
       </p>
     </div>
 

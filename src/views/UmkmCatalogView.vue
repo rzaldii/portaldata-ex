@@ -41,14 +41,14 @@ const productSearch = ref('')
 const productMarketplace = ref('semua')
 const productSort = ref('rating_desc')
 const productPage = ref(1)
-const productPerPage = ref(20)
+const productPerPage = ref(10)
 
 // Filters - Stores
 const storeSearch = ref('')
 const storeMarketplace = ref('semua')
 const storeSort = ref('rating_desc')
 const storePage = ref(1)
-const storePerPage = ref(20)
+const storePerPage = ref(8)
 
 // Computed: Check if filters are active
 const hasProductFilters = computed(() =>
@@ -73,7 +73,8 @@ const sortOptions = [
   { value: 'sold_asc', label: 'Terjual Terendah' },
 ]
 
-const perPageOptions = [20, 50, 100]
+const perPageProductOptions = [10, 20, 50, 100]
+const perPageStoreOptions = [8, 20, 40, 100]
 
 // Fetch Products
 async function fetchProducts() {
@@ -302,7 +303,7 @@ fetchProducts()
           :current-page="productPage"
           :total-items="productsMeta.total"
           :per-page="productPerPage"
-          :per-page-options="perPageOptions"
+          :per-page-options="perPageProductOptions"
           @update:current-page="productPage = $event"
           @update:per-page="productPerPage = $event"
         />
@@ -385,7 +386,7 @@ fetchProducts()
           :current-page="storePage"
           :total-items="storesMeta.total"
           :per-page="storePerPage"
-          :per-page-options="perPageOptions"
+          :per-page-options="perPageStoreOptions"
           @update:current-page="storePage = $event"
           @update:per-page="storePerPage = $event"
         />

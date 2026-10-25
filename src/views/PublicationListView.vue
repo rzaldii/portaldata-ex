@@ -121,7 +121,7 @@ async function handleDownload(pub: ApiPublication) {
           Daftar Publikasi
         </h1>
         <p class="text-sm" :style="{ color: 'var(--text-secondary)' }">
-          Temukan berbagai laporan dan publikasi statistik sektoral Kabupaten Malang.
+          Temukan berbagai laporan dan publikasi Kabupaten Malang.
         </p>
       </div>
 

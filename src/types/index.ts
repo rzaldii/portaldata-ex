@@ -245,7 +245,15 @@ export interface UmkmProduct {
   sold_count: string;
   location: string | null;
   store_name: string | null;
+  store_id: number | null;
+  business_category: string | null;
+  kabupaten: string | null;
+  kecamatan: string | null;
+  umkm_status: 'verified' | 'candidate' | 'rejected' | null;
   marketplace: string;
+  source_product_id: string | null;
+  source_updated_at: string | null;
+  ingestion_run_id: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -257,7 +265,22 @@ export interface UmkmStore {
   store_name: string;
   rating: string;
   sold_count: string;
+  location_text: string | null;
+  kabupaten: string | null;
+  kecamatan: string | null;
+  business_category: string | null;
+  umkm_status: 'verified' | 'candidate' | 'rejected' | null;
+  verification_method: string | null;
+  verified_at: string | null;
+  verified_by: string | null;
+  verification_notes: string | null;
+  verification_source: string | null;
+  source_store_id: string | null;
+  source_updated_at: string | null;
+  last_checked_at: string | null;
+  is_active: boolean;
   marketplace: string;
+  ingestion_run_id: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -287,4 +310,9 @@ export interface UmkmQuery {
   search?: string;
   marketplace?: string;
   sort?: string;
+  kabupaten?: string;
+  kecamatan?: string;
+  business_category?: string;
+  umkm_status?: 'verified' | 'candidate' | 'rejected' | 'all';
+  source?: 'tokopedia' | 'shopee' | 'all';
 }

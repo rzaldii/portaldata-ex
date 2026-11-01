@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { UmkmProduct } from '@/types'
-// import BaseBadge from '@/components/base/BaseBadge.vue'
 import { getFullImageUrl } from '@/utils/image'
 
 const props = defineProps<{
@@ -24,8 +23,40 @@ function getMarketplaceStyle(marketplace: string): string {
   return 'background-color: #6b7280; color: white;'
 }
 
+function getStatusStyle(status: string | null): string {
+  switch (status) {
+    case 'verified':
+      return 'background-color: #10b981; color: white;'
+    case 'candidate':
+      return 'background-color: #f59e0b; color: white;'
+    case 'rejected':
+      return 'background-color: #ef4444; color: white;'
+    default:
+      return 'background-color: #6b7280; color: white;'
+  }
+}
+
+function getStatusLabel(status: string | null): string {
+  switch (status) {
+    case 'verified':
+      return 'Terverifikasi'
+    case 'candidate':
+      return 'Kandidat'
+    case 'rejected':
+      return 'Ditolak'
+    default:
+      return 'Belum'
+  }
+}
+
 function formatPrice(price: number): string {
   return `Rp ${price.toLocaleString('id-ID')}`
+}
+
+function formatDate(dateStr: string | null): string {
+  if (!dateStr) return '-'
+  const date = new Date(dateStr)
+  return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 function handleClick(url: string) {
@@ -74,35 +105,49 @@ function handleClick(url: string) {
         {{ product.store_name }}
       </p>
 
+      <!-- Status Badge & Location -->
+      <div class="flex items-center justify-between mb-2">
+        <span
+          v-if="product.umkm_status"
+          class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded"
+          :style="getStatusStyle(product.umkm_status)"
+        >
+          {{ getStatusLabel(product.umkm_status) }}
+        </span>
+        <span class="text-xs" :style="{ color: 'var(--text-muted)' }">
+          {{ [product.kabupaten, product.kecamatan].filter(Boolean).join(', ') || product.location || 'Lokasi belum tersedia' }}
+        </span>
+      </div>
+
       <!-- Rating and Sold -->
       <div class="flex items-center justify-between mb-3 text-xs" :style="{ color: 'var(--text-muted)' }">
         <div class="flex items-center gap-1">
           <!-- Star Rating SVG -->
-          <div class="flex items-center">
+          <div v-if="Number(product.rating) > 0" class="flex items-center">
             <svg v-for="i in 5" :key="i" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient :id="`star-p-${product.id || String(product.product_name).replace(/[^a-zA-Z0-9]/g, '')}-${i}`">
-                  <stop 
-                    :offset="`${Math.max(0, Math.min(1, Number(product.rating) - (i - 1))) * 100}%`" 
+                  <stop
+                    :offset="`${Math.max(0, Math.min(1, Number(product.rating) - (i - 1))) * 100}%`"
                     stop-color="#fbbf24"
                   />
-                  <stop 
-                    :offset="`${Math.max(0, Math.min(1, Number(product.rating) - (i - 1))) * 100}%`" 
+                  <stop
+                    :offset="`${Math.max(0, Math.min(1, Number(product.rating) - (i - 1))) * 100}%`"
                     stop-color="#d1d5db"
                   />
                 </linearGradient>
               </defs>
-              <path 
-                d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" 
+              <path
+                d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
                 :fill="`url(#star-p-${product.id || String(product.product_name).replace(/[^a-zA-Z0-9]/g, '')}-${i})`"
                 stroke="#d1d5db"
                 stroke-width="0.5"
               />
             </svg>
           </div>
-          <span>{{ Number(product.rating).toFixed(1) }}</span>
+          <span>{{ Number(product.rating) > 0 ? Number(product.rating).toFixed(1) : 'Belum ada rating' }}</span>
         </div>
-        <span>{{ Number(product.sold_count) }}+ terjual</span>
+        <span>{{ Number(product.sold_count) > 0 ? `${Number(product.sold_count)}+ terjual` : 'Jumlah terjual belum tersedia' }}</span>
       </div>
 
       <!-- Price & Marketplace -->
@@ -113,13 +158,18 @@ function handleClick(url: string) {
         </div>
         <!-- Marketplace Badge -->
         <div class="flex items-center">
-          <span 
+          <span
             class="inline-flex items-center px-2 py-1 text-xs font-medium rounded"
             :style="getMarketplaceStyle(product.marketplace)"
           >
             {{ product.marketplace }}
           </span>
         </div>
+      </div>
+
+      <!-- Source Updated At -->
+      <div v-if="product.source_updated_at" class="mt-3 pt-2 border-t text-xs" :style="{ borderColor: 'var(--border)', color: 'var(--text-muted)' }">
+        Data diperbarui: {{ formatDate(product.source_updated_at) }}
       </div>
     </div>
   </div>

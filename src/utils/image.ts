@@ -5,7 +5,8 @@
  */
 export function getFullImageUrl(relativePath: string | null): string {
   if (!relativePath) return '';
-  
+  if (/^https?:\/\//i.test(relativePath)) return relativePath;
+
   const baseUrl = import.meta.env.VITE_API_BASE_URL;
   if (!baseUrl) return relativePath;
   

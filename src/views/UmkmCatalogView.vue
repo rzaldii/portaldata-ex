@@ -41,6 +41,10 @@ const productMarketplace = ref('semua')
 const productSort = ref('rating_desc')
 const productPage = ref(1)
 const productPerPage = ref(20)
+const productKabupaten = ref('')
+const productKecamatan = ref('')
+const productCategory = ref('')
+const productUmkmStatus = ref('all')
 
 // Filters - Stores
 const storeSearch = ref('')
@@ -48,14 +52,30 @@ const storeMarketplace = ref('semua')
 const storeSort = ref('rating_desc')
 const storePage = ref(1)
 const storePerPage = ref(20)
+const storeKabupaten = ref('')
+const storeKecamatan = ref('')
+const storeCategory = ref('')
+const storeUmkmStatus = ref('all')
 
 // Computed: Check if filters are active
 const hasProductFilters = computed(() =>
-  productSearch.value || productMarketplace.value !== 'semua' || productSort.value !== 'rating_desc'
+  productSearch.value ||
+  productMarketplace.value !== 'semua' ||
+  productSort.value !== 'rating_desc' ||
+  productKabupaten.value ||
+  productKecamatan.value ||
+  productCategory.value ||
+  productUmkmStatus.value !== 'all'
 )
 
 const hasStoreFilters = computed(() =>
-  storeSearch.value || storeMarketplace.value !== 'semua' || storeSort.value !== 'rating_desc'
+  storeSearch.value ||
+  storeMarketplace.value !== 'semua' ||
+  storeSort.value !== 'rating_desc' ||
+  storeKabupaten.value ||
+  storeKecamatan.value ||
+  storeCategory.value ||
+  storeUmkmStatus.value !== 'all'
 )
 
 // Options
@@ -72,7 +92,40 @@ const sortOptions = [
   { value: 'sold_asc', label: 'Terjual Terendah' },
 ]
 
+const umkmStatusOptions = [
+  { value: 'all', label: 'Semua Status' },
+  { value: 'verified', label: 'Terverifikasi' },
+  { value: 'candidate', label: 'Kandidat' },
+  { value: 'rejected', label: 'Ditolak' },
+]
+
 const perPageOptions = [20, 50, 100]
+
+// Dynamic options from data
+const kabupatenOptions = computed(() => {
+  const kabupatens = new Set<string>()
+  productsData.value.forEach(p => p.kabupaten && kabupatens.add(p.kabupaten!))
+  storesData.value.forEach(s => s.kabupaten && kabupatens.add(s.kabupaten!))
+  return Array.from(kabupatens).sort().map(k => ({ value: k, label: k }))
+})
+
+const kecamatanOptions = computed(() => {
+  const kecamatans = new Set<string>()
+  const source = activeTab.value === 'products' ? productsData.value : storesData.value
+  source.forEach(item => {
+    if (item.kecamatan && (!productKabupaten.value || item.kabupaten === productKabupaten.value || item.kabupaten === storeKabupaten.value)) {
+      kecamatans.add(item.kecamatan!)
+    }
+  })
+  return Array.from(kecamatans).sort().map(k => ({ value: k, label: k }))
+})
+
+const categoryOptions = computed(() => {
+  const categories = new Set<string>()
+  productsData.value.forEach(p => p.business_category && categories.add(p.business_category!))
+  storesData.value.forEach(s => s.business_category && categories.add(s.business_category!))
+  return Array.from(categories).sort().map(c => ({ value: c, label: c }))
+})
 
 // Fetch Products
 async function fetchProducts() {
@@ -92,6 +145,18 @@ async function fetchProducts() {
 
     if (productMarketplace.value !== 'semua') {
       params.marketplace = productMarketplace.value
+    }
+    if (productKabupaten.value) {
+      params.kabupaten = productKabupaten.value
+    }
+    if (productKecamatan.value) {
+      params.kecamatan = productKecamatan.value
+    }
+    if (productCategory.value) {
+      params.business_category = productCategory.value
+    }
+    if (productUmkmStatus.value !== 'all') {
+      params.umkm_status = productUmkmStatus.value
     }
 
     const response = await getUmkmProducts(params)
@@ -124,6 +189,18 @@ async function fetchStores() {
     if (storeMarketplace.value !== 'semua') {
       params.marketplace = storeMarketplace.value
     }
+    if (storeKabupaten.value) {
+      params.kabupaten = storeKabupaten.value
+    }
+    if (storeKecamatan.value) {
+      params.kecamatan = storeKecamatan.value
+    }
+    if (storeCategory.value) {
+      params.business_category = storeCategory.value
+    }
+    if (storeUmkmStatus.value !== 'all') {
+      params.umkm_status = storeUmkmStatus.value
+    }
 
     const response = await getUmkmStores(params)
     storesData.value = response.data
@@ -141,6 +218,10 @@ function resetProductFilters() {
   productSearch.value = ''
   productMarketplace.value = 'semua'
   productSort.value = 'rating_desc'
+  productKabupaten.value = ''
+  productKecamatan.value = ''
+  productCategory.value = ''
+  productUmkmStatus.value = 'all'
   productPage.value = 1
 }
 
@@ -148,11 +229,15 @@ function resetStoreFilters() {
   storeSearch.value = ''
   storeMarketplace.value = 'semua'
   storeSort.value = 'rating_desc'
+  storeKabupaten.value = ''
+  storeKecamatan.value = ''
+  storeCategory.value = ''
+  storeUmkmStatus.value = 'all'
   storePage.value = 1
 }
 
 // Watch filters - Products
-watch([productSearch, productMarketplace, productSort], () => {
+watch([productSearch, productMarketplace, productSort, productKabupaten, productKecamatan, productCategory, productUmkmStatus], () => {
   productPage.value = 1
   fetchProducts()
 })
@@ -162,7 +247,7 @@ watch([productPage, productPerPage], () => {
 })
 
 // Watch filters - Stores
-watch([storeSearch, storeMarketplace, storeSort], () => {
+watch([storeSearch, storeMarketplace, storeSort, storeKabupaten, storeKecamatan, storeCategory, storeUmkmStatus], () => {
   storePage.value = 1
   fetchStores()
 })
@@ -178,6 +263,12 @@ watch(activeTab, (newTab) => {
   } else if (newTab === 'stores' && storesData.value.length === 0) {
     fetchStores()
   }
+})
+
+// Watch kabupaten change to reset kecamatan
+watch([productKabupaten, storeKabupaten], () => {
+  productKecamatan.value = ''
+  storeKecamatan.value = ''
 })
 
 // Initial fetch
@@ -229,8 +320,8 @@ fetchProducts()
     <div v-show="activeTab === 'products'">
       <!-- Filters -->
       <div class="mb-6 space-y-3">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="col-span-2">
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+          <div class="col-span-2 lg:col-span-2">
             <BaseInput
               v-model="productSearch"
               placeholder="Cari produk atau toko..."
@@ -240,10 +331,36 @@ fetchProducts()
           <BaseSelect
             v-model="productMarketplace"
             :options="marketplaceOptions"
+            label="Marketplace"
           />
           <BaseSelect
             v-model="productSort"
             :options="sortOptions"
+            label="Urutkan"
+          />
+          <BaseSelect
+            v-model="productKabupaten"
+            :options="kabupatenOptions"
+            label="Kabupaten"
+            placeholder="Semua Kabupaten"
+          />
+          <BaseSelect
+            v-model="productKecamatan"
+            :options="kecamatanOptions"
+            label="Kecamatan"
+            placeholder="Semua Kecamatan"
+            :disabled="!productKabupaten"
+          />
+          <BaseSelect
+            v-model="productCategory"
+            :options="categoryOptions"
+            label="Kategori Usaha"
+            placeholder="Semua Kategori"
+          />
+          <BaseSelect
+            v-model="productUmkmStatus"
+            :options="umkmStatusOptions"
+            label="Status UMKM"
           />
         </div>
         <div v-if="hasProductFilters" class="flex justify-end">
@@ -312,8 +429,8 @@ fetchProducts()
     <div v-show="activeTab === 'stores'">
       <!-- Filters -->
       <div class="mb-6 space-y-3">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="col-span-2">
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+          <div class="col-span-2 lg:col-span-2">
             <BaseInput
               v-model="storeSearch"
               placeholder="Cari nama toko..."
@@ -323,10 +440,36 @@ fetchProducts()
           <BaseSelect
             v-model="storeMarketplace"
             :options="marketplaceOptions"
+            label="Marketplace"
           />
           <BaseSelect
             v-model="storeSort"
             :options="sortOptions"
+            label="Urutkan"
+          />
+          <BaseSelect
+            v-model="storeKabupaten"
+            :options="kabupatenOptions"
+            label="Kabupaten"
+            placeholder="Semua Kabupaten"
+          />
+          <BaseSelect
+            v-model="storeKecamatan"
+            :options="kecamatanOptions"
+            label="Kecamatan"
+            placeholder="Semua Kecamatan"
+            :disabled="!storeKabupaten"
+          />
+          <BaseSelect
+            v-model="storeCategory"
+            :options="categoryOptions"
+            label="Kategori Usaha"
+            placeholder="Semua Kategori"
+          />
+          <BaseSelect
+            v-model="storeUmkmStatus"
+            :options="umkmStatusOptions"
+            label="Status UMKM"
           />
         </div>
         <div v-if="hasStoreFilters" class="flex justify-end">

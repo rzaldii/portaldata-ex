@@ -26,7 +26,7 @@ export interface InfographicListResponse {
 
 // Mock infographic data sourced from https://kamasuta.malangkab.go.id/
 // Each infographic now has multiple images (simulating multi-page infographics)
-const MOCK_INFOGRAPHICS: ApiInfographic[] = [
+export const MOCK_INFOGRAPHICS: ApiInfographic[] = [
   {
     id: 1,
     title: 'Infografis Data Kesehatan Kabupaten Malang',
@@ -177,4 +177,18 @@ export async function getInfographicsFromApi(params?: {
     params,
   });
   return response.data;
+}
+
+export function formatDate(dateString: string): string {
+  return new Date(dateString).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export function formatViewCount(count: number): string {
+  if (count >= 1000000) return (count / 1000000).toFixed(1) + 'M';
+  if (count >= 1000) return (count / 1000).toFixed(1) + 'K';
+  return count.toString();
 }

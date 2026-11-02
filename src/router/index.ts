@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
 const comingSoonView = () => import('@/views/ComingSoonView.vue');
+const infographicsView = () => import('@/views/InfographicsListView.vue');
 
 const router = createRouter({
   history: createWebHistory(),
@@ -67,7 +68,7 @@ const router = createRouter({
     {
       path: '/infografis',
       name: 'infographics',
-      component: comingSoonView,
+      component: infographicsView,
       meta: {
         title: 'Infografis',
       },

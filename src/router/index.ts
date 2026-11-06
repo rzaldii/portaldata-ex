@@ -1,11 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { useAuth } from '@/composables/useAuth';
 
 const comingSoonView = () => import('@/views/ComingSoonView.vue');
 const infographicsView = () => import('@/views/InfographicsListView.vue');
-const adminLoginView = () => import('@/views/admin/AdminLoginView.vue');
-const adminInfografisView = () => import('@/views/admin/AdminInfografisView.vue');
-const adminCategoriesView = () => import('@/views/admin/AdminCategoriesView.vue');
 
 const router = createRouter({
   history: createWebHistory(),
@@ -128,62 +124,7 @@ const router = createRouter({
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
     },
-
-    // Admin Routes
-    {
-      path: '/admin/login',
-      name: 'admin-login',
-      component: adminLoginView,
-      meta: {
-        title: 'Admin Login',
-        public: true,
-      },
-    },
-    {
-      path: '/admin/infografis',
-      name: 'admin-infografis',
-      component: adminInfografisView,
-      meta: {
-        title: 'Kelola Infografis',
-        requiresAuth: true,
-      },
-    },
-    {
-      path: '/admin/kategori',
-      name: 'admin-kategori',
-      component: adminCategoriesView,
-      meta: {
-        title: 'Kelola Kategori',
-        requiresAuth: true,
-      },
-    },
-    // Redirect /admin to /admin/infografis
-    {
-      path: '/admin',
-      redirect: '/admin/infografis',
-    },
   ],
-});
-
-// Route guard for admin routes
-router.beforeEach((to, _from, next) => {
-  const { isAuthenticated, initAuth } = useAuth();
-
-  // Initialize auth on first load
-  initAuth();
-
-  const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
-  const isPublic = to.matched.some((record) => record.meta.public);
-
-  if (requiresAuth && !isAuthenticated.value) {
-    // Redirect to login with redirect parameter
-    next({ name: 'admin-login', query: { redirect: to.fullPath } });
-  } else if (isPublic && isAuthenticated.value && to.name === 'admin-login') {
-    // Already logged in, redirect to admin dashboard
-    next({ name: 'admin-infografis' });
-  } else {
-    next();
-  }
 });
 
 export default router;

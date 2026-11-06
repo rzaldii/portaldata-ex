@@ -80,16 +80,16 @@ onUnmounted(() => {
     class="relative z-40"
   >
     <div
-      class="relative flex h-[49px] items-center overflow-hidden rounded-lg border border-[#dcdbd8] bg-[#f2f1ef] shadow-[0_2px_8px_rgba(0,0,0,0.06)] transition-colors duration-200"
+      class="relative flex items-center overflow-hidden rounded-2xl border border-white/70 bg-white/95 shadow-lg backdrop-blur-sm transition-all duration-200"
       :class="isFocused
-        ? 'ring-2 ring-[#4e9090]/25 border-[#4e9090]/60'
-        : 'hover:border-[#4e9090]'"
+        ? 'ring-2 ring-primary-700/30 border-primary-700/40'
+        : 'hover:shadow-xl'"
     >
       <!-- Search Icon -->
-      <div class="absolute left-[14px] flex items-center justify-center text-[#4e9090]">
+      <div class="absolute left-4 flex items-center justify-center text-primary-700">
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          class="h-[17px] w-[17px]"
+          class="h-5 w-5"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -108,7 +108,7 @@ onUnmounted(() => {
         type="text"
         autocomplete="off"
         placeholder="Cari dataset Kabupaten Malang..."
-        class="h-[47px] w-full bg-transparent pl-[42px] pr-10 text-sm text-[#2d3340] outline-none placeholder:text-[rgba(45,51,64,0.5)]"
+        class="h-14 w-full bg-transparent pl-12 pr-12 text-sm text-[#1a1a2e] outline-none placeholder:text-slate-500 md:text-base"
         @focus="isFocused = true"
       >
 

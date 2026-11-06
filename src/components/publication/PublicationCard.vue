@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ApiPublication } from '@/api/publication.api';
-import BaseCard from '@/components/base/BaseCard.vue';
+import iconDownload from '@/assets/publication/icon-download.svg';
+import iconPrint from '@/assets/publication/icon-print.svg';
 
 const props = defineProps<{
   publication: ApiPublication;
@@ -8,90 +9,76 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'click', pub: ApiPublication): void;
-  (e: 'drive', pub: ApiPublication): void;
   (e: 'print', pub: ApiPublication): void;
   (e: 'download', pub: ApiPublication): void;
 }>();
 </script>
 
 <template>
-  <BaseCard
-    hoverable
-    :padding="false"
-    class="flex flex-col justify-between overflow-hidden group h-full"
+  <article
+    class="flex h-full flex-col overflow-hidden rounded-[8px] border border-[#e2e8f0] bg-white p-px shadow-[0px_4px_6px_-1px_rgba(15,23,42,0.08),0px_2px_4px_-2px_rgba(15,23,42,0.05)] dark:border-[#30363d] dark:bg-[#161b22]"
   >
-    <!-- Top Action Bar -->
-    <div class="bg-primary-600 px-4 py-2 flex items-center justify-between text-white">
-      <div class="flex items-center space-x-2">
-        <div class="w-2 h-2 rounded-full bg-primary-400"></div>
-        <span class="text-xs font-medium  opacity-80">Dokumen PDF</span>
+    <!-- PDF viewer emulation area -->
+    <div class="border-b border-[#e2e8f0] bg-[#f1f5f9] px-3 pb-[13px] pt-3 dark:border-[#30363d] dark:bg-[#21262d]">
+      <!-- Toolbar -->
+      <div class="flex items-center justify-between rounded-tl-[2px] rounded-tr-[2px] bg-[#4e9090] px-3 py-[6px]">
+        <div class="h-2 w-2 rounded-full bg-[#475569]"></div>
+        <div class="flex items-center">
+          <button
+            type="button"
+            title="Unduh PDF"
+            class="transition-opacity hover:opacity-80"
+            @click.stop="emit('download', publication)"
+          >
+            <img :src="iconDownload" alt="Unduh" />
+          </button>
+          <button
+            type="button"
+            title="Cetak dokumen"
+            class="pl-2 transition-opacity hover:opacity-80"
+            @click.stop="emit('print', publication)"
+          >
+            <img :src="iconPrint" alt="Cetak" />
+          </button>
+          <span class="pl-2 text-[10px] leading-4 text-[#64748b]">⋮</span>
+        </div>
       </div>
-      <div class="flex items-center space-x-1">
-        <!-- Google Drive Icon with + on top-right -->
-        <!-- <button
-          type="button"
-          class="p-1.5 hover:bg-primary-500 rounded-md transition-colors relative"
-          title="Simpan ke Google Drive"
-          @click.stop="emit('drive', publication)"
-        >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M7 19l-4-7 4-7h10l4 7-4 7H7z"/>
-            <path d="M9 12h6"/>
-            <path d="M12 9v6"/>
-          </svg>
-          <div class="absolute -top-0.5 -right-0.5 bg-primary-600 rounded-full p-0.5 border border-white/40">
-            <svg class="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-          </div>
-        </button> -->
 
-        <!-- Printer Icon -->
-        <!-- <button
-          type="button"
-          class="p-1.5 hover:bg-primary-500 rounded-md transition-colors"
-          title="Cetak Dokumen"
-          @click.stop="emit('print', publication)"
-        >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-            <rect x="6" y="14" width="12" height="8"></rect>
-          </svg>
-        </button> -->
-
-        <!-- Download Icon (Moved to the far right) -->
-        <button
-          type="button"
-          class="p-1.5 hover:bg-primary-500 rounded-md transition-colors"
-          title="Unduh PDF"
-          @click.stop="emit('download', publication)"
-        >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-        </button>
+      <!-- Document canvas -->
+      <div class="relative h-[192px] border-b border-l border-r border-[#cbd5e1] bg-white dark:border-[#30363d] dark:bg-[#0d1117]">
+        <iframe
+          :src="`${publication.file_url}#toolbar=0&navpanes=0&view=FitH`"
+          class="absolute inset-0 h-full w-full border-0"
+          title="Pratinjau PDF"
+          loading="lazy"
+        ></iframe>
+        <!-- Simulated scrollbar -->
+        <div class="pointer-events-none absolute bottom-0 right-0 top-0 w-[6px] bg-[#e2e8f0] dark:bg-[#30363d]">
+          <div class="h-8 w-full bg-[#94a3b8]"></div>
+        </div>
       </div>
     </div>
 
-    <!-- Preview Box (Scrollable) -->
-    <div class="bg-slate-100 dark:bg-slate-900 h-56 sm:h-72 relative overflow-hidden">
-      <iframe
-        :src="`${publication.file_url}#toolbar=0&navpanes=0&view=FitH`"
-        class="w-full h-full border-0"
-        title="PDF Preview"
-      ></iframe>
-    </div>
-
-    <!-- Content -->
-    <div class="p-5 flex flex-col flex-grow justify-start">
-      <h3 
-        class="font-bold text-slate-900 dark:text-slate-100 text-base line-clamp-3 hover:text-primary-600 cursor-pointer transition-colors"
+    <!-- Details & CTA -->
+    <div class="flex flex-1 flex-col justify-between p-4">
+      <h3
+        class="h-[38.5px] cursor-pointer overflow-hidden text-sm font-bold leading-[19.25px] text-[#0f172a] line-clamp-2 transition-colors hover:text-[#4e9090] dark:text-slate-100"
         @click="emit('click', publication)"
       >
         {{ publication.file_name }}
       </h3>
+      <div class="mt-3 flex items-center justify-between border-t border-[#f1f5f9] pt-[17px] dark:border-[#30363d]">
+        <svg class="h-3.5 w-3.5 text-[#64748b] dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+        </svg>
+        <button
+          type="button"
+          class="rounded-[4px] bg-[#4e9090] px-[14px] py-[6px] text-xs leading-4 text-white transition-colors hover:bg-[#437e7e]"
+          @click.stop="emit('click', publication)"
+        >
+          Lihat
+        </button>
+      </div>
     </div>
-  </BaseCard>
+  </article>
 </template>

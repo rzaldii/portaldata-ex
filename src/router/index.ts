@@ -5,7 +5,6 @@ const comingSoonView = () => import('@/views/ComingSoonView.vue');
 const infographicsView = () => import('@/views/InfographicsListView.vue');
 const adminLoginView = () => import('@/views/admin/AdminLoginView.vue');
 const adminInfografisView = () => import('@/views/admin/AdminInfografisView.vue');
-const adminCategoriesView = () => import('@/views/admin/AdminCategoriesView.vue');
 
 const router = createRouter({
   history: createWebHistory(),
@@ -145,15 +144,6 @@ const router = createRouter({
       component: adminInfografisView,
       meta: {
         title: 'Kelola Infografis',
-        requiresAuth: true,
-      },
-    },
-    {
-      path: '/admin/kategori',
-      name: 'admin-kategori',
-      component: adminCategoriesView,
-      meta: {
-        title: 'Kelola Kategori',
         requiresAuth: true,
       },
     },

@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import type { AdminInfographic } from '@/stores/adminInfographics';
-import BaseInput from '@/components/base/BaseInput.vue';
-import BaseSelect from '@/components/base/BaseSelect.vue';
-import BaseButton from '@/components/base/BaseButton.vue';
 
 interface Props {
   modelValue: AdminInfographic | null;
@@ -14,7 +11,6 @@ interface Props {
 const props = defineProps<Props>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: AdminInfographic | null): void;
   (e: 'save', data: Omit<AdminInfographic, 'id' | 'created_at' | 'updated_at' | 'view_count'>): void;
   (e: 'update', id: number, data: Partial<AdminInfographic>): void;
   (e: 'close'): void;
@@ -31,6 +27,10 @@ const form = ref<Omit<AdminInfographic, 'id' | 'created_at' | 'updated_at' | 'vi
 const imageUrlInputs = ref<string[]>(['']);
 const tagsInput = ref('');
 const errors = ref<Record<string, string>>({});
+
+// Shared field styling from the admin design (light, teal focus ring)
+const inputClass =
+  'w-full bg-white border rounded-lg px-[15px] py-[11px] text-sm leading-5 text-[#303841] placeholder:text-[#6b7280] shadow-[0_1px_2px_rgba(0,0,0,0.05)] outline-none transition-colors focus:border-[#4e9090]';
 
 watch(() => props.isOpen, (open: boolean) => {
   if (open && props.modelValue) {
@@ -67,7 +67,7 @@ function validate(): boolean {
   if (!form.value.title.trim()) errors.value.title = 'Judul wajib diisi';
   if (!form.value.description.trim()) errors.value.description = 'Deskripsi wajib diisi';
   if (!form.value.category) errors.value.category = 'Kategori wajib dipilih';
-  if (form.value.image_urls.length === 0 || !form.value.image_urls[0]?.trim()) {
+  if (!imageUrlInputs.value.some((u) => u.trim())) {
     errors.value.image_urls = 'Minimal satu URL gambar wajib diisi';
   }
 
@@ -107,108 +107,143 @@ function handleClose() {
 <template>
   <Transition name="modal-fade">
     <div v-if="isOpen" class="fixed inset-0 z-[2000] flex items-center justify-center p-4" @click.self="handleClose">
-      <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-      <div class="relative w-full max-w-2xl max-h-[90vh] bg-white dark:bg-slate-900 rounded-xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="absolute inset-0 bg-[#d9d9d9]/30" />
+      <div class="relative w-[614px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] bg-white border border-[#f1f5f9] rounded-2xl shadow-[0px_25px_50px_-12px_rgba(0,0,0,0.25)] flex flex-col overflow-hidden">
         <!-- Header -->
-        <div class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
-          <h2 class="text-lg font-semibold text-slate-900 dark:text-white">
+        <div class="flex items-center justify-between px-7 pt-5 pb-[21px] border-b border-[#f1f5f9] shrink-0">
+          <h2 class="text-2xl font-semibold leading-7 tracking-[-0.5px] text-[#303841]">
             {{ modelValue ? 'Edit Infografis' : 'Tambah Infografis' }}
           </h2>
-          <button type="button" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" @click="handleClose">
+          <button
+            type="button"
+            class="p-1.5 rounded-lg text-[#64748b] hover:bg-[#f2f1ef] hover:text-[#303841] transition-colors cursor-pointer"
+            aria-label="Tutup dialog"
+            @click="handleClose"
+          >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
-        <!-- Form -->
-        <form @submit.prevent="handleSave" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
-          <!-- Title -->
-          <div>
-            <label for="title" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Judul *</label>
-            <BaseInput
-              id="title"
-              v-model="form.title"
-              placeholder="Contoh: Infografis Data Kesehatan Kabupaten Malang"
-              :error="errors.title"
-            />
-          </div>
+        <!-- Body -->
+        <form id="infographic-form" class="flex-1 min-h-0 overflow-y-auto px-7 py-6" @submit.prevent="handleSave">
+          <div class="flex flex-col gap-5">
+            <!-- Judul -->
+            <div class="flex flex-col gap-1.5">
+              <label for="inf-title" class="text-sm font-bold leading-5 text-[#303841]">Judul <span class="text-[#ff5722]">*</span></label>
+              <input
+                id="inf-title"
+                v-model="form.title"
+                type="text"
+                placeholder="Contoh: infografis kesehatan di kabupaten malang"
+                :class="[inputClass, errors.title ? 'border-[#d00000]' : 'border-[#cbd5e1]']"
+              />
+              <p v-if="errors.title" class="text-xs leading-4 text-[#d00000]">{{ errors.title }}</p>
+            </div>
 
-          <!-- Description -->
-          <div>
-            <label for="description" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Deskripsi *</label>
-            <textarea
-              id="description"
-              v-model="form.description"
-              placeholder="Deskripsi singkat infografis..."
-              rows="3"
-              class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors resize-none"
-              :class="{ 'border-red-500 focus:ring-red-500': errors.description }"
-            />
-            <p v-if="errors.description" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.description }}</p>
-          </div>
+            <!-- Deskripsi -->
+            <div class="flex flex-col gap-1.5">
+              <label for="inf-description" class="text-sm font-bold leading-5 text-[#303841]">Deskripsi <span class="text-[#ff5722]">*</span></label>
+              <textarea
+                id="inf-description"
+                v-model="form.description"
+                rows="1"
+                placeholder="deskripsi singkat mengenai infografis"
+                :class="[inputClass, errors.description ? 'border-[#d00000]' : 'border-[#cbd5e1]', 'resize-none']"
+              />
+              <p v-if="errors.description" class="text-xs leading-4 text-[#d00000]">{{ errors.description }}</p>
+            </div>
 
-          <!-- Category -->
-          <div>
-            <label for="category" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Kategori *</label>
-            <BaseSelect
-              id="category"
-              v-model="form.category"
-              :options="categories.map(c => ({ value: c, label: c }))"
-              placeholder="Pilih kategori"
-              :error="errors.category"
-            />
-          </div>
+            <!-- Kategori -->
+            <div class="flex flex-col gap-1.5">
+              <label for="inf-category" class="text-sm font-bold leading-5 text-[#303841]">Kategori <span class="text-[#ff5722]">*</span></label>
+              <div class="relative">
+                <select
+                  id="inf-category"
+                  v-model="form.category"
+                  :class="[inputClass, 'appearance-none pr-[41px] cursor-pointer', errors.category ? 'border-[#d00000]' : 'border-[#cbd5e1]']"
+                >
+                  <option value="" disabled>kategori</option>
+                  <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
+                </select>
+                <svg class="absolute right-[14px] top-1/2 -translate-y-1/2 w-4 h-4 text-[#303841] pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </div>
+              <p v-if="errors.category" class="text-xs leading-4 text-[#d00000]">{{ errors.category }}</p>
+            </div>
 
-          <!-- Tags -->
-          <div>
-            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Tag (pisahkan dengan koma)</label>
-            <BaseInput
-              v-model="tagsInput"
-              placeholder="Contoh: RSUD, Puskesmas, Tenaga Medis"
-            />
-          </div>
+            <!-- Tag -->
+            <div class="flex flex-col gap-1.5">
+              <label for="inf-tags" class="text-sm font-bold leading-5 text-[#303841]">Tag (pisahkan dengan koma)</label>
+              <input
+                id="inf-tags"
+                v-model="tagsInput"
+                type="text"
+                placeholder="contoh: Penduduk, Kepadatan"
+                :class="[inputClass, 'border-[#cbd5e1]']"
+              />
+            </div>
 
-          <!-- Image URLs (Google Drive links) -->
-          <div>
-            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 flex items-center justify-between">
-              URL Gambar (Google Drive) *
-              <span class="text-xs text-slate-500 dark:text-slate-400">Minimal 1, bisa multiple untuk carousel</span>
-            </label>
-            <div class="space-y-2">
-              <div v-for="(_, index) in imageUrlInputs" :key="index" class="flex gap-2">
-                <BaseInput
-                  v-model="imageUrlInputs[index]"
-                  placeholder="https://drive.google.com/..."
-                  :error="index === 0 ? errors.image_urls : undefined"
-                  class="flex-1"
-                />
+            <!-- URL Gambar (multi-input untuk carousel) -->
+            <div class="flex flex-col gap-2.5 pt-1">
+              <div class="flex items-center justify-between gap-4">
+                <label class="text-sm font-bold leading-5 text-[#303841] whitespace-nowrap">URL Gambar (Google Drive) <span class="text-[#ff5722]">*</span></label>
+                <span class="text-xs leading-4 text-[#94a3b8] whitespace-nowrap">Minimal 1, bisa multiple untuk carousel</span>
+              </div>
+              <div class="flex flex-col gap-2">
+                <div v-for="(_, index) in imageUrlInputs" :key="index" class="flex items-center gap-2">
+                  <input
+                    v-model="imageUrlInputs[index]"
+                    type="text"
+                    placeholder="https://drive.google.com/..."
+                    :class="[inputClass, index === 0 && errors.image_urls ? 'border-[#d00000]' : 'border-[#cbd5e1]']"
+                  />
+                  <button
+                    type="button"
+                    @click="removeImageUrl(index)"
+                    :disabled="imageUrlInputs.length <= 1"
+                    class="size-9 shrink-0 rounded-lg flex items-center justify-center text-[#94a3b8] hover:text-[#d00000] hover:bg-[#fee2e2] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    title="Hapus URL"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <p v-if="errors.image_urls" class="text-xs leading-4 text-[#d00000]">{{ errors.image_urls }}</p>
                 <button
                   type="button"
-                  @click="removeImageUrl(index)"
-                  :disabled="imageUrlInputs.length <= 1"
-                  class="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  title="Hapus URL"
+                  @click="addImageUrl"
+                  class="mt-1 self-start flex items-center gap-1.5 text-sm font-bold leading-5 text-[#4e9090] hover:text-[#3d7373] transition-colors cursor-pointer"
                 >
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                   </svg>
+                  Tambah URL Gambar
                 </button>
               </div>
-              <button type="button" @click="addImageUrl" class="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                </svg>
-                Tambah URL Gambar
-              </button>
             </div>
           </div>
         </form>
 
-        <!-- Footer Actions -->
-        <div class="flex items-center justify-end gap-3 p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-          <BaseButton type="button" variant="secondary" @click="handleClose">Batal</BaseButton>
-          <BaseButton type="submit" form="infographic-form" :loading="false">{{ modelValue ? 'Simpan Perubahan' : 'Tambah Infografis' }}</BaseButton>
+        <!-- Footer -->
+        <div class="flex items-center justify-end gap-3 px-7 pt-[17px] pb-4 border-t border-[#f1f5f9] bg-[rgba(248,250,252,0.7)] shrink-0">
+          <button
+            type="button"
+            class="rounded-lg px-5 py-2.5 text-sm leading-5 text-[#303841] hover:bg-[#e9edf1] transition-colors cursor-pointer"
+            @click="handleClose"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            form="infographic-form"
+            class="rounded-lg px-6 py-2.5 text-sm font-bold leading-5 text-white bg-[#4e9090] hover:bg-[#3d7373] shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition-colors cursor-pointer"
+          >
+            Simpan Perubahan
+          </button>
         </div>
       </div>
     </div>
@@ -218,15 +253,10 @@ function handleClose() {
 <style>
 .modal-fade-enter-active,
 .modal-fade-leave-active {
-  transition: all 0.2s ease-out;
+  transition: opacity 0.2s ease-out;
 }
 .modal-fade-enter-from,
 .modal-fade-leave-to {
-  opacity: 0;
-}
-.modal-fade-enter-from .modal-container,
-.modal-fade-leave-to .modal-container {
-  transform: scale(0.95);
   opacity: 0;
 }
 </style>

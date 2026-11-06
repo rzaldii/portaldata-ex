@@ -9,7 +9,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'close'): void;
-  (e: 'download', url: string, filename: string): void;
 }>();
 
 const currentIndex = ref(0);
@@ -130,211 +129,208 @@ watch(() => props.isOpen, (newVal) => {
 <template>
   <Transition name="modal-fade">
     <div v-if="isOpen" class="fixed inset-0 z-[2000] flex items-center justify-center p-4" @click.self="closeModal">
-      <!-- Backdrop - click to close -->
-      <div
-        class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
-        :class="{ 'opacity-0': !isOpen, 'opacity-100': isOpen }"
-      />
+      <!-- Backdrop -->
+      <div class="absolute inset-0 bg-black/25 backdrop-blur-[2px]" />
 
-      <!-- Modal Container - Side by side layout -->
+      <!-- Modal window -->
       <div
-        class="relative w-full max-w-6xl max-h-[90vh] bg-white dark:bg-slate-900 rounded-xl shadow-2xl overflow-hidden flex flex-col md:flex-row"
-        :class="{
-          'fixed inset-0 max-w-full max-h-full rounded-none md:flex-row': isFullscreen
-        }"
+        class="modal-container relative flex max-h-[90vh] w-full max-w-[1216px] flex-col overflow-hidden rounded-xl border border-[#e5e7eb] bg-white p-px shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] dark:border-[#30363d] dark:bg-[#161b22]"
+        :class="{ 'fixed inset-0 max-h-full max-w-full rounded-none': isFullscreen }"
         @click.stop
       >
-        <!-- LEFT SIDE: Carousel (60% on desktop) -->
-        <div class="relative w-full md:w-3/5 flex flex-col min-h-0">
-          <!-- Header for carousel area -->
-          <div class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700 flex-shrink-0">
-            <div class="flex items-center gap-3 min-w-0">
-              <span
-                class="px-2.5 py-1 text-xs font-medium text-white rounded-full shadow-sm whitespace-nowrap flex-shrink-0"
-                :style="{ backgroundColor: 'var(--primary)' }"
+        <!-- Header bar -->
+        <div class="shrink-0 border-b border-[#f3f4f6] bg-white dark:border-[#30363d] dark:bg-[#161b22]">
+          <div class="flex items-center justify-between px-5 pb-[15px] pt-[14px]">
+            <div class="flex min-w-0 items-center">
+              <button
+                type="button"
+                class="flex h-6 w-10 shrink-0 items-center justify-center rounded-full border border-[#e5e7eb] bg-[#f9fafb] transition-colors hover:bg-[#f3f4f6] dark:border-[#30363d] dark:bg-[#21262d] dark:hover:bg-[#30363d]"
+                title="Kembali ke galeri"
+                aria-label="Kembali ke galeri"
+                @click="closeModal"
               >
-                {{ infographic?.category }}
-              </span>
-              <h2 class="font-bold text-slate-900 dark:text-white text-lg truncate">
+                <svg class="h-3.5 w-3.5 text-[#303841] dark:text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <h2 class="ml-3 truncate text-lg font-bold leading-7 tracking-[-0.45px] text-[#303841] dark:text-slate-100">
                 {{ infographic?.title }}
               </h2>
             </div>
-            <div class="flex items-center gap-2">
-              <!-- Fullscreen toggle -->
+            <div class="flex shrink-0 items-center">
               <button
                 type="button"
-                class="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                class="rounded-md p-1.5 text-[#4b5563] transition-colors hover:bg-[#f3f4f6] hover:text-[#303841] dark:text-slate-400 dark:hover:bg-[#21262d] dark:hover:text-slate-200"
                 :title="isFullscreen ? 'Keluar layar penuh' : 'Layar penuh'"
                 @click="toggleFullscreen"
               >
-                <svg v-if="!isFullscreen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <svg v-if="!isFullscreen" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                 </svg>
-                <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <svg v-else class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
                 </svg>
               </button>
-
-              <!-- Download current image -->
               <button
                 type="button"
-                class="p-2 rounded-lg text-slate-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
+                class="ml-[18px] rounded-md p-1.5 pr-1.5 text-[#4b5563] transition-colors hover:bg-[#f3f4f6] hover:text-[#303841] dark:text-slate-400 dark:hover:bg-[#21262d] dark:hover:text-slate-200"
                 title="Unduh gambar ini"
                 @click="handleDownload"
               >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
               </button>
-
-              <!-- Close button -->
               <button
                 type="button"
-                class="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                class="ml-[18px] rounded-md p-1.5 text-[#4b5563] transition-colors hover:bg-[#f3f4f6] hover:text-[#303841] dark:text-slate-400 dark:hover:bg-[#21262d] dark:hover:text-slate-200"
                 title="Tutup (Esc)"
                 @click="closeModal"
               >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
           </div>
+        </div>
 
-          <!-- Carousel Area - Light background -->
-          <div class="flex-1 relative overflow-hidden bg-slate-100 dark:bg-slate-800 flex items-center justify-center min-h-0 p-4 md:p-6">
-            <!-- Previous button -->
-            <button
-              v-if="infographic && infographic.image_urls.length > 1"
-              type="button"
-              class="absolute left-3 md:left-6 z-10 p-3 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-300 shadow-lg hover:bg-white dark:hover:bg-slate-900 transition-colors opacity-0 group-hover:opacity-100"
-              @click="goToPrevious"
-              aria-label="Gambar sebelumnya"
-            >
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
+        <!-- Two-column body -->
+        <div class="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-12 md:overflow-hidden">
+          <!-- Left: carousel viewer -->
+          <div class="flex min-h-0 flex-col justify-between border-b border-[#f3f4f6] bg-[#f4f7f9] dark:border-[#30363d] dark:bg-[#1c2333] md:col-span-7 md:border-b-0 md:border-r">
+            <div class="relative flex min-h-[320px] flex-1 items-center justify-center overflow-auto px-5 py-[62px]">
+              <!-- Poster -->
+              <div class="w-full max-w-[440px] rounded-lg border border-[#e5e7eb]/80 bg-white p-px shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#30363d] dark:bg-[#161b22]">
+                <img
+                  v-if="infographic"
+                  :src="infographic.image_urls[currentIndex]"
+                  :alt="`${infographic.title} - Halaman ${currentIndex + 1} dari ${infographic.image_urls.length}`"
+                  class="max-h-[55vh] w-full rounded-[7px] object-contain md:max-h-[480px]"
+                />
+              </div>
 
-            <!-- Image Container -->
-            <div class="relative w-full h-full flex items-center justify-center group" style="touch-action: pan-y;">
-              <img
-                v-if="infographic"
-                :src="infographic.image_urls[currentIndex]"
-                :alt="`${infographic.title} - Halaman ${currentIndex + 1} dari ${infographic.image_urls.length}`"
-                class="max-w-full max-h-[70vh] md:max-h-[80vh] object-contain"
-                loading="lazy"
-              />
+              <!-- Prev / next -->
+              <button
+                v-if="infographic && infographic.image_urls.length > 1"
+                type="button"
+                class="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/95 p-2.5 text-[#303841] shadow-lg transition-colors hover:bg-white dark:bg-[#21262d]/95 dark:text-slate-200 dark:hover:bg-[#30363d]"
+                aria-label="Gambar sebelumnya"
+                @click="goToPrevious"
+              >
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <button
+                v-if="infographic && infographic.image_urls.length > 1"
+                type="button"
+                class="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/95 p-2.5 text-[#303841] shadow-lg transition-colors hover:bg-white dark:bg-[#21262d]/95 dark:text-slate-200 dark:hover:bg-[#30363d]"
+                aria-label="Gambar selanjutnya"
+                @click="goToNext"
+              >
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
 
-              <!-- Loading placeholder -->
-              <div v-else class="flex items-center justify-center text-slate-500 dark:text-slate-400">
-                <div class="animate-spin rounded-full h-10 w-10 border-3 border-slate-300 dark:border-slate-600 border-t-primary-600"></div>
+              <!-- Floating page counter -->
+              <div
+                v-if="infographic && infographic.image_urls.length > 1"
+                class="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-[#e5e7eb] bg-white/95 px-[13px] py-[5px] shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] backdrop-blur-[4px] dark:border-[#30363d] dark:bg-[#21262d]/95"
+              >
+                <span class="text-xs font-medium leading-4 text-[#303841] dark:text-slate-200">
+                  {{ currentIndex + 1 }} / {{ infographic.image_urls.length }}
+                </span>
               </div>
             </div>
 
-            <!-- Next button -->
-            <button
+            <!-- Thumbnails -->
+            <div
               v-if="infographic && infographic.image_urls.length > 1"
-              type="button"
-              class="absolute right-3 md:right-6 z-10 p-3 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-300 shadow-lg hover:bg-white dark:hover:bg-slate-900 transition-colors opacity-0 group-hover:opacity-100"
-              @click="goToNext"
-              aria-label="Gambar selanjutnya"
+              class="flex shrink-0 items-center justify-center gap-3 border-t border-[#e5e7eb]/70 bg-white/80 px-4 pb-3 pt-[13px] dark:border-[#30363d]/70 dark:bg-[#161b22]/80"
             >
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-
-            <!-- Image Counter -->
-            <div v-if="infographic && infographic.image_urls.length > 1" class="absolute bottom-3 left-1/2 -translate-x-1/2">
-              <span class="px-3 py-1.5 bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-300 text-sm font-medium rounded-full shadow-lg">
-                {{ currentIndex + 1 }} / {{ infographic.image_urls.length }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Thumbnail Navigation -->
-          <div
-            v-if="infographic && infographic.image_urls.length > 1"
-            class="flex-shrink-0 px-4 py-3 border-t border-slate-200 dark:border-slate-700"
-          >
-            <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide justify-center" role="tablist" aria-label="Navigasi halaman">
               <button
                 v-for="(url, index) in infographic.image_urls"
                 :key="index"
                 type="button"
-                role="tab"
-                :aria-selected="index === currentIndex"
                 :aria-label="`Halaman ${index + 1}`"
-                class="flex-shrink-0 w-20 h-14 rounded-lg overflow-hidden border-2 transition-all"
-                :class="{
-                  'border-primary-600 dark:border-primary-400 ring-2 ring-primary-500/50': index === currentIndex,
-                  'border-transparent hover:border-primary-300 dark:hover:border-primary-600': index !== currentIndex,
-                }"
+                :aria-current="index === currentIndex"
+                class="overflow-hidden rounded-md transition-opacity"
+                :class="index === currentIndex
+                  ? 'bg-white p-[2px] shadow-[0_0_0_1px_#fff,0_0_0_3px_#ff5722,0_1px_2px_rgba(0,0,0,0.05)] dark:bg-[#21262d]'
+                  : 'border border-[#d1d5db] bg-white p-[3px] opacity-70 hover:opacity-100 dark:border-[#30363d] dark:bg-[#21262d]'"
                 @click="goToIndex(index)"
               >
                 <img
                   :src="url"
                   :alt="`Pratinjau halaman ${index + 1}`"
-                  class="w-full h-full object-cover"
+                  class="h-10 w-14 rounded-[4px] object-cover"
                   loading="lazy"
                 />
               </button>
             </div>
           </div>
-        </div>
 
-        <!-- RIGHT SIDE: Description Panel (40% on desktop) -->
-        <div
-          v-if="infographic"
-          class="w-full md:w-2/5 flex flex-col min-h-0 border-l border-slate-200 dark:border-slate-700 md:border-l"
-        >
-          <div class="flex-1 overflow-y-auto p-4 md:p-6">
-            <h3 class="font-semibold text-slate-900 dark:text-white mb-4">Deskripsi</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-line mb-6">
-              {{ infographic.description }}
-            </p>
+          <!-- Right: description, tags, metadata -->
+          <aside
+            v-if="infographic"
+            class="flex min-h-0 flex-col gap-10 overflow-y-auto bg-white p-7 dark:bg-[#161b22] md:col-span-5"
+          >
+            <div class="flex flex-col gap-6">
+              <!-- Deskripsi -->
+              <div class="flex flex-col gap-[9px]">
+                <h3 class="text-base font-bold leading-6 tracking-[-0.4px] text-[#303841] dark:text-slate-100">
+                  Deskripsi
+                </h3>
+                <p class="whitespace-pre-line text-sm leading-[22.75px] text-[#4b5563] dark:text-slate-400">
+                  {{ infographic.description }}
+                </p>
+              </div>
 
-            <!-- Tags -->
-            <div class="mb-6" v-if="infographic.tags.length > 0">
-              <h4 class="font-medium text-slate-700 dark:text-slate-300 text-sm mb-3">Tag</h4>
-              <div class="flex flex-wrap gap-1.5">
-                <span
-                  v-for="tag in infographic.tags"
-                  :key="tag"
-                  class="px-2.5 py-1 text-xs rounded bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300"
-                >
-                  {{ tag }}
-                </span>
+              <!-- Tags -->
+              <div v-if="infographic.tags.length > 0" class="flex flex-col gap-2.5">
+                <h4 class="text-xs font-semibold uppercase leading-4 tracking-[0.6px] text-[#303841] dark:text-slate-200">
+                  Tag
+                </h4>
+                <div class="flex flex-wrap gap-2">
+                  <span
+                    v-for="tag in infographic.tags"
+                    :key="tag"
+                    class="rounded-md bg-[#e6f5f5] px-3 pb-[4.5px] pt-[3.5px] text-xs font-medium leading-4 text-[#4e9090] dark:bg-[#4e9090]/20 dark:text-[#7fc4c4]"
+                  >
+                    {{ tag }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Metadata -->
+              <div class="flex flex-col gap-3 border-t border-[#f3f4f6] pt-[9px] dark:border-[#30363d]">
+                <div class="flex items-center justify-between py-1">
+                  <span class="text-sm leading-5 text-[#6b7280] dark:text-slate-400">Dipublikasikan</span>
+                  <span class="text-sm font-medium leading-5 text-[#303841] dark:text-slate-200">{{ formatDate(infographic.created_at) }}</span>
+                </div>
+                <div class="flex items-center justify-between py-1">
+                  <span class="text-sm leading-5 text-[#6b7280] dark:text-slate-400">Diperbarui</span>
+                  <span class="text-sm font-medium leading-5 text-[#303841] dark:text-slate-200">{{ formatDate(infographic.updated_at) }}</span>
+                </div>
+                <div class="flex items-center justify-between py-1">
+                  <span class="text-sm leading-5 text-[#6b7280] dark:text-slate-400">Jumlah Gambar</span>
+                  <span class="text-sm font-medium leading-5 text-[#303841] dark:text-slate-200">{{ infographic.image_urls.length }} halaman</span>
+                </div>
+                <div class="flex items-center justify-between py-1">
+                  <span class="text-sm leading-5 text-[#6b7280] dark:text-slate-400">Dilihat</span>
+                  <span class="flex items-center text-sm font-medium leading-5 text-[#303841] dark:text-slate-200">
+                    <svg class="mr-1.5 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    {{ formatViewCount(infographic.view_count) }}
+                  </span>
+                </div>
               </div>
             </div>
-
-            <!-- Metadata -->
-            <div class="border-t border-slate-200 dark:border-slate-700 pt-4 space-y-2">
-              <div class="flex justify-between text-sm">
-                <span class="text-slate-500 dark:text-slate-500">Dipublikasikan</span>
-                <span class="text-slate-700 dark:text-slate-300 font-medium">{{ formatDate(infographic.created_at) }}</span>
-              </div>
-              <div class="flex justify-between text-sm">
-                <span class="text-slate-500 dark:text-slate-500">Diperbarui</span>
-                <span class="text-slate-700 dark:text-slate-300 font-medium">{{ formatDate(infographic.updated_at) }}</span>
-              </div>
-              <div class="flex justify-between text-sm">
-                <span class="text-slate-500 dark:text-slate-500">Jumlah Gambar</span>
-                <span class="text-slate-700 dark:text-slate-300 font-medium">{{ infographic.image_urls.length }} halaman</span>
-              </div>
-              <div class="flex justify-between text-sm">
-                <span class="text-slate-500 dark:text-slate-500">Dilihat</span>
-                <span class="text-slate-700 dark:text-slate-300 font-medium flex items-center gap-1">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                  </svg>
-                  {{ formatViewCount(infographic.view_count) }}
-                </span>
-              </div>
-            </div>
-          </div>
+          </aside>
         </div>
       </div>
     </div>
@@ -344,7 +340,7 @@ watch(() => props.isOpen, (newVal) => {
 <style>
 .modal-fade-enter-active,
 .modal-fade-leave-active {
-  transition: all 0.2s ease-out;
+  transition: opacity 0.2s ease-out;
 }
 .modal-fade-enter-from,
 .modal-fade-leave-to {
@@ -352,20 +348,9 @@ watch(() => props.isOpen, (newVal) => {
 }
 .modal-fade-enter-from .modal-container,
 .modal-fade-leave-to .modal-container {
-  transform: scale(0.95);
-  opacity: 0;
+  transform: scale(0.97);
 }
-
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Smooth scroll for thumbnail nav */
-.overflow-x-auto {
-  scroll-behavior: smooth;
+.modal-container {
+  transition: transform 0.2s ease-out;
 }
 </style>

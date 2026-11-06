@@ -5,7 +5,8 @@ import AppNavbar from '@/components/layout/AppNavbar.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 
 const route = useRoute()
-const isAdminRoute = computed(() => route.path.startsWith('/admin'))
+// Login page keeps the public navbar/footer, matching the site design
+const isAdminRoute = computed(() => route.path.startsWith('/admin') && route.path !== '/admin/login')
 </script>
 
 <template>
@@ -18,7 +19,8 @@ const isAdminRoute = computed(() => route.path.startsWith('/admin'))
         </transition>
       </router-view>
     </main>
-    <AppFooter :is-admin-route="isAdminRoute" />
+    <!-- Admin pages (except login) render their own header/footer shell -->
+    <AppFooter v-if="!isAdminRoute" />
   </div>
 </template>
 

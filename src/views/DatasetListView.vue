@@ -163,10 +163,10 @@ const breadcrumbs = [{ label: 'Beranda', to: '/' }, { label: 'Katalog Dataset' }
     <AppBreadcrumb :items="breadcrumbs" />
 
     <div class="mb-6">
-      <h1 class="text-2xl md:text-3xl font-bold mb-2" style="color: var(--text)">
-        Katalog Dataset
+      <h1 class="font-display text-[32px] md:text-[40px] leading-[1.2] tracking-[-0.8px] text-[#2d3340] mb-2">
+        Dataset
       </h1>
-      <p class="text-sm" style="color: var(--text-secondary)">
+      <p class="text-[15px] text-[#6b6b65]">
         Temukan dan unduh dataset publik yang tersedia di PortalData.
       </p>
     </div>

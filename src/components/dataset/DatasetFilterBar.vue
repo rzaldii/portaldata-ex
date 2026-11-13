@@ -66,13 +66,13 @@ const hasActiveFilters = computed(() =>
 </script>
 
 <template>
-  <div class="p-3 rounded-xl mb-6 space-y-3" :style="{
+  <div class="p-4 rounded-xl mb-6 space-y-3" :style="{
     backgroundColor: 'var(--bg-surface)',
     border: '1px solid var(--border)',
   }">
     <BaseInput :model-value="q" @update:model-value="emit('update:q', $event)" placeholder="Cari dataset..."
       :icon="true" />
-    <div class="grid grid-cols-3 gap-2">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <BaseSelect :model-value="category" @update:model-value="emit('update:category', $event)"
         :options="categoryOptions" />
       <!-- <BaseSelect

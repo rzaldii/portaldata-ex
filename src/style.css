@@ -2,28 +2,40 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Primary Maroon */
-  --color-primary-50: #fdf2f4;
-  --color-primary-100: #fce7ea;
-  --color-primary-200: #f9d0d7;
-  --color-primary-300: #f4a9b6;
-  --color-primary-400: #ec7a90;
-  --color-primary-500: #df4d6d;
-  --color-primary-600: #c62d55;
-  --color-primary-700: #a82145;
-  --color-primary-800: #7a1a34;
-  --color-primary-900: #651a2f;
-  --color-primary-950: #3a0917;
+  /* Primary Orange (Figma accent #E84E20 at 700) */
+  --color-primary-50: #fef4f0;
+  --color-primary-100: #fde3d8;
+  --color-primary-200: #fbc7ac;
+  --color-primary-300: #f8a37e;
+  --color-primary-400: #f58355;
+  --color-primary-500: #f2703f;
+  --color-primary-600: #ee5b2e;
+  --color-primary-700: #e84e20;
+  --color-primary-800: #c84218;
+  --color-primary-900: #a03515;
+  --color-primary-950: #521b0c;
+
+  /* Figma palette */
+  --color-page: #f2f1ef;
+  --color-ink: #2d3340;
+  --color-muted: #6b6b65;
+  --color-faint: #9a9a95;
+  --color-line: #e8e7e4;
+  --color-accent: #e84e20;
+  --color-teal: #4e9090;
+  --color-teal-soft: #eef6f6;
+  --color-teal-line: #dce8e8;
+  --color-hover: #f8fbfb;
 
   /* Surface colors */
   --color-surface-50: #f8f9fa;
-  --color-surface-100: #f1f3f5;
-  --color-surface-200: #e9ecef;
-  --color-surface-300: #dee2e6;
+  --color-surface-100: #f5f5f5;
+  --color-surface-200: #eceae6;
+  --color-surface-300: #e8e7e4;
   --color-surface-400: #ced4da;
   --color-surface-500: #adb5bd;
   --color-surface-600: #868e96;
-  --color-surface-700: #495057;
+  --color-surface-700: #6b6b65;
   --color-surface-800: #343a40;
   --color-surface-900: #212529;
   --color-surface-950: #0d1117;
@@ -39,7 +51,7 @@
   /* Radius */
   --radius-btn: 8px;
   --radius-input: 8px;
-  --radius-card: 12px;
+  --radius-card: 8px;
   --radius-badge: 6px;
   --radius-modal: 12px;
 
@@ -111,45 +123,45 @@ body {
 /* ─── Light mode (default) ────────────────────────── */
 
 :root {
-  --bg: #ffffff;
-  --bg-surface: #f8f9fa;
-  --bg-surface-2: #f1f3f5;
-  --text: #1a1a2e;
-  --text-secondary: #495057;
-  --text-muted: #868e96;
-  --border: #dee2e6;
-  --border-hover: var(--color-primary-700);
-  --navbar-bg: rgba(255, 255, 255, 0.85);
+  --bg: #f2f1ef;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f5f5f5;
+  --text: #2d3340;
+  --text-secondary: #6b6b65;
+  --text-muted: #9a9a95;
+  --border: #e8e7e4;
+  --border-hover: #4e9090;
+  --navbar-bg: rgba(255, 255, 255, 0.9);
   --card-bg: #ffffff;
-  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
-  --skeleton-base: #e9ecef;
-  --skeleton-shine: #f1f3f5;
-  --table-stripe: #f8f9fa;
-  --footer-bg: #1a1a2e;
-  --footer-text: #e9ecef;
+  --card-shadow: 0 1px 2px rgba(45, 51, 64, 0.05);
+  --card-shadow-hover: 0 8px 20px rgba(45, 51, 64, 0.08);
+  --skeleton-base: #e9e7e2;
+  --skeleton-shine: #f4f3f0;
+  --table-stripe: #f8f8f6;
+  --footer-bg: #ffffff;
+  --footer-text: #6b6b65;
 }
 
 /* ─── Dark mode ───────────────────────────────────── */
 
 .dark {
-  --bg: #0d1117;
-  --bg-surface: #161b22;
-  --bg-surface-2: #1c2333;
-  --text: #e6edf3;
-  --text-secondary: #b1bac4;
-  --text-muted: #7d8590;
-  --border: #30363d;
-  --border-hover: var(--color-primary-500);
-  --navbar-bg: rgba(13, 17, 23, 0.85);
-  --card-bg: #161b22;
-  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.15);
-  --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2);
-  --skeleton-base: #21262d;
-  --skeleton-shine: #30363d;
-  --table-stripe: #161b22;
-  --footer-bg: #1a1a2e;
-  --footer-text: #e9ecef;
+  --bg: #14161b;
+  --bg-surface: #1c1f26;
+  --bg-surface-2: #23262e;
+  --text: #e8e7e4;
+  --text-secondary: #b3b2ab;
+  --text-muted: #8a897f;
+  --border: #2e323b;
+  --border-hover: #76abae;
+  --navbar-bg: rgba(20, 22, 27, 0.9);
+  --card-bg: #1c1f26;
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --card-shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.4);
+  --skeleton-base: #262a32;
+  --skeleton-shine: #2e323b;
+  --table-stripe: #191c22;
+  --footer-bg: #14161b;
+  --footer-text: #b3b2ab;
 }
 
 body {

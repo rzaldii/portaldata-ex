@@ -119,7 +119,7 @@ const chartOption = computed(() => {
       series: [{
         type: 'bar',
         data: values,
-        itemStyle: { color: '#a82145', borderRadius: [0, 4, 4, 0] },
+        itemStyle: { color: '#e84e20', borderRadius: [0, 4, 4, 0] },
         barMaxWidth: 28,
       }],
     }
@@ -152,7 +152,7 @@ const chartOption = computed(() => {
 
   return {
     ...baseOption,
-    color: ['#a82145', '#df4d6d', '#f4a9b6', '#2b9348', '#c77f00', '#495057'],
+    color: ['#4e9090', '#e84e20', '#76ABAE', '#2b9348', '#c77f00', '#495057'],
     xAxis: {
       type: 'category' as const,
       data: xData,
@@ -185,7 +185,7 @@ const chartOption = computed(() => {
     </div>
 
     <!-- Chart -->
-    <div class="rounded-xl p-4" :style="{ border: '1px solid var(--border)', backgroundColor: 'var(--card-bg)' }">
+    <div class="rounded-lg border border-[#e5e7eb] bg-white p-4 dark:border-[#30363d] dark:bg-[#161b22]">
       <VChart
         :option="chartOption"
         autoresize

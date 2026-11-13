@@ -18,7 +18,7 @@ const pageTitle = computed(() => {
   >
     <div class="mx-auto max-w-3xl px-4 text-center sm:px-6">
       <div
-        class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-50 text-primary-700"
+        class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eef6f6] text-[#4e9090]"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -42,15 +42,13 @@ const pageTitle = computed(() => {
       </div>
 
       <h1
-        class="text-2xl font-bold md:text-3xl"
-        style="color: var(--text)"
+        class="font-display text-3xl md:text-[40px] md:leading-[1.2] tracking-[-0.8px] text-[#2d3340]"
       >
         {{ pageTitle }}
       </h1>
 
       <p
-        class="mx-auto mt-3 max-w-lg text-sm leading-relaxed"
-        style="color: var(--text-secondary)"
+        class="mx-auto mt-3 max-w-lg text-[15px] leading-relaxed text-[#6b6b65]"
       >
         Halaman {{ pageTitle }} menyusul yaa...
       </p>

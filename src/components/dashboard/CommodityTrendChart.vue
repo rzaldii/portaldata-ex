@@ -16,8 +16,8 @@ const props = defineProps<{
 
 const chartOption = computed(() => {
   const isDark = document.documentElement.classList.contains('dark')
-  const textColor = isDark ? '#b1bac4' : '#495057'
-  const borderColor = isDark ? '#30363d' : '#dee2e6'
+  const textColor = isDark ? '#b3b2ab' : '#6b6b65'
+  const borderColor = isDark ? '#2e323b' : '#e8e7e4'
 
   const dates = [...new Set(props.prices.map(p => p.tanggal))]
   const komoditasList = props.selectedKomoditas
@@ -39,13 +39,13 @@ const chartOption = computed(() => {
   return {
     tooltip: {
       trigger: 'axis' as const,
-      backgroundColor: isDark ? '#1c2333' : '#ffffff',
+      backgroundColor: isDark ? '#1c1f26' : '#ffffff',
       borderColor,
       textStyle: { color: textColor, fontSize: 12 },
     },
     legend: { textStyle: { color: textColor }, bottom: 0 },
     grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
-    color: ['#a82145', '#df4d6d', '#2b9348', '#c77f00', '#495057', '#f4a9b6'],
+    color: ['#2d3340', '#4e9090', '#76abae', '#e84e20', '#9a9a95', '#c5c6cd'],
     xAxis: {
       type: 'category' as const,
       data: dates,
@@ -66,8 +66,11 @@ const chartOption = computed(() => {
 </script>
 
 <template>
-  <div class="rounded-xl p-4" :style="{ border: '1px solid var(--border)', backgroundColor: 'var(--card-bg)' }">
-    <h3 class="text-sm font-semibold mb-3" style="color: var(--text);">Tren Harga</h3>
+  <div class="rounded-xl border border-[#e8e7e4] bg-white p-5">
+    <div class="mb-3 flex items-center justify-between">
+      <h3 class="font-display text-lg text-[#2d3340]">Tren Harga</h3>
+      <span class="rounded-md border border-[#e8e7e4] px-2 py-0.5 text-xs text-[#6b6b65]">Rp/kg</span>
+    </div>
     <VChart :option="chartOption" autoresize style="height: 350px;" />
   </div>
 </template>

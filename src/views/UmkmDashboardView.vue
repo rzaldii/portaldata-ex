@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import PageContainer from '@/components/layout/PageContainer.vue'
-import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue'
 // import DemoDataNotice from '@/components/common/DemoDataNotice.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseButton from '@/components/base/BaseButton.vue'

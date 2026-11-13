@@ -1,32 +1,43 @@
 <script setup lang="ts">
 import type { Dashboard } from '@/types'
 import BaseCard from '@/components/base/BaseCard.vue'
-import { dashboards } from '@/data/dashboards'
 
-defineProps<{
+const props = defineProps<{
   dashboard: Dashboard
 }>()
 
-function getDashboardImage(id: string): string {
-  return dashboards.find(c => c.id === id)?.imageUrl || '/images/dashboards/sebaran-umkm.png'
+const previews: Record<string, { label: string; icon: 'cart' | 'chart' | 'tag' }> = {
+  'katalog-produk-umkm': { label: 'Preview Katalog Produk', icon: 'cart' },
+  'data-stunting': { label: 'Preview Statistik Kesehatan', icon: 'chart' },
+  'harga-komoditas': { label: 'Preview Tren Komoditas', icon: 'tag' },
 }
+
+const preview = previews[props.dashboard.slug] ?? { label: 'Preview Dashboard', icon: 'chart' as const }
 </script>
 
 <template>
   <RouterLink :to="dashboard.route">
-    <BaseCard hoverable clickable>
-      <div class="h-36 sm:h-52 md:h-70 w-auto rounded-t-xl flex items-center justify-center overflow-hidden">
-        <img :src="getDashboardImage(dashboard.id)" :alt="dashboard.title" class="w-full h-full object-cover rounded-t-xl border-b border-surface-300 dark:border-surface-800" /> 
+    <BaseCard hoverable clickable :padding="false" class="overflow-hidden">
+      <div class="flex h-40 md:h-44 flex-col items-center justify-center gap-2 border-b border-[#e8e7e4] bg-[#f2f1ef]">
+        <svg v-if="preview.icon === 'cart'" xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-[#4e9090]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+        </svg>
+        <svg v-else-if="preview.icon === 'tag'" xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-[#4e9090]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
+        </svg>
+        <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-[#4e9090]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+        </svg>
+        <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4e9090]">{{ preview.label }}</span>
       </div>
-      <div class="px-3 py-3 sm:px-4 sm:py-4">
-        <h2 class="text-md md:text-lg font-semibold mb-2" style="color: var(--text);">{{ dashboard.title }}</h2>
-        <p class="text-xs md:text-sm mb-3" style="color: var(--text-secondary);">{{ dashboard.description }}</p>
-        <div class="flex flex-col space-y-2 md:flex-row md:items-center md:justify-between">
-          <span class="inline-flex items-center gap-1 text-xs md:text-sm font-medium text-primary-700">
+      <div class="p-5">
+        <h2 class="font-display text-xl leading-7 text-[#2d3340] mb-1.5">{{ dashboard.title }}</h2>
+        <p class="text-sm text-[#6b6b65] mb-4 line-clamp-2">{{ dashboard.description }}</p>
+        <div class="flex items-center justify-end border-t border-[#e8e7e4] pt-3">
+          <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#e84e20]">
             Buka Dashboard
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
+            <span aria-hidden="true">→</span>
           </span>
         </div>
       </div>

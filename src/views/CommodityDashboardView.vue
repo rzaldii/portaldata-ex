@@ -91,8 +91,8 @@ const perubahanPersen = computed(() => {
 // Bar chart - comparison (latest prices)
 const comparisonChartOption = computed(() => {
   const isDark = document.documentElement.classList.contains('dark')
-  const textColor = isDark ? '#b1bac4' : '#495057'
-  const borderColor = isDark ? '#30363d' : '#dee2e6'
+  const textColor = isDark ? '#b3b2ab' : '#6b6b65'
+  const borderColor = isDark ? '#2e323b' : '#e8e7e4'
 
   const dates = [...new Set(filteredPrices.value.map(p => p.tanggal))]
   const latestDate = dates[dates.length - 1]
@@ -101,12 +101,12 @@ const comparisonChartOption = computed(() => {
   return {
     tooltip: {
       trigger: 'axis' as const,
-      backgroundColor: isDark ? '#1c2333' : '#ffffff',
+      backgroundColor: isDark ? '#1c1f26' : '#ffffff',
       borderColor,
       textStyle: { color: textColor, fontSize: 12 },
     },
     grid: { left: '3%', right: '4%', bottom: '10%', containLabel: true },
-    color: ['#a82145'],
+    color: ['#4e9090'],
     xAxis: {
       type: 'category' as const,
       data: latestPrices.map(p => p.komoditas),
@@ -148,38 +148,38 @@ function resetFilters() {
     <AppBreadcrumb :items="breadcrumbs" />
 
     <div class="mb-6">
-      <h1 class="text-2xl md:text-3xl font-bold mb-2" style="color: var(--text);">Panel Harga Komoditas</h1>
-      <p class="text-sm" style="color: var(--text-secondary);">
+      <h1 class="font-display text-[32px] md:text-[40px] leading-[1.2] tracking-[-0.8px] text-[#2d3340] mb-2">Panel Harga Komoditas</h1>
+      <p class="text-[15px] text-[#6b6b65]">
         Visualisasi tren dan perbandingan harga beberapa komoditas.
       </p>
     </div>
 
     <!-- Filters -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+    <div class="mb-6 rounded-xl border border-[#e8e7e4] bg-white p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
       <BaseSelect v-model="filterKomoditas" :options="komoditasSelectOptions" />
       <BaseSelect v-model="filterPeriode" :options="periodeSelectOptions" />
       <BaseButton variant="outline" @click="resetFilters" class="w-full">Reset Filter</BaseButton>
     </div>
 
     <!-- KPI -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-      <div class="p-4 rounded-xl text-center" :style="{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border)' }">
-        <div class="text-lg font-bold text-primary-700">{{ hargaTerbaru }}</div>
-        <div class="text-xs mt-1" style="color: var(--text-muted);">Harga Terbaru</div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div class="rounded-xl border border-[#e8e7e4] bg-white p-4 text-center">
+        <div class="font-display text-2xl text-[#2d3340]">{{ hargaTerbaru }}</div>
+        <div class="mt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9a9a95]">Harga Terbaru</div>
       </div>
-      <div class="p-4 rounded-xl text-center" :style="{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border)' }">
-        <div class="text-lg font-bold text-primary-700">{{ hargaTertinggi }}</div>
-        <div class="text-xs mt-1" style="color: var(--text-muted);">Harga Tertinggi</div>
+      <div class="rounded-xl border border-[#e8e7e4] bg-white p-4 text-center">
+        <div class="font-display text-2xl text-[#2d3340]">{{ hargaTertinggi }}</div>
+        <div class="mt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9a9a95]">Harga Tertinggi</div>
       </div>
-      <div class="p-4 rounded-xl text-center" :style="{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border)' }">
-        <div class="text-lg font-bold text-primary-700">{{ hargaTerendah }}</div>
-        <div class="text-xs mt-1" style="color: var(--text-muted);">Harga Terendah</div>
+      <div class="rounded-xl border border-[#e8e7e4] bg-white p-4 text-center">
+        <div class="font-display text-2xl text-[#2d3340]">{{ hargaTerendah }}</div>
+        <div class="mt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9a9a95]">Harga Terendah</div>
       </div>
-      <div class="p-4 rounded-xl text-center" :style="{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border)' }">
-        <div class="text-lg font-bold" :class="perubahanPersen.startsWith('+') ? 'text-green-600' : perubahanPersen.startsWith('-') ? 'text-red-600' : 'text-primary-700'">
+      <div class="rounded-xl border border-[#e8e7e4] bg-white p-4 text-center">
+        <div class="font-display text-2xl" :class="perubahanPersen.startsWith('+') ? 'text-green-600' : perubahanPersen.startsWith('-') ? 'text-red-600' : 'text-[#2d3340]'">
           {{ perubahanPersen }}
         </div>
-        <div class="text-xs mt-1" style="color: var(--text-muted);">Perubahan</div>
+        <div class="mt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9a9a95]">Perubahan</div>
       </div>
     </div>
 
@@ -190,20 +190,24 @@ function resetFilters() {
         :selected-komoditas="filterKomoditas"
       />
 
-      <div class="rounded-xl p-4" :style="{ border: '1px solid var(--border)', backgroundColor: 'var(--card-bg)' }">
-        <h3 class="text-sm font-semibold mb-3" style="color: var(--text);">Perbandingan Harga Terbaru</h3>
+      <div class="rounded-xl border border-[#e8e7e4] bg-white p-5">
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="font-display text-lg text-[#2d3340]">Perbandingan Harga Terbaru</h3>
+          <span class="rounded-md border border-[#e8e7e4] px-2 py-0.5 text-xs text-[#6b6b65]">Rp/kg</span>
+        </div>
         <VChart :option="comparisonChartOption" autoresize style="height: 350px;" />
+        <p class="mt-2 text-center text-xs text-[#9a9a95]">Data perbandingan harga rata-rata komoditas periode terbaru</p>
       </div>
     </div>
 
     <!-- Price Table -->
-    <div class="rounded-xl overflow-hidden" :style="{ border: '1px solid var(--border)' }">
-      <div class="px-4 py-3 font-semibold text-sm" :style="{ backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border)', color: 'var(--text)' }">
+    <div class="overflow-hidden rounded-xl border border-[#e8e7e4] bg-white">
+      <div class="border-b-2 border-[#4e9090] px-5 py-3.5 font-display text-lg text-[#2d3340]">
         Harga Komoditas Terbaru
       </div>
       <table class="w-full text-sm">
         <thead>
-          <tr :style="{ backgroundColor: 'var(--bg-surface)' }">
+          <tr class="bg-[#f5f5f5]">
             <th class="px-4 py-3 text-left text-xs font-semibold uppercase" :style="{ color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }">Komoditas</th>
             <th class="px-4 py-3 text-left text-xs font-semibold uppercase" :style="{ color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }">Harga</th>
             <th class="px-4 py-3 text-left text-xs font-semibold uppercase" :style="{ color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }">Satuan</th>

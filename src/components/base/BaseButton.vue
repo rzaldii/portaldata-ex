@@ -15,7 +15,7 @@ defineProps<{
         'bg-primary-700 text-white hover:bg-primary-800 active:bg-primary-900': variant === 'primary' || !variant,
         'text-primary-700 hover:bg-primary-50 dark:hover:bg-primary-950/30': variant === 'secondary',
         'border hover:border-primary-700 hover:text-primary-700': variant === 'outline',
-        'hover:bg-[var(--bg-surface)]': variant === 'ghost',
+        'hover:bg-[var(--bg-surface-2)]': variant === 'ghost',
         'bg-white/30 text-[#1a1a2e] border border-white/50 shadow-xl backdrop-blur-xs hover:bg-white/60 active:bg-white/50': variant === 'glass',
       },
       { 

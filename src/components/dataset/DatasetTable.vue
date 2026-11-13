@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import type { ColumnDef } from '@/types'
 import BaseInput from '@/components/base/BaseInput.vue'
-import BaseButton from '@/components/base/BaseButton.vue'
 import BasePagination from '@/components/base/BasePagination.vue'
 import { useDownload } from '@/composables/useDownload'
 
@@ -71,41 +70,42 @@ function handleDownloadExcel() {
 </script>
 
 <template>
-  <div>
-    <div class="flex flex-col sm:flex-row gap-3 mb-4">
+  <div class="rounded-lg border border-[#e5e7eb] bg-white p-4 dark:border-[#30363d] dark:bg-[#161b22] md:p-6">
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row">
       <BaseInput v-model="search" placeholder="Cari dalam tabel..." :icon="true" class="flex-1" />
       <div class="flex gap-2">
-        <BaseButton variant="outline" class="bg-blue-400 hover:bg-blue-500 text-white" size="sm"
+        <button type="button"
+          class="inline-flex items-center gap-1.5 rounded bg-[#333cc3] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2a30a8]"
           @click="handleDownloadCSV">
-          <img src="/images/csv.png" class="w-6 h-6" alt="Download CSV">
-          <span class="text-white">CSV</span>
-        </BaseButton>
-        <BaseButton variant="outline" class="bg-green-400 hover:bg-green-500 text-white" size="sm"
+          <img src="/images/csv.png" class="h-3.5 w-3.5" alt="Download CSV">
+          CSV
+        </button>
+        <button type="button"
+          class="inline-flex items-center gap-1.5 rounded bg-[#107c41] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0d6636]"
           @click="handleDownloadExcel">
-          <img src="/images/excel.png" class="w-6 h-6" alt="Download Excel">
-          <span class="text-white">Excel</span>
-        </BaseButton>
+          <img src="/images/excel.png" class="h-3.5 w-3.5" alt="Download Excel">
+          Excel
+        </button>
       </div>
     </div>
 
-    <div class="overflow-x-auto rounded-xl" :style="{ border: '1px solid var(--border)' }">
-      <table class="w-full text-sm border-collapse">
+    <div class="overflow-x-auto rounded-md border border-[#e5e7eb] dark:border-[#30363d]">
+      <table class="w-full border-collapse text-sm">
         <thead>
-          <tr class="divide-x divide-surface-300 dark:divide-surface-800">
+          <tr class="divide-x divide-[#4e9090]">
             <th v-for="col in columns" :key="col.key"
-              class="px-4 py-3 text-left text-sm font-semibold uppercase tracking-wider whitespace-nowrap bg-primary-700 text-white"
-              :style="{ borderBottom: '1px solid var(--border)' }"
-              :class="col.sortable ? 'cursor-pointer select-none hover:text-primary-700' : ''"
+              class="whitespace-nowrap bg-[#4e9090] px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.6px] text-white"
+              :class="col.sortable ? 'cursor-pointer select-none hover:bg-[#439090]' : ''"
               @click="col.sortable && toggleSort(col.key)">
               <span class="inline-flex items-center gap-1">
                 {{ col.label }}
                 <template v-if="col.sortable">
-                  <svg v-if="sortKey === col.key" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none"
+                  <svg v-if="sortKey === col.key" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none"
                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round"
                       :d="sortDir === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'" />
                   </svg>
-                  <svg v-else xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 opacity-30" fill="none"
+                  <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 opacity-30" fill="none"
                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round"
                       d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
@@ -117,12 +117,9 @@ function handleDownloadExcel() {
         </thead>
         <tbody>
           <tr v-for="(row, i) in paginatedRows" :key="i"
-            class="transition-colors divide-x divide-surface-300 dark:divide-surface-800" :style="{
-              backgroundColor: i % 2 === 1 ? 'var(--table-stripe)' : 'transparent',
-              borderBottom: '1px solid var(--border)',
-            }">
-            <td v-for="col in columns" :key="col.key" class="px-4 py-3 whitespace-nowrap"
-              :style="{ color: 'var(--text)' }">
+            class="divide-x divide-[#f3f4f6] border-b border-[#e5e7eb] transition-colors last:border-b-0 dark:divide-[#30363d] dark:border-[#30363d]"
+            :class="i % 2 === 1 ? 'bg-[#fafafa] dark:bg-[#1c2333]' : 'bg-white dark:bg-[#161b22]'">
+            <td v-for="col in columns" :key="col.key" class="whitespace-nowrap px-4 py-3 text-[#303841] dark:text-slate-200">
               {{ row[col.key] }}
             </td>
           </tr>

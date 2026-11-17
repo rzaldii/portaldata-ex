@@ -2,11 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router';
 
 const comingSoonView = () => import('@/views/ComingSoonView.vue');
 const infographicsView = () => import('@/views/InfographicsListView.vue');
-<<<<<<< HEAD
 const adminLoginView = () => import('@/views/admin/AdminLoginView.vue');
 const adminInfografisView = () => import('@/views/admin/AdminInfografisView.vue');
-=======
->>>>>>> main
 
 const router = createRouter({
   history: createWebHistory(),
@@ -129,7 +126,6 @@ const router = createRouter({
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
     },
-<<<<<<< HEAD
 
     // Admin Routes
     {
@@ -155,8 +151,6 @@ const router = createRouter({
       path: '/admin',
       redirect: '/admin/infografis',
     },
-=======
->>>>>>> main
   ],
 });
 

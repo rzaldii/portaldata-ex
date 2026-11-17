@@ -47,7 +47,7 @@ function handleModalClose() {
 
 async function handleDownload(infographic: ApiInfographic) {
   try {
-    const imageUrl = infographic.image_urls[0];
+    const imageUrl = infographic.imageUrls[0];
     const response = await fetch(imageUrl);
     const blob = await response.blob();
     const url = window.URL.createObjectURL(blob);
@@ -61,7 +61,7 @@ async function handleDownload(infographic: ApiInfographic) {
   } catch (error) {
     console.error('Download failed:', error);
     // Fallback: open in new tab
-    window.open(infographic.image_urls[0], '_blank');
+    window.open(infographic.imageUrls[0], '_blank');
   }
 }
 </script>

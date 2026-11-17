@@ -38,13 +38,13 @@ const mainImage = getMainImage(props.infographic);
       </div>
       <!-- Page counter pill -->
       <div
-        v-if="infographic.image_urls.length > 1"
+        v-if="infographic.imageUrls.length > 1"
         class="absolute right-[11px] top-3 flex items-center gap-1.5 rounded-md bg-black/60 px-2 py-1 shadow-[0_1px_3px_rgba(0,0,0,0.1)] backdrop-blur-[4px]"
       >
         <svg class="h-3.5 w-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m-1.5 0h1.5m-18 0v-1.5m0 0A2.25 2.25 0 016 0h2.25m0 0h10.5A2.25 2.25 0 0121 2.25V3m-1.5 0v11.25A2.25 2.25 0 0018 16.5h-2.25m0 0H6m9.75-13.5v16.5" />
         </svg>
-        <span class="text-xs font-medium leading-4 text-white">{{ infographic.image_urls.length }}</span>
+        <span class="text-xs font-medium leading-4 text-white">{{ infographic.imageUrls.length }}</span>
       </div>
     </div>
 
@@ -72,14 +72,14 @@ const mainImage = getMainImage(props.infographic);
       <div class="flex items-center justify-between border-t border-[#f3f4f6] pt-[13px] dark:border-[#30363d]">
         <div class="flex items-center gap-3">
           <span class="text-xs leading-4 text-[#6b7280] dark:text-slate-500">
-            {{ formatDate(infographic.created_at) }}
+            {{ formatDate(infographic.createdAt) }}
           </span>
           <span class="flex items-center gap-1 text-xs leading-4 text-[#6b7280] dark:text-slate-500">
             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
             </svg>
-            {{ formatViewCount(infographic.view_count) }}
+            {{ formatViewCount(infographic.viewCount) }}
           </span>
         </div>
         <div class="flex items-center gap-2">

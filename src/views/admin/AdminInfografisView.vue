@@ -40,7 +40,7 @@ function applyFilters() {
     result = result.filter(
       (item) =>
         item.title.toLowerCase().includes(s) ||
-        item.description.toLowerCase().includes(s) ||
+        item.description?.toLowerCase().includes(s) ||
         item.category.toLowerCase().includes(s) ||
         item.tags.some((tag) => tag.toLowerCase().includes(s))
     );
@@ -98,7 +98,7 @@ async function handleDelete(item: AdminInfographic) {
   applyFilters();
 }
 
-function handleFormSave(data: Omit<AdminInfographic, 'id' | 'created_at' | 'updated_at' | 'view_count'>) {
+function handleFormSave(data: Omit<AdminInfographic, 'id' | 'createdAt' | 'updatedAt' | 'viewCount'>) {
   create(data);
   isFormOpen.value = false;
   editingInfographic.value = null;
@@ -120,7 +120,13 @@ function handleFormClose() {
 async function handlePublish() {
   isPublishing.value = true;
   await new Promise((resolve) => setTimeout(resolve, 500));
-  publishToPublic();
+  // Publish all unpublished infographics
+  const allItems = getAll();
+  for (const item of allItems) {
+    if (!item.isPublished) {
+      await publishToPublic(item.id);
+    }
+  }
   isPublishing.value = false;
   alert('Data infografis telah dipublikasikan ke halaman publik.');
 }
@@ -207,7 +213,7 @@ async function handlePublish() {
             <tr v-for="item in paginatedInfographics" :key="item.id" class="border-t border-[#f1f5f9] hover:bg-[#fafafa] transition-colors">
               <td class="max-w-[425px] px-6 py-4">
                 <p class="text-sm font-bold leading-[19.25px] text-[#303841] truncate">{{ item.title }}</p>
-                <p class="mt-1 text-xs leading-4 text-[#94a3b8] truncate">{{ item.description }}</p>
+                <p class="mt-1 text-xs leading-4 text-[#94a3b8] truncate">{{ item.description || '' }}</p>
               </td>
               <td class="px-5 py-4">
                 <span class="inline-flex items-center bg-[rgba(118,171,174,0.15)] border border-[rgba(118,171,174,0.3)] rounded-md px-[11px] py-[5px] text-xs font-semibold leading-4 text-[#303841] whitespace-nowrap">
@@ -219,10 +225,10 @@ async function handlePublish() {
                   <svg class="w-3.5 h-3.5 text-[#76abae]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25z" />
                   </svg>
-                  <span class="text-xs font-medium leading-4 text-[#76abae] whitespace-nowrap">{{ item.image_urls.length }} URL</span>
+                  <span class="text-xs font-medium leading-4 text-[#76abae] whitespace-nowrap">{{ item.imageUrls.length }} URL</span>
                 </span>
               </td>
-              <td class="px-5 py-4 text-xs font-medium leading-4 text-[#64748b] whitespace-nowrap">{{ formatDate(item.created_at) }}</td>
+              <td class="px-5 py-4 text-xs font-medium leading-4 text-[#64748b] whitespace-nowrap">{{ formatDate(item.createdAt) }}</td>
               <td class="px-6 py-4">
                 <div class="flex items-center justify-end gap-1">
                   <button

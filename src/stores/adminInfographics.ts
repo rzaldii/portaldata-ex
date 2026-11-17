@@ -1,16 +1,19 @@
 import { ref, computed } from 'vue';
 import type { ApiInfographic } from '@/api/infographic.api';
-import { MOCK_INFOGRAPHICS } from '@/api/infographic.api';
+import apiClient from '@/api/client';
+import {
+  createInfographic,
+  updateInfographic,
+  deleteInfographic,
+} from '@/api/infographic.api';
 
 export interface AdminInfographic extends ApiInfographic {
   // Same structure, but image_urls are Google Drive links
 }
 
-const adminInfographics = ref<AdminInfographic[]>([
-  ...MOCK_INFOGRAPHICS.map((item: ApiInfographic) => ({ ...item })),
-]);
-
-let nextId = Math.max(...adminInfographics.value.map((i) => i.id)) + 1;
+const adminInfographics = ref<AdminInfographic[]>([]);
+const isLoading = ref(false);
+const error = ref<string | null>(null);
 
 const categories = [
   'Kesehatan',
@@ -22,60 +25,121 @@ const categories = [
   'Sosial',
 ];
 
+// Admin-specific API call - uses /api/v1/infographics endpoint with auth
+async function getAdminInfographics(params?: {
+  page?: number;
+  perPage?: number;
+  search?: string;
+  category?: string;
+}) {
+  const response = await apiClient.get<{
+    success: boolean;
+    message: string;
+    data: AdminInfographic[];
+    meta: { total: number; page: number; perPage: number; totalPages: number };
+  }>('/infographics', { params });
+  return response.data;
+}
+
 export function useAdminInfographics() {
   const items = computed(() => adminInfographics.value);
-
+  const loading = computed(() => isLoading.value);
+  const errorMsg = computed(() => error.value);
   const total = computed(() => adminInfographics.value.length);
 
+  async function fetchAll(params?: {
+    page?: number;
+    perPage?: number;
+    search?: string;
+    category?: string;
+  }): Promise<void> {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const response = await getAdminInfographics(params);
+      adminInfographics.value = response.data;
+    } catch (err: any) {
+      error.value = err.response?.data?.message ?? 'Gagal memuat infografis';
+      console.error('Error fetching infographics:', err);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   function getAll(): AdminInfographic[] {
-    return [...adminInfographics.value].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    return [...adminInfographics.value].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
   function getById(id: number): AdminInfographic | undefined {
     return adminInfographics.value.find((i) => i.id === id);
   }
 
-  function create(data: Omit<AdminInfographic, 'id' | 'created_at' | 'updated_at' | 'view_count'>): AdminInfographic {
-    const now = new Date().toISOString();
-    const newItem: AdminInfographic = {
-      ...data,
-      id: nextId++,
-      view_count: 0,
-      created_at: now,
-      updated_at: now,
-    };
-    adminInfographics.value.unshift(newItem);
-    return newItem;
+  async function create(data: Omit<AdminInfographic, 'id' | 'createdAt' | 'updatedAt' | 'viewCount'>): Promise<AdminInfographic> {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const newItem = await createInfographic(data as any);
+      adminInfographics.value.unshift(newItem);
+      return newItem;
+    } catch (err: any) {
+      error.value = err.response?.data?.message ?? 'Gagal membuat infografis';
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
   }
 
-  function update(id: number, data: Partial<Omit<AdminInfographic, 'id' | 'created_at'>>): AdminInfographic | null {
-    const index = adminInfographics.value.findIndex((i) => i.id === id);
-    if (index === -1) return null;
-    adminInfographics.value[index] = {
-      ...adminInfographics.value[index],
-      ...data,
-      updated_at: new Date().toISOString(),
-    };
-    return adminInfographics.value[index];
+  async function update(id: number, data: Partial<Omit<AdminInfographic, 'id' | 'createdAt'>>): Promise<AdminInfographic | null> {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const updated = await updateInfographic(id, data as any);
+      if (updated) {
+        const index = adminInfographics.value.findIndex((i) => i.id === id);
+        if (index !== -1) {
+          adminInfographics.value[index] = updated;
+        }
+      }
+      return updated;
+    } catch (err: any) {
+      error.value = err.response?.data?.message ?? 'Gagal memperbarui infografis';
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
   }
 
-  function remove(id: number): boolean {
-    const index = adminInfographics.value.findIndex((i) => i.id === id);
-    if (index === -1) return false;
-    adminInfographics.value.splice(index, 1);
-    return true;
+  async function remove(id: number): Promise<boolean> {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const success = await deleteInfographic(id);
+      if (success) {
+        const index = adminInfographics.value.findIndex((i) => i.id === id);
+        if (index !== -1) {
+          adminInfographics.value.splice(index, 1);
+        }
+      }
+      return success;
+    } catch (err: any) {
+      error.value = err.response?.data?.message ?? 'Gagal menghapus infografis';
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
   }
 
-  function publishToPublic() {
-    // Copy admin data to public MOCK_INFOGRAPHICS (for prototype sync)
-    // In real app, this would call an API to persist
-    MOCK_INFOGRAPHICS.length = 0;
-    MOCK_INFOGRAPHICS.push(...adminInfographics.value.map((i) => ({ ...i })));
+  // For publishing, we update the infographic with isPublished: true
+  async function publishToPublic(id: number): Promise<AdminInfographic | null> {
+    return update(id, { isPublished: true });
   }
 
   return {
     items,
     total,
+    loading,
+    error: errorMsg,
+    fetchAll,
     getAll,
     getById,
     create,

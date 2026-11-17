@@ -22,13 +22,13 @@ function closeModal() {
 
 function goToPrevious() {
   if (props.infographic) {
-    currentIndex.value = (currentIndex.value - 1 + props.infographic.image_urls.length) % props.infographic.image_urls.length;
+    currentIndex.value = (currentIndex.value - 1 + props.infographic.imageUrls.length) % props.infographic.imageUrls.length;
   }
 }
 
 function goToNext() {
   if (props.infographic) {
-    currentIndex.value = (currentIndex.value + 1) % props.infographic.image_urls.length;
+    currentIndex.value = (currentIndex.value + 1) % props.infographic.imageUrls.length;
   }
 }
 
@@ -67,7 +67,7 @@ function toggleFullscreen() {
 async function handleDownload() {
   if (!props.infographic) return;
 
-  const currentUrl = props.infographic.image_urls[currentIndex.value];
+  const currentUrl = props.infographic.imageUrls[currentIndex.value];
   const filename = `${props.infographic.title.replace(/\s+/g, '_')}_${currentIndex.value + 1}.jpg`;
 
   try {
@@ -204,15 +204,15 @@ watch(() => props.isOpen, (newVal) => {
               <div class="w-full max-w-[440px] rounded-lg border border-[#e5e7eb]/80 bg-white p-px shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#30363d] dark:bg-[#161b22]">
                 <img
                   v-if="infographic"
-                  :src="infographic.image_urls[currentIndex]"
-                  :alt="`${infographic.title} - Halaman ${currentIndex + 1} dari ${infographic.image_urls.length}`"
+                  :src="infographic.imageUrls[currentIndex]"
+                  :alt="`${infographic.title} - Halaman ${currentIndex + 1} dari ${infographic.imageUrls.length}`"
                   class="max-h-[55vh] w-full rounded-[7px] object-contain md:max-h-[480px]"
                 />
               </div>
 
               <!-- Prev / next -->
               <button
-                v-if="infographic && infographic.image_urls.length > 1"
+                v-if="infographic && infographic.imageUrls.length > 1"
                 type="button"
                 class="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/95 p-2.5 text-[#303841] shadow-lg transition-colors hover:bg-white dark:bg-[#21262d]/95 dark:text-slate-200 dark:hover:bg-[#30363d]"
                 aria-label="Gambar sebelumnya"
@@ -223,7 +223,7 @@ watch(() => props.isOpen, (newVal) => {
                 </svg>
               </button>
               <button
-                v-if="infographic && infographic.image_urls.length > 1"
+                v-if="infographic && infographic.imageUrls.length > 1"
                 type="button"
                 class="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/95 p-2.5 text-[#303841] shadow-lg transition-colors hover:bg-white dark:bg-[#21262d]/95 dark:text-slate-200 dark:hover:bg-[#30363d]"
                 aria-label="Gambar selanjutnya"
@@ -236,22 +236,22 @@ watch(() => props.isOpen, (newVal) => {
 
               <!-- Floating page counter -->
               <div
-                v-if="infographic && infographic.image_urls.length > 1"
+                v-if="infographic && infographic.imageUrls.length > 1"
                 class="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-[#e5e7eb] bg-white/95 px-[13px] py-[5px] shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.1)] backdrop-blur-[4px] dark:border-[#30363d] dark:bg-[#21262d]/95"
               >
                 <span class="text-xs font-medium leading-4 text-[#303841] dark:text-slate-200">
-                  {{ currentIndex + 1 }} / {{ infographic.image_urls.length }}
+                  {{ currentIndex + 1 }} / {{ infographic.imageUrls.length }}
                 </span>
               </div>
             </div>
 
             <!-- Thumbnails -->
             <div
-              v-if="infographic && infographic.image_urls.length > 1"
+              v-if="infographic && infographic.imageUrls.length > 1"
               class="flex shrink-0 items-center justify-center gap-3 border-t border-[#e5e7eb]/70 bg-white/80 px-4 pb-3 pt-[13px] dark:border-[#30363d]/70 dark:bg-[#161b22]/80"
             >
               <button
-                v-for="(url, index) in infographic.image_urls"
+                v-for="(url, index) in infographic.imageUrls"
                 :key="index"
                 type="button"
                 :aria-label="`Halaman ${index + 1}`"
@@ -308,15 +308,15 @@ watch(() => props.isOpen, (newVal) => {
               <div class="flex flex-col gap-3 border-t border-[#f3f4f6] pt-[9px] dark:border-[#30363d]">
                 <div class="flex items-center justify-between py-1">
                   <span class="text-sm leading-5 text-[#6b7280] dark:text-slate-400">Dipublikasikan</span>
-                  <span class="text-sm font-medium leading-5 text-[#303841] dark:text-slate-200">{{ formatDate(infographic.created_at) }}</span>
+                  <span class="text-sm font-medium leading-5 text-[#303841] dark:text-slate-200">{{ formatDate(infographic.createdAt) }}</span>
                 </div>
                 <div class="flex items-center justify-between py-1">
                   <span class="text-sm leading-5 text-[#6b7280] dark:text-slate-400">Diperbarui</span>
-                  <span class="text-sm font-medium leading-5 text-[#303841] dark:text-slate-200">{{ formatDate(infographic.updated_at) }}</span>
+                  <span class="text-sm font-medium leading-5 text-[#303841] dark:text-slate-200">{{ formatDate(infographic.updatedAt) }}</span>
                 </div>
                 <div class="flex items-center justify-between py-1">
                   <span class="text-sm leading-5 text-[#6b7280] dark:text-slate-400">Jumlah Gambar</span>
-                  <span class="text-sm font-medium leading-5 text-[#303841] dark:text-slate-200">{{ infographic.image_urls.length }} halaman</span>
+                  <span class="text-sm font-medium leading-5 text-[#303841] dark:text-slate-200">{{ infographic.imageUrls.length }} halaman</span>
                 </div>
                 <div class="flex items-center justify-between py-1">
                   <span class="text-sm leading-5 text-[#6b7280] dark:text-slate-400">Dilihat</span>
@@ -325,7 +325,7 @@ watch(() => props.isOpen, (newVal) => {
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                       <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                     </svg>
-                    {{ formatViewCount(infographic.view_count) }}
+                    {{ formatViewCount(infographic.viewCount) }}
                   </span>
                 </div>
               </div>

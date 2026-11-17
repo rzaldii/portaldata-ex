@@ -11,17 +11,18 @@ interface Props {
 const props = defineProps<Props>();
 
 const emit = defineEmits<{
-  (e: 'save', data: Omit<AdminInfographic, 'id' | 'created_at' | 'updated_at' | 'view_count'>): void;
+  (e: 'save', data: Omit<AdminInfographic, 'id' | 'createdAt' | 'updatedAt' | 'viewCount'>): void;
   (e: 'update', id: number, data: Partial<AdminInfographic>): void;
   (e: 'close'): void;
 }>();
 
-const form = ref<Omit<AdminInfographic, 'id' | 'created_at' | 'updated_at' | 'view_count'>>({
+const form = ref<Omit<AdminInfographic, 'id' | 'createdAt' | 'updatedAt' | 'viewCount'>>({
   title: '',
   description: '',
-  image_urls: [''],
+  imageUrls: [''],
   category: '',
   tags: [],
+  isPublished: false,
 });
 
 const imageUrlInputs = ref<string[]>(['']);
@@ -37,11 +38,12 @@ watch(() => props.isOpen, (open: boolean) => {
     form.value = {
       title: props.modelValue.title,
       description: props.modelValue.description,
-      image_urls: [...props.modelValue.image_urls],
+      imageUrls: [...props.modelValue.imageUrls],
       category: props.modelValue.category,
       tags: [...props.modelValue.tags],
+      isPublished: props.modelValue.isPublished,
     };
-    imageUrlInputs.value = props.modelValue.image_urls.length > 0 ? [...props.modelValue.image_urls] : [''];
+    imageUrlInputs.value = props.modelValue.imageUrls.length > 0 ? [...props.modelValue.imageUrls] : [''];
     tagsInput.value = props.modelValue.tags.join(', ');
   } else if (open) {
     resetForm();
@@ -52,9 +54,10 @@ function resetForm() {
   form.value = {
     title: '',
     description: '',
-    image_urls: [''],
+    imageUrls: [''],
     category: '',
     tags: [],
+    isPublished: false,
   };
   imageUrlInputs.value = [''];
   tagsInput.value = '';
@@ -65,10 +68,10 @@ function validate(): boolean {
   errors.value = {};
 
   if (!form.value.title.trim()) errors.value.title = 'Judul wajib diisi';
-  if (!form.value.description.trim()) errors.value.description = 'Deskripsi wajib diisi';
+  if (!form.value.description?.trim()) errors.value.description = 'Deskripsi wajib diisi';
   if (!form.value.category) errors.value.category = 'Kategori wajib dipilih';
   if (!imageUrlInputs.value.some((u) => u.trim())) {
-    errors.value.image_urls = 'Minimal satu URL gambar wajib diisi';
+    errors.value.imageUrls = 'Minimal satu URL gambar wajib diisi';
   }
 
   return Object.keys(errors.value).length === 0;
@@ -77,7 +80,7 @@ function validate(): boolean {
 function handleSave() {
   if (!validate()) return;
 
-  form.value.image_urls = imageUrlInputs.value.filter((u: string) => u.trim());
+  form.value.imageUrls = imageUrlInputs.value.filter((u: string) => u.trim());
   form.value.tags = tagsInput.value.split(',').map(t => t.trim()).filter(Boolean);
 
   if (props.modelValue) {
@@ -198,7 +201,7 @@ function handleClose() {
                     v-model="imageUrlInputs[index]"
                     type="text"
                     placeholder="https://drive.google.com/..."
-                    :class="[inputClass, index === 0 && errors.image_urls ? 'border-[#d00000]' : 'border-[#cbd5e1]']"
+                    :class="[inputClass, index === 0 && errors.imageUrls ? 'border-[#d00000]' : 'border-[#cbd5e1]']"
                   />
                   <button
                     type="button"
@@ -212,7 +215,7 @@ function handleClose() {
                     </svg>
                   </button>
                 </div>
-                <p v-if="errors.image_urls" class="text-xs leading-4 text-[#d00000]">{{ errors.image_urls }}</p>
+                <p v-if="errors.imageUrls" class="text-xs leading-4 text-[#d00000]">{{ errors.imageUrls }}</p>
                 <button
                   type="button"
                   @click="addImageUrl"

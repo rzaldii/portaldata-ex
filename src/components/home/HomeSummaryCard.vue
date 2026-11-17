@@ -8,26 +8,90 @@ const props = defineProps<{
   icon: HomeStatIcon
 }>()
 
-const formattedValue = computed(() => props.value.toLocaleString('id-ID'))
+const formattedValue = computed(() =>
+  props.value.toLocaleString('id-ID'),
+)
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col items-center px-1 py-3 text-center [&:not(:last-child)]:border-r [&:not(:last-child)]:border-[#e8e7e4]">
-    <svg v-if="icon === 'visitors'" class="h-5 w-5 text-[#4e9090]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-      <ellipse cx="12" cy="5" rx="7" ry="3" />
-      <path stroke-linecap="round" stroke-linejoin="round" d="M5 5v7c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12v7c0 1.7 3.1 3 7 3s7-1.3 7-3v-7" />
-    </svg>
-    <svg v-else-if="icon === 'publications'" class="h-5 w-5 text-[#4e9090]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M4 7.5A2.5 2.5 0 016.5 5h11A2.5 2.5 0 0120 7.5v10a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 17.5v-10zM8 9h8M8 13h8M8 17h4" />
-    </svg>
-    <svg v-else class="h-5 w-5 text-[#4e9090]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" />
-    </svg>
-    <p class="mt-1.5 font-display text-[18px] leading-[18px] text-[#2d3340]">
-      {{ formattedValue }}
-    </p>
-    <p class="mt-1 text-[9px] leading-[13px] tracking-[0.5px] text-[#6b6b65] uppercase">
-      {{ label }}
-    </p>
+  <div
+    class="flex min-h-[108px] flex-col justify-between rounded-2xl border border-white/70 bg-white/95 p-3.5 shadow-md backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+  >
+    <div class="flex items-start justify-between gap-2">
+      <div
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700"
+      >
+        <!-- Visitor -->
+        <svg
+          v-if="icon === 'visitors'"
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-4.5 w-4.5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M2.25 12s3.75-6 9.75-6 9.75 6 9.75 6-3.75 6-9.75 6S2.25 12 2.25 12Z"
+          />
+          <circle
+            cx="12"
+            cy="12"
+            r="2.5"
+          />
+        </svg>
+
+        <!-- Publication -->
+        <svg
+          v-else-if="icon === 'publications'"
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-4.5 w-4.5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M6 3h9l4 4v14H6V3Z"
+          />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M14 3v5h5M9 13h6M9 17h6"
+          />
+        </svg>
+
+        <!-- Download -->
+        <svg
+          v-else
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-4.5 w-4.5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <p class="text-xl font-bold leading-none text-[#1a1a2e]">
+        {{ formattedValue }}
+      </p>
+
+      <p class="mt-1.5 text-[11px] font-medium leading-tight text-slate-500">
+        {{ label }}
+      </p>
+    </div>
   </div>
 </template>

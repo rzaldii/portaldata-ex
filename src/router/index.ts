@@ -1,10 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { useAuth } from '@/composables/useAuth';
 
 const comingSoonView = () => import('@/views/ComingSoonView.vue');
 const infographicsView = () => import('@/views/InfographicsListView.vue');
+<<<<<<< HEAD
 const adminLoginView = () => import('@/views/admin/AdminLoginView.vue');
 const adminInfografisView = () => import('@/views/admin/AdminInfografisView.vue');
+=======
+>>>>>>> main
 
 const router = createRouter({
   history: createWebHistory(),
@@ -127,6 +129,7 @@ const router = createRouter({
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
     },
+<<<<<<< HEAD
 
     // Admin Routes
     {
@@ -152,28 +155,9 @@ const router = createRouter({
       path: '/admin',
       redirect: '/admin/infografis',
     },
+=======
+>>>>>>> main
   ],
-});
-
-// Route guard for admin routes
-router.beforeEach((to, _from, next) => {
-  const { isAuthenticated, initAuth } = useAuth();
-
-  // Initialize auth on first load
-  initAuth();
-
-  const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
-  const isPublic = to.matched.some((record) => record.meta.public);
-
-  if (requiresAuth && !isAuthenticated.value) {
-    // Redirect to login with redirect parameter
-    next({ name: 'admin-login', query: { redirect: to.fullPath } });
-  } else if (isPublic && isAuthenticated.value && to.name === 'admin-login') {
-    // Already logged in, redirect to admin dashboard
-    next({ name: 'admin-infografis' });
-  } else {
-    next();
-  }
 });
 
 export default router;

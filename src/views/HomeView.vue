@@ -6,151 +6,90 @@ import HomeSearch from '@/components/home/HomeSearch.vue'
 import HomeSummaryCard from '@/components/home/HomeSummaryCard.vue'
 import HomeDataTrends from '@/components/home/HomeDataTrends.vue'
 
+const homeCategories = categories.slice(0, 12)
+
 function formatDatasetCount(value: number): string {
   return value.toLocaleString('id-ID')
 }
 </script>
 
 <template>
-  <div class="home-page">
-    <section
-      class="relative min-h-[calc(100vh-4rem)] bg-cover bg-center bg-no-repeat"
-      :style="{
-        backgroundImage: `url('/images/hero-bg.png')`,
-      }"
-    >
-      <!-- Very subtle readability overlay -->
-      <div
-        class="pointer-events-none absolute inset-0 bg-white/5"
-      />
+  <div class="home-page bg-white text-[#2d3340]">
+    <section class="border-b border-[#e8e7e4] px-4 py-6 sm:px-6">
+      <div class="mx-auto max-w-[600px] text-center">
+        <h1 class="font-display text-3xl leading-tight tracking-[-0.8px] sm:text-[40px]">
+          Jelajahi Data Kabupaten Malang
+        </h1>
+        <p class="mt-2 text-[15px] text-[#6b6b65]">
+          Temukan data publik berdasarkan kata kunci atau kategori.
+        </p>
+        <div class="mx-auto mt-6 max-w-[460px]">
+          <HomeSearch />
+        </div>
+      </div>
+    </section>
 
-      <div
-        class="relative mx-auto max-w-[1400px] px-4 py-5 sm:px-6 md:py-6 lg:px-12"
-      >
-        <!-- Compact Heading -->
-        <div class="mb-5 flex items-center justify-center">
-          <div
-            class="inline-block px-5 py-3 text-center"
-          >
-            <h1
-              class="text-xl font-bold tracking-tight text-[#1a1a2e] md:text-3xl sm:text-2xl"
+    <section class="border-b border-[#e8e7e4] px-4 py-5 sm:px-6">
+      <div class="mx-auto grid max-w-[780px] gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+        <div class="min-w-0">
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-[19px] leading-7">Kategori Dataset</h2>
+              <p class="mt-0.5 text-xs text-[#4e9090]">Jelajahi data berdasarkan kategori</p>
+            </div>
+            <RouterLink
+              to="/dataset"
+              class="hidden shrink-0 items-center gap-1 text-[13px] font-semibold text-[#e84e20] hover:underline sm:inline-flex"
             >
-              Jelajahi Data Kabupaten Malang
-            </h1>
+              Lihat semua dataset
+              <span aria-hidden="true">→</span>
+            </RouterLink>
+          </div>
 
-            <p class="mt-1 md:mt-2 text-xs text-slate-600 sm:text-sm">
-              Temukan data publik berdasarkan kata kunci atau kategori.
-            </p>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <RouterLink
+              v-for="category in homeCategories"
+              :key="category.id"
+              :to="{ path: '/dataset', query: { category: category.slug } }"
+              class="group flex min-h-[100px] flex-col items-center justify-center gap-1.5 rounded-lg border border-[#e8e7e4] bg-white px-2 py-3 text-center transition-colors hover:border-[#4e9090] hover:bg-[#f8fbfb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e84e20]"
+            >
+              <span class="flex h-[42px] w-[42px] items-center justify-center rounded-[10px] bg-[#eef6f6]">
+                <img
+                  :src="category.image"
+                  :alt="category.name"
+                  class="h-[22px] w-[22px] object-contain"
+                >
+              </span>
+              <span class="line-clamp-2 min-h-[16px] text-[11px] font-semibold leading-4 text-[#2d3340]">
+                {{ category.name }}
+              </span>
+              <span class="text-[10px] text-[#4e9090]">
+                {{ formatDatasetCount(category.datasetCount) }} Dataset
+              </span>
+            </RouterLink>
+          </div>
+
+          <div class="mt-4 text-center sm:hidden">
+            <RouterLink to="/dataset" class="text-xs font-semibold text-[#e84e20]">
+              Lihat semua dataset →
+            </RouterLink>
           </div>
         </div>
 
-        <!-- Dashboard Layout --> 
-        <div
-          class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(500px,0.9fr)] mb-8"
-        >
-          <!-- LEFT -->
-          <div class="min-w-0">
-            <!-- Search -->
-            <HomeSearch />
-
-            <!-- Category -->
-            <div class="mt-5">
-              <div class="mb-3 flex items-end justify-between gap-4">
-                <div>
-                  <h2
-                    class="text-base font-bold text-[#1a1a2e] sm:text-lg"
-                  >
-                    Kategori Dataset
-                  </h2>
-
-                  <p class="mt-0.5 text-xs text-slate-600">
-                    Jelajahi data berdasarkan kategori
-                  </p>
-                </div>
-
-                <RouterLink
-                  to="/dataset"
-                  class="hidden text-xs font-semibold text-primary-700 transition-colors hover:text-primary-800 sm:inline-flex"
-                >
-                  Lihat semua dataset →
-                </RouterLink>
-              </div>
-
-              <div
-                class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4"
-              >
-                <RouterLink
-                  v-for="category in categories"
-                  :key="category.id"
-                  :to="{
-                    path: '/dataset',
-                    query: {
-                      category: category.slug,
-                    },
-                  }"
-                  class="group"
-                >
-                  <div
-                    class="flex min-h-[116px] h-full flex-col items-center justify-center rounded-2xl border border-white/70 bg-white/93 px-2 py-3 text-center shadow-sm backdrop-blur-sm transition-all duration-200 group-hover:-translate-y-1 group-hover:border-primary-700 group-hover:shadow-lg"
-                  >
-                    <div
-                      class="mb-2 flex h-10 w-10 items-center justify-center"
-                    >
-                      <img
-                        :src="category.image"
-                        :alt="category.name"
-                        class="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105"
-                      >
-                    </div>
-
-                    <h3
-                      class="line-clamp-2 min-h-[32px] text-[11px] font-semibold leading-4 text-[#1a1a2e] transition-colors group-hover:text-primary-700 sm:text-xs"
-                    >
-                      {{ category.name }}
-                    </h3>
-
-                    <p
-                      class="mt-1 text-[10px] font-medium text-primary-700"
-                    >
-                      {{ formatDatasetCount(category.datasetCount) }}
-                      Dataset
-                    </p>
-                  </div>
-                </RouterLink>
-              </div>
-
-              <div class="mt-4 text-center sm:hidden">
-                <RouterLink
-                  to="/dataset"
-                  class="text-xs font-semibold text-primary-700"
-                >
-                  Lihat semua dataset →
-                </RouterLink>
-              </div>
-            </div>
+        <aside class="min-w-0">
+          <div class="grid grid-cols-3 overflow-hidden rounded-lg border border-[#e8e7e4] bg-white">
+            <HomeSummaryCard
+              v-for="stat in [...homeStatistics].reverse()"
+              :key="stat.id"
+              :label="stat.label"
+              :value="stat.value"
+              :icon="stat.icon"
+            />
           </div>
-
-          <!-- RIGHT -->
-          <aside class="min-w-0">
-            <!-- Summary -->
-            <div
-              class="grid grid-cols-1 gap-2.5 sm:grid-cols-3 xl:grid-cols-3"
-            >
-              <HomeSummaryCard
-                v-for="stat in homeStatistics"
-                :key="stat.id"
-                :label="stat.label"
-                :value="stat.value"
-                :icon="stat.icon"
-              />
-            </div>
-
-            <!-- Trends -->
-            <div class="mt-3">
-              <HomeDataTrends />
-            </div>
-          </aside>
-        </div>
+          <div class="mt-3">
+            <HomeDataTrends />
+          </div>
+        </aside>
       </div>
     </section>
   </div>
@@ -159,19 +98,14 @@ function formatDatasetCount(value: number): string {
 <style scoped>
 .home-page {
   color-scheme: light;
-
-  /*
-   * Homepage selalu memakai light theme.
-   * Variable ini hanya berlaku pada subtree homepage dan
-   * tidak mengubah theme preference global.
-   */
+  --font-display: 'DM Serif Display', Georgia, serif;
   --bg: #ffffff;
   --bg-surface: #f8f9fa;
   --bg-surface-2: #f1f3f5;
-  --text: #1a1a2e;
-  --text-secondary: #495057;
-  --text-muted: #868e96;
-  --border: #dee2e6;
+  --text: #2d3340;
+  --text-secondary: #6b6b65;
+  --text-muted: #9a9a95;
+  --border: #e8e7e4;
   --card-bg: #ffffff;
 }
 </style>

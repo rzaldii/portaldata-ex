@@ -10,22 +10,15 @@ const trendItems = trendingDatasets.flatMap((trend) => {
 
   if (!dataset) return []
 
-  const category = categories.find(
-    (item) => item.id === dataset.categoryId,
-  )
+  const category = categories.find((item) => item.id === dataset.categoryId)
+  const agency = agencies.find((item) => item.id === dataset.agencyId)
 
-  const agency = agencies.find(
-    (item) => item.id === dataset.agencyId,
-  )
-
-  return [
-    {
-      dataset,
-      categoryName: category?.name ?? 'Tanpa kategori',
-      agencyName: agency?.name ?? 'OPD tidak tersedia',
-      views: trend.views,
-    },
-  ]
+  return [{
+    dataset,
+    categoryName: category?.name ?? 'Tanpa kategori',
+    agencyName: agency?.name ?? 'OPD tidak tersedia',
+    views: trend.views,
+  }]
 })
 
 function formatNumber(value: number): string {
@@ -34,129 +27,45 @@ function formatNumber(value: number): string {
 </script>
 
 <template>
-  <div
-    class="overflow-hidden rounded-2xl border border-white/70 bg-white/95 shadow-md backdrop-blur-sm"
-  >
-    <!-- Header -->
-    <div class="border-b border-slate-100 px-4 py-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-50 text-primary-700"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="m3 17 6-6 4 4 8-9"
-                />
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M15 6h6v6"
-                />
-              </svg>
-            </div>
-
-            <h2 class="text-sm font-bold text-[#1a1a2e]">
-              Top 5 Data Trends
-            </h2>
-          </div>
-
-          <p class="ml-10 mt-0.5 text-xs text-slate-500">
-            Dataset paling sering dilihat
-          </p>
-        </div>
+  <div class="overflow-hidden rounded-[10px] border border-[#e8e7e4] bg-white">
+    <div class="flex items-center gap-2 border-b border-[#e8e7e4] px-3 py-2.5">
+      <span class="flex h-[26px] w-[26px] items-center justify-center rounded-md bg-[#e84e20]">
+        <svg class="h-[13px] w-[13px] text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m3 17 6-6 4 4 8-9M15 6h6v6" />
+        </svg>
+      </span>
+      <div>
+        <h2 class="text-[13px] font-semibold leading-5 text-[#2d3340]">Top 5 Data Trends</h2>
+        <p class="text-[11px] leading-4 text-[#4e9090]">Dataset paling sering dilihat</p>
       </div>
     </div>
 
-    <!-- List -->
-    <div>
-      <RouterLink
-        v-for="(item, index) in trendItems"
-        :key="item.dataset.id"
-        :to="`/dataset/${item.dataset.slug}`"
-        class="group flex gap-3 border-b border-slate-100 px-4 py-3 transition-colors last:border-b-0 hover:bg-primary-50/70"
+    <RouterLink
+      v-for="(item, index) in trendItems"
+      :key="item.dataset.id"
+      :to="`/dataset/${item.dataset.slug}`"
+      class="group flex items-start gap-2.5 border-b border-[#f0efec] px-3 py-2.5 last:border-b-0 hover:bg-[#f8fbfb] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#e84e20]"
+    >
+      <span
+        class="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] text-[10px] font-bold"
+        :class="index === 0 ? 'bg-[#e84e20] text-white' : 'bg-[#eef6f6] text-[#4e9090]'"
       >
-        <!-- Ranking -->
-        <div
-          class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold bg-primary-700 text-white"
-        >
-          {{ index + 1 }}
-        </div>
-
-        <!-- Data -->
-        <div class="min-w-0 flex-1">
-          <div class="flex items-start justify-between gap-2">
-            <h3
-              class="line-clamp-2 text-xs font-semibold leading-relaxed text-[#1a1a2e] transition-colors group-hover:text-primary-700"
-            >
-              {{ item.dataset.title }}
-            </h3>
-
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-300 transition-all group-hover:translate-x-0.5 group-hover:text-primary-700"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="m9 18 6-6-6-6"
-              />
-            </svg>
-          </div>
-
-          <p class="mt-1 line-clamp-1 text-[10px] text-slate-500">
-            {{ item.categoryName }}
-          </p>
-
-          <div
-            class="mt-1.5 flex items-center justify-between gap-3 text-[10px]"
-          >
-            <span class="truncate text-slate-400">
-              {{ item.agencyName }}
-            </span>
-
-            <span
-              class="flex shrink-0 items-center gap-1 font-medium text-slate-500"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-3 w-3"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M2.25 12s3.75-6 9.75-6 9.75 6 9.75 6-3.75 6-9.75 6S2.25 12 2.25 12Z"
-                />
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="2.5"
-                />
-              </svg>
-
-              {{ formatNumber(item.views) }}
-            </span>
-          </div>
-        </div>
-      </RouterLink>
-    </div>
+        {{ index + 1 }}
+      </span>
+      <span class="min-w-0 flex-1">
+        <span class="block truncate text-xs font-medium leading-4 text-[#2d3340] group-hover:text-[#4e9090]">
+          {{ item.dataset.title }}
+        </span>
+        <span class="mt-0.5 block truncate text-[11px] leading-4 text-[#4e9090]">
+          {{ item.categoryName }}
+        </span>
+        <span class="mt-0.5 block truncate text-[10px] leading-[15px] text-[#9a9a95]">
+          {{ item.agencyName }}
+        </span>
+      </span>
+      <span class="shrink-0 pt-0.5 text-xs font-semibold leading-[18px] text-[#6b6b65]">
+        {{ formatNumber(item.views) }}
+      </span>
+    </RouterLink>
   </div>
 </template>

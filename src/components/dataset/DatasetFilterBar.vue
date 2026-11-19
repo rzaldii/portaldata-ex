@@ -2,8 +2,7 @@
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import { categories } from '@/data/categories'
-// import { agencies } from '@/data/agencies'
+import { categories as staticCategories } from '@/data/categories'
 import { datasets } from '@/data/datasets'
 import { computed } from 'vue'
 
@@ -14,6 +13,7 @@ const props = defineProps<{
   year: string
   sort: string
   years?: number[]
+  categories?: { id: number; nama: string; slug: string }[]
 }>()
 
 const emit = defineEmits<{
@@ -25,10 +25,13 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const categoryOptions = computed(() => [
-  { value: '', label: 'Semua Kategori' },
-  ...categories.map(c => ({ value: c.slug, label: c.name })),
-])
+const categoryOptions = computed(() => {
+  const list = props.categories && props.categories.length > 0 ? props.categories : staticCategories.map(c => ({ id: isNaN(Number(c.id)) ? c.id : Number(c.id), nama: c.name, slug: c.slug }));
+  return [
+    { value: '', label: 'Semua Kategori' },
+    ...list.map(c => ({ value: String(c.id), label: c.nama })),
+  ];
+})
 
 // const agencyOptions = computed(() => [
 //   { value: '', label: 'Semua OPD' },

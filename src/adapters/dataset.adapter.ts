@@ -1,7 +1,32 @@
 import type { Dataset } from '@/types';
 import type { ApiDataset } from '@/api/dataset.api';
+import { categories } from '@/data/categories';
 
 export function mapDataset(item: ApiDataset, totalRows?: number): Dataset {
+  let catSlug = '';
+  let catName = '';
+
+  if (typeof item.kategori === 'object' && item.kategori !== null) {
+    catSlug = item.kategori.slug;
+    catName = item.kategori.nama;
+  } else if (typeof item.kategori === 'string') {
+    catName = item.kategori;
+    const catStr: string = item.kategori;
+    const found = categories.find(c => c.name.toLowerCase() === catStr.toLowerCase() || c.slug === catStr.toLowerCase());
+    catSlug = found ? found.slug : catStr.toLowerCase().replace(/\s+/g, '-');
+  } else if (item.kategoriId) {
+    const found = categories.find(c => c.id === String(item.kategoriId));
+    if (found) {
+      catSlug = found.slug;
+      catName = found.name;
+    }
+  }
+
+  if (!catName) {
+    catName = 'Umum';
+    catSlug = 'umum';
+  }
+
   return {
     id: String(item.id),
 
@@ -13,7 +38,8 @@ export function mapDataset(item: ApiDataset, totalRows?: number): Dataset {
 
     description: item.judul,
 
-    categoryId: '',
+    categoryId: catSlug,
+    categoryName: catName,
 
     agencyId: '',
 
@@ -31,8 +57,8 @@ export function mapDataset(item: ApiDataset, totalRows?: number): Dataset {
 
     summaryStatistics: [
       {
-        label: 'ID',
-        value: item.id,
+        label: 'Kategori',
+        value: catName,
       },
 
       {
@@ -62,7 +88,7 @@ export function mapDataset(item: ApiDataset, totalRows?: number): Dataset {
 
       produsenData: item.sumberData,
 
-      bidangUrusan: '',
+      bidangUrusan: catName,
 
       frekuensi: 'Tahunan',
     },

@@ -13,7 +13,7 @@ export const dashboards: Dashboard[] = [
   {
     id: 'dash-2',
     slug: 'data-stunting',
-    title: 'Data Stunting Balita di Kabupaten Malang',
+    title: 'Data Stunting pada Balita di Kabupaten Malang',
     description:
       'Visualisasi grafik data stunting pada balita di Kabupaten Malang.',
     route: '/dashboard/data-stunting',

@@ -16,10 +16,10 @@ const breadcrumbs = [
     <AppBreadcrumb :items="breadcrumbs" />
 
     <div class="mb-8">
-      <h1 class="font-display text-3xl md:text-[30px] md:leading-9 tracking-[-0.75px] text-[#2d3340] mb-2">
+      <h1 class="font-display text-[32px] md:text-[40px] leading-[1.2] tracking-[-0.8px] text-ink mb-2">
         Visualisasi Dashboard
       </h1>
-      <p class="text-sm text-[#475569]">
+      <p class="text-sm text-[#6b6b65]">
         Dashboard interaktif untuk eksplorasi dan analisis data visual.
       </p>
     </div>

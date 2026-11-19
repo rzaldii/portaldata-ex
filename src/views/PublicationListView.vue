@@ -10,6 +10,7 @@ import iconBreadcrumbChevron from '@/assets/publication/icon-breadcrumb-chevron.
 import iconChevronLeft from '@/assets/publication/icon-chevron-left.svg';
 import iconChevronRight from '@/assets/publication/icon-chevron-right.svg';
 import iconSearch from '@/assets/publication/icon-search.svg';
+import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -128,35 +129,31 @@ function handleDownload(pub: ApiPublication) {
   // Membuka file di tab baru untuk diunduh/dilihat
   window.open(pub.file_url, '_blank');
 }
+
+const breadcrumbs = [
+  { label: 'Beranda', to: '/' },
+  { label: 'Daftar Publikasi' },
+]
+
 </script>
 
 <template>
   <div class="min-h-[calc(100dvh-52px)] bg-[#e8e7e4] dark:bg-[#0d1117]">
     <PageContainer>
-      <!-- Breadcrumb + page header -->
-      <div class="pb-6 pt-6">
-        <nav aria-label="Breadcrumb" class="flex items-center gap-2">
-          <RouterLink
-            to="/"
-            class="text-sm leading-5 text-[#6b6b65] transition-colors hover:text-[#2d3340] dark:text-slate-400 dark:hover:text-slate-200"
-          >
-            Beranda
-          </RouterLink>
-          <img :src="iconBreadcrumbChevron" alt="" class="dark:brightness-0 dark:invert" />
-          <span class="text-sm font-medium leading-5 text-[#2d3340] dark:text-slate-100">Publikasi</span>
-        </nav>
-        <div class="mt-6 flex flex-col gap-2">
-          <h1 class="font-display text-[40px] leading-[48px] tracking-[-0.8px] text-[#2d3340] dark:text-slate-100">
-            Publikasi
+        <AppBreadcrumb :items="breadcrumbs" />
+
+        <div class="mb-8">
+          <h1 class="font-display text-[32px] md:text-[40px] leading-[1.2] tracking-[-0.8px] text-ink mb-2">
+            Daftar Publikasi
           </h1>
-          <p class="text-[15px] leading-6 text-[#6b6b65] dark:text-slate-400">
-            Temukan dan unduh dokumen publikasi resmi Kabupaten Malang
+          <p class="text-sm text-[#6b6b65]">
+            Temukan dan unduh dokumen publikasi resmi Kabupaten Malang.
           </p>
         </div>
 
         <!-- Search -->
         <div
-          class="mt-6 flex h-[50px] w-full max-w-[672px] items-center rounded-[6px] border border-[#cbd5e1] bg-white p-px shadow-[0px_1px_1px_rgba(0,0,0,0.05)] dark:border-[#30363d] dark:bg-[#161b22]"
+          class="my-6 flex h-[50px] w-full max-w-[672px] items-center rounded-[6px] border border-[#cbd5e1] bg-white p-px shadow-[0px_1px_1px_rgba(0,0,0,0.05)] dark:border-[#30363d] dark:bg-[#161b22]"
         >
           <div
             class="flex h-full w-12 shrink-0 items-center justify-center rounded-bl-[6px] rounded-tl-[6px] border border-[#7c848f] bg-[#f1f5f9] dark:border-[#30363d] dark:bg-[#21262d]"
@@ -167,10 +164,9 @@ function handleDownload(pub: ApiPublication) {
             v-model="search"
             type="text"
             placeholder="cari dokumen publikasi kabupaten malang"
-            class="h-full min-w-0 flex-1 bg-transparent px-4 text-sm text-[#2d3340] outline-none placeholder:text-[#6b7280] dark:text-slate-100 dark:placeholder:text-slate-500"
+            class="h-full min-w-0 flex-1 bg-transparent px-4 text-sm text-ink outline-none placeholder:text-[#6b7280] dark:text-slate-100 dark:placeholder:text-slate-500"
           />
         </div>
-      </div>
 
       <!-- Content -->
       <div v-if="isLoading" class="min-h-[400px]">

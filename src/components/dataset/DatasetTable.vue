@@ -75,15 +75,15 @@ function handleDownloadExcel() {
       <BaseInput v-model="search" placeholder="Cari dalam tabel..." :icon="true" class="flex-1" />
       <div class="flex gap-2">
         <button type="button"
-          class="inline-flex items-center gap-1.5 rounded bg-[#333cc3] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2a30a8]"
+          class="inline-flex items-center gap-1.5 rounded bg-[#3c7cf3] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#346dd8]"
           @click="handleDownloadCSV">
-          <img src="/images/csv.png" class="h-3.5 w-3.5" alt="Download CSV">
+          <img src="/images/csv.png" class="h-5 w-5" alt="Download CSV">
           CSV
         </button>
         <button type="button"
-          class="inline-flex items-center gap-1.5 rounded bg-[#107c41] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0d6636]"
+          class="inline-flex items-center gap-1.5 rounded bg-[#2dd462] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2bc05a]"
           @click="handleDownloadExcel">
-          <img src="/images/excel.png" class="h-3.5 w-3.5" alt="Download Excel">
+          <img src="/images/excel.png" class="h-5 w-5" alt="Download Excel">
           Excel
         </button>
       </div>

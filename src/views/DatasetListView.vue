@@ -8,15 +8,24 @@ import DatasetCard from '@/components/dataset/DatasetCard.vue';
 import BasePagination from '@/components/base/BasePagination.vue';
 import EmptyState from '@/components/common/EmptyState.vue';
 import LoadingState from '@/components/common/LoadingState.vue';
-import { getDatasets } from '@/api/dataset.api';
+import { getDatasets, getDatasetCategories } from '@/api/dataset.api';
 import { mapDataset } from '@/adapters/dataset.adapter';
 import type { Dataset } from '@/types';
-import { categories } from '@/data/categories';
-import { agencies } from '@/data/agencies';
-import type { SortOrder } from '@/types';
 
 const datasets = ref<Dataset[]>([]);
 const totalItems = ref(0);
+const apiCategories = ref<{ id: number; nama: string; slug: string }[]>([]);
+
+async function fetchCategories() {
+  try {
+    const res = await getDatasetCategories();
+    if (res.success && res.data) {
+      apiCategories.value = res.data;
+    }
+  } catch (err) {
+    console.error('Failed to fetch dataset categories:', err);
+  }
+}
 
 async function fetchDatasets() {
   try {
@@ -27,6 +36,7 @@ async function fetchDatasets() {
       perPage: perPage.value,
       search: q.value,
       tahun: year.value,
+      category: category.value,
       sort: sort.value,
     });
 
@@ -52,7 +62,7 @@ const page = ref(1);
 const perPage = ref(15);
 const isLoading = ref(true);
 
-watch([page, perPage, q, year, sort], async () => {
+watch([page, perPage, q, year, category, sort], async () => {
   await fetchDatasets();
 });
 
@@ -67,6 +77,7 @@ onMounted(async () => {
     page.value = parseInt(route.query.page as string, 10) || 1;
   }
 
+  await fetchCategories();
   await fetchDatasets();
 });
 
@@ -87,63 +98,8 @@ watch([q, category, agency, year, sort], () => {
   page.value = 1;
 });
 
-const filteredDatasets = computed(() => {
-  let result = [...datasets.value];
-
-  if (q.value) {
-    const search = q.value.toLowerCase();
-    result = result.filter(
-      (d) => d.title.toLowerCase().includes(search) || d.summary.toLowerCase().includes(search)
-    );
-  }
-
-  if (category.value) {
-    const cat = categories.find((c) => c.slug === category.value);
-    if (cat) result = result.filter((d) => d.categoryId === cat.id);
-  }
-
-  if (agency.value) {
-    const ag = agencies.find((a) => a.slug === agency.value);
-    if (ag) result = result.filter((d) => d.agencyId === ag.id);
-  }
-
-  if (year.value) {
-    const y = Number(year.value);
-    result = result.filter((d) => d.availableYears.includes(y));
-  }
-
-  switch (sort.value as SortOrder) {
-    case 'latest':
-      result.sort((a, b) => {
-        const yearDiff = Number(b.availableYears[0] || 0) - Number(a.availableYears[0] || 0);
-        if (yearDiff !== 0) return yearDiff;
-        const timeDiff = new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime();
-        if (timeDiff !== 0) return timeDiff;
-        return Number(b.id) - Number(a.id);
-      });
-      break;
-    case 'oldest':
-      result.sort((a, b) => {
-        const yearDiff = Number(a.availableYears[0] || 0) - Number(b.availableYears[0] || 0);
-        if (yearDiff !== 0) return yearDiff;
-        const timeDiff = new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime();
-        if (timeDiff !== 0) return timeDiff;
-        return Number(a.id) - Number(b.id);
-      });
-      break;
-    case 'az':
-      result.sort((a, b) => a.title.localeCompare(b.title, 'id'));
-      break;
-    case 'za':
-      result.sort((a, b) => b.title.localeCompare(a.title, 'id'));
-      break;
-  }
-
-  return result;
-});
-
 const paginatedDatasets = computed(() => {
-  return filteredDatasets.value;
+  return datasets.value;
 });
 
 function resetFilters() {
@@ -162,23 +118,23 @@ const breadcrumbs = [{ label: 'Beranda', to: '/' }, { label: 'Katalog Dataset' }
   <PageContainer>
     <AppBreadcrumb :items="breadcrumbs" />
 
-    <div class="mb-6">
-      <h1 class="font-display text-[32px] md:text-[40px] leading-[1.2] tracking-[-0.8px] text-[#2d3340] mb-2">
-        Dataset
+    <div class="mb-8">
+      <h1 class="font-display text-[32px] md:text-[40px] leading-[1.2] tracking-[-0.8px] text-ink mb-2">
+        Katalog Dataset
       </h1>
-      <p class="text-[15px] text-[#6b6b65]">
+      <p class="text-sm text-[#6b6b65]">
         Temukan dan unduh dataset publik yang tersedia di PortalData.
       </p>
     </div>
 
     <DatasetFilterBar v-model:q="q" v-model:category="category" v-model:agency="agency" v-model:year="year"
-      v-model:sort="sort" @reset="resetFilters" />
+      v-model:sort="sort" :categories="apiCategories" @reset="resetFilters" />
 
     <LoadingState v-if="isLoading" type="cards" />
 
     <template v-else>
       <div v-if="paginatedDatasets.length > 0">
-        <div class="grid grid-cols-1 md:grid-cols-1 gap-4 mb-6">
+        <div class="grid grid-cols-1 xl:grid-cols-1 gap-4 mb-6">
           <DatasetCard v-for="ds in paginatedDatasets" :key="ds.id" :dataset="ds" />
         </div>
 

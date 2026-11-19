@@ -2,7 +2,7 @@ import type { Category } from '@/types'
 
 export const categories: Category[] = [
   {
-    id: 'cat-9',
+    id: '13',
     name: 'Geografis',
     slug: 'geografis',
     datasetCount: 3,
@@ -10,7 +10,7 @@ export const categories: Category[] = [
     image: '/images/categories/map.png',
   },
   {
-    id: 'cat-10',
+    id: '14',
     name: 'Pemerintahan',
     slug: 'pemerintahan',
     datasetCount: 547,
@@ -18,7 +18,7 @@ export const categories: Category[] = [
     image: '/images/categories/government.png',
   },
   {
-    id: 'cat-11',
+    id: '15',
     name: 'Sosial',
     slug: 'sosial',
     datasetCount: 373,
@@ -26,7 +26,7 @@ export const categories: Category[] = [
     image: '/images/categories/social.png',
   },
   {
-    id: 'cat-4',
+    id: '16',
     name: 'Keuangan dan Harga',
     slug: 'keuangan-dan-harga',
     datasetCount: 163,
@@ -34,7 +34,7 @@ export const categories: Category[] = [
     image: '/images/categories/economy.png',
   },
   {
-    id: 'cat-7',
+    id: '17',
     name: 'Penduduk dan Tenaga Kerja',
     slug: 'penduduk-dan-tenaga-kerja',
     datasetCount: 141,
@@ -42,7 +42,7 @@ export const categories: Category[] = [
     image: '/images/categories/employee.png',
   },
   {
-    id: 'cat-8',
+    id: '18',
     name: 'Transportasi, Komunikasi dan Pariwisata',
     slug: 'transportasi-komunikasi-dan-pariwisata',
     datasetCount: 379,
@@ -50,7 +50,7 @@ export const categories: Category[] = [
     image: '/images/categories/destination.png',
   },
   {
-    id: 'cat-3',
+    id: '19',
     name: 'Pertanian, Peternakan dan Pangan',
     slug: 'pertanian-peternakan-dan-pangan',
     datasetCount: 378,
@@ -58,7 +58,7 @@ export const categories: Category[] = [
     image: '/images/categories/agriculture.png',
   },
   {
-    id: 'cat-5',
+    id: '28',
     name: 'Industri dan Energi',
     slug: 'industri-dan-energi',
     datasetCount: 80,
@@ -66,7 +66,7 @@ export const categories: Category[] = [
     image: '/images/categories/factory.png',
   },
   {
-    id: 'cat-6',
+    id: '21',
     name: 'Lingkungan',
     slug: 'lingkungan',
     datasetCount: 252,
@@ -74,7 +74,7 @@ export const categories: Category[] = [
     image: '/images/categories/environment.png',
   },
   {
-    id: 'cat-12',
+    id: '22',
     name: 'Kecamatan',
     slug: 'kecamatan',
     datasetCount: 1648,
@@ -82,7 +82,7 @@ export const categories: Category[] = [
     image: '/images/categories/cityscape.png',
   },
   {
-    id: 'cat-13',
+    id: '23',
     name: 'Kelurahan',
     slug: 'kelurahan',
     datasetCount: 185,
@@ -90,7 +90,7 @@ export const categories: Category[] = [
     image: '/images/categories/village.png',
   },
   {
-    id: 'cat-1',
+    id: '25',
     name: 'Kesehatan',
     slug: 'kesehatan',
     datasetCount: 334,
@@ -98,7 +98,7 @@ export const categories: Category[] = [
     image: '/images/categories/health.png',
   },
   {
-    id: 'cat-2',
+    id: '26',
     name: 'Pendidikan',
     slug: 'pendidikan',
     datasetCount: 316,
@@ -106,7 +106,7 @@ export const categories: Category[] = [
     image: '/images/categories/education.png',
   },
   {
-    id: 'cat-14',
+    id: '27',
     name: 'IKU',
     slug: 'iku',
     datasetCount: 6,
@@ -114,11 +114,19 @@ export const categories: Category[] = [
     image: '/images/categories/notes.png',
   },
   {
-    id: 'cat-15',
+    id: '28',
     name: 'IKD',
     slug: 'ikd',
     datasetCount: 9,
     icon: 'ikd',
     image: '/images/categories/checklist.png',
+  },
+  {
+    id: '33',
+    name: 'IKK (Indikator Kinerja Kunci)',
+    slug: 'ikk',
+    datasetCount: 9,
+    icon: 'ikk',
+    image: '/images/categories/indicator.png',
   },
 ]

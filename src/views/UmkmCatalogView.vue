@@ -189,12 +189,11 @@ fetchProducts()
 <template>
   <PageContainer>
     <AppBreadcrumb :items="breadcrumbs" />
-
-    <div class="mb-6">
-      <h1 class="text-2xl md:text-3xl font-bold mb-2" :style="{ color: 'var(--text)' }">
+    <div class="mb-8">
+      <h1 class="font-display text-[30px] leading-9 tracking-[-0.75px] text-[#171717] dark:text-slate-100 mb-2">
         Katalog Produk UMKM Kabupaten Malang
       </h1>
-      <p class="text-sm" :style="{ color: 'var(--text-secondary)' }">
+      <p class="text-sm text-[#6b6b65]">
         Jelajahi produk dan toko UMKM Kabupaten Malang dari berbagai marketplace.
       </p>
     </div>

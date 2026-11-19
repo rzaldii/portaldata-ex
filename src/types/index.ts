@@ -175,6 +175,7 @@ export interface Dataset {
   summary: string;
   description: string;
   categoryId: string;
+  categoryName?: string;
   agencyId: string;
   sumberData?: string;
   releaseDate: string;

@@ -12,6 +12,14 @@ export interface ApiDataset {
   sumberData: string;
 
   opd: string;
+
+  kategoriId?: number | string;
+
+  kategori?: {
+    id: number;
+    nama: string;
+    slug: string;
+  } | string;
 }
 
 export interface DatasetListResponse {
@@ -73,12 +81,27 @@ export async function getDatasets(params?: {
 
   opd?: string;
 
+  categoryId?: string | number;
+
+  category?: string;
+
   sort?: string;
 }) {
+  const queryParams: any = { ...params };
+  if (params?.category) {
+    queryParams.kategoriId = params.category;
+    delete queryParams.category;
+  }
+
   const response = await apiClient.get<DatasetListResponse>('/datasets', {
-    params,
+    params: queryParams,
   });
 
+  return response.data;
+}
+
+export async function getDatasetCategories() {
+  const response = await apiClient.get<{ success: boolean; data: { id: number; nama: string; slug: string; deskripsi?: string }[] }>('/datasets/categories');
   return response.data;
 }
 

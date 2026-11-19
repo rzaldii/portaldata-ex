@@ -18,7 +18,7 @@ const preview = previews[props.dashboard.slug] ?? { label: 'Preview Dashboard', 
 <template>
   <RouterLink :to="dashboard.route">
     <BaseCard hoverable clickable :padding="false" class="overflow-hidden">
-      <div class="h-40 md:h-44 border-b border-[#e8e7e4] bg-[#f2f1ef]">
+      <div class="h-64 border-b border-[#e8e7e4] bg-[#f2f1ef]">
         <img
           v-if="dashboard.imageUrl"
           :src="dashboard.imageUrl"

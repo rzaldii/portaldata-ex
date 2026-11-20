@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { RouterLink, useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import PageContainer from '@/components/layout/PageContainer.vue';
 import PublicationCard from '@/components/publication/PublicationCard.vue';
 import EmptyState from '@/components/common/EmptyState.vue';
 import LoadingState from '@/components/common/LoadingState.vue';
 import { getPublications, type ApiPublication } from '@/api/publication.api';
-import iconBreadcrumbChevron from '@/assets/publication/icon-breadcrumb-chevron.svg';
 import iconChevronLeft from '@/assets/publication/icon-chevron-left.svg';
 import iconChevronRight from '@/assets/publication/icon-chevron-right.svg';
 import iconSearch from '@/assets/publication/icon-search.svg';

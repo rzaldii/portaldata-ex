@@ -94,19 +94,19 @@ function handleEdit(item: AdminInfographic) {
 
 async function handleDelete(item: AdminInfographic) {
   if (!confirm(`Hapus "${item.title}"? Tindakan ini tidak dapat dibatalkan.`)) return;
-  remove(item.id);
+  await remove(item.id);
   applyFilters();
 }
 
-function handleFormSave(data: Omit<AdminInfographic, 'id' | 'createdAt' | 'updatedAt' | 'viewCount'>) {
-  create(data);
+async function handleFormSave(data: Omit<AdminInfographic, 'id' | 'createdAt' | 'updatedAt' | 'viewCount'>) {
+  await create(data);
   isFormOpen.value = false;
   editingInfographic.value = null;
   applyFilters();
 }
 
-function handleFormUpdate(id: number, data: Partial<AdminInfographic>) {
-  update(id, data);
+async function handleFormUpdate(id: number, data: Partial<AdminInfographic>) {
+  await update(id, data);
   isFormOpen.value = false;
   editingInfographic.value = null;
   applyFilters();

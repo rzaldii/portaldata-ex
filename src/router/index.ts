@@ -86,7 +86,7 @@ const router = createRouter({
     {
       path: '/grafik',
       name: 'charts',
-      component: comingSoonView,
+      component: () => import('@/views/ChartsView.vue'),
       meta: {
         title: 'Grafik',
       },

@@ -60,7 +60,7 @@ const router = createRouter({
     {
       path: '/dashboard/data-stunting',
       name: 'stunting-dashboard',
-      component: () => import('@/views/ComingSoonView.vue'),
+      component: comingSoonView,
       meta: {
         title: 'Data Stunting',
       }

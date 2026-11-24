@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Dashboard } from '@/types'
 import BaseCard from '@/components/base/BaseCard.vue'
+import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 
 const props = defineProps<{
   dashboard: Dashboard
@@ -13,10 +15,25 @@ const previews: Record<string, { label: string; icon: 'cart' | 'chart' | 'tag' }
 }
 
 const preview = previews[props.dashboard.slug] ?? { label: 'Preview Dashboard', icon: 'chart' as const }
+
+const isExternal = computed(() => Boolean(props.dashboard.externalUrl))
+
+const linkProps = computed(() => {
+  if (isExternal.value) {
+    return {
+      href: props.dashboard.externalUrl,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    }
+  }
+  return { to: props.dashboard.route }
+})
+
+const Tag = computed(() => (isExternal.value ? 'a' : RouterLink))
 </script>
 
 <template>
-  <RouterLink :to="dashboard.route">
+  <component :is="Tag" v-bind="linkProps" class="block">
     <BaseCard hoverable clickable :padding="false" class="overflow-hidden">
       <div class="h-64 border-b border-[#e8e7e4] bg-[#f2f1ef]">
         <img
@@ -50,5 +67,5 @@ const preview = previews[props.dashboard.slug] ?? { label: 'Preview Dashboard', 
         </div>
       </div>
     </BaseCard>
-  </RouterLink>
+  </component>
 </template>

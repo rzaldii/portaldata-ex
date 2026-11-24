@@ -9,7 +9,7 @@ import LoadingState from '@/components/common/LoadingState.vue'
 import CategoryBarChart from '@/components/chart/CategoryBarChart.vue'
 import YearTrendChart from '@/components/chart/YearTrendChart.vue'
 import TopOpdChart from '@/components/chart/TopOpdChart.vue'
-// import SourceDonutChart from '@/components/chart/SourceDonutChart.vue'
+import SourceDonutChart from '@/components/chart/SourceDonutChart.vue'
 import {
   getChartSummary,
   getChartByCategory,
@@ -17,7 +17,6 @@ import {
   getChartTopOpd,
   getChartYears,
   getChartBySource,
-  getChartNarrative,
   type DatasetStatsSummary,
   type CategoryStats,
   type YearStats,
@@ -34,7 +33,6 @@ const topOpd = ref<OpdStats[]>([])
 const bySource = ref<SourceStats[]>([])
 const allCategories = ref<CategoryStats[]>([])
 const years = ref<number[]>([])
-const narrativeFiltered = ref('')
 
 const selectedYear = ref('')
 const selectedCategory = ref('')
@@ -62,25 +60,46 @@ const tahunRange = computed(() => {
 })
 
 const filterLabelCategory = computed(() => {
-  let label = '( Semua Tahun) '
-  if (selectedYear.value) label = ` ( Tahun ${selectedYear.value} )`
-  return label
+  if (selectedYear.value) return `Tahun ${selectedYear.value}`
+  return 'Semua Tahun'
 })
 
 const filterLabelTrend = computed(() => {
-  let label = '( Semua Kategori )'
   if (selectedCategory.value) {
     const cat = allCategories.value.find((c) => String(c.kategoriId) === selectedCategory.value)
-    if (cat) label = ` ( Kategori ${cat.kategori} )`
+    if (cat) return `Kategori ${cat.kategori}`
   }
-  return label
+  return 'Semua Kategori'
 })
 
-const filterLabelOpd = computed(() => {
-  let label = '( Semua Tahun )'
-  if (selectedYear.value) label = ` ( Tahun ${selectedYear.value} )`
-  return label
+const totalKategori = computed(() => {
+  const unique = Array.from(
+    new Map(allCategories.value.map((c) => [c.kategori, c])).values()
+  )
+  return unique.filter((c) => c.kategoriId != null).length
 })
+
+const kpiNarrative = computed(() => {
+  const s = summary.value
+  if (!s) return ''
+  const tahunTerlama = s.tahunTerlama ?? '-'
+  const tahunTerbaru = s.tahunTerbaru ?? '-'
+  return `Total ${s.totalDataset} dataset tersebar di ${totalKategori.value} kategori, ${s.totalSumberData} sumber data, dan ${s.totalTahun} tahun (dari ${tahunTerlama} hingga ${tahunTerbaru}).`
+})
+
+const kpiNarrativeFiltered = computed(() => {
+  const yearPart = selectedYear.value ? `tahun ${selectedYear.value} ` : ''
+  const catPart = selectedCategory.value ? `kategori ${selectedCategory.value} ` : ''
+  const scope = yearPart || catPart ? `pada filter ${yearPart}${catPart}`.trimEnd() : 'secara keseluruhan'
+  return `Data ${scope} menampilkan ${byCategory.value.length} kategori dalam distribusi.`
+})
+
+const filterLabelTopOpd = computed(() => {
+  if (selectedYear.value) return `Tahun ${selectedYear.value}`
+  return 'Semua Tahun'
+})
+
+const filterLabelSource = 'Semua Data'
 
 const hasFilter = computed(() => Boolean(selectedYear.value || selectedCategory.value))
 
@@ -105,21 +124,9 @@ async function loadByYear() {
   }
 }
 
-async function loadNarrative() {
-  try {
-    narrativeFiltered.value = await getChartNarrative({
-      tahun: selectedYear.value || undefined,
-      kategoriId: selectedCategory.value || undefined,
-    })
-  } catch (error) {
-    console.error('Gagal memuat narasi:', error)
-    narrativeFiltered.value = ''
-  }
-}
-
 async function loadTopOpd() {
   try {
-    topOpd.value = (await getChartTopOpd(10, selectedYear.value)) ?? []
+    topOpd.value = (await getChartTopOpd(10, selectedYear.value || undefined)) ?? []
   } catch (error) {
     console.error('Gagal memuat grafik OPD:', error)
     topOpd.value = []
@@ -144,7 +151,7 @@ async function loadInitial() {
     allCategories.value = categoryData ?? []
     bySource.value = sourceData ?? []
 
-    await Promise.all([loadByYear(), loadNarrative(), loadTopOpd()])
+    await Promise.all([loadByYear(), loadTopOpd()])
   } catch (error) {
     console.error('Gagal memuat data grafik:', error)
     hasError.value = true
@@ -164,8 +171,6 @@ watch(selectedYear, () => {
 })
 
 watch(selectedCategory, loadByYear)
-
-watch([selectedYear, selectedCategory], loadNarrative)
 
 onMounted(loadInitial)
 </script>
@@ -204,7 +209,7 @@ onMounted(loadInitial)
           </div>
           <div class="rounded-xl border border-[#e8e7e4] bg-white p-4 dark:border-[#2e323b] py-4 md:py-8">
             <div class="font-display text-2xl leading-tight text-primary-500 dark:text-[#e8e7e4]">
-              {{ summary?.totalKategori ?? 0 }}
+              {{ totalKategori }}
             </div>
             <div class="mt-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#6b6b65]">
               Kategori
@@ -228,8 +233,8 @@ onMounted(loadInitial)
           </div>
         </div>
 
-        <!-- Filters -->
-        <div class="sticky top-16 z-10 mb-6 grid grid-cols-1 gap-3 rounded-xl border border-[#e8e7e4] bg-white p-4 shadow-sm dark:border-[#2e323b] dark:bg-[#1c1f26] sm:grid-cols-3">
+      <!-- Filters -->
+      <div class="sticky top-[52px] z-20 mb-6 grid grid-cols-1 gap-3 rounded-xl border border-[#e8e7e4] bg-white p-4 shadow-sm dark:border-[#2e323b] dark:bg-[#1c1f26] sm:grid-cols-3">
           <BaseSelect v-model="selectedYear" :options="yearOptions" />
           <BaseSelect v-model="selectedCategory" :options="categoryOptions" />
           <BaseButton variant="outline" class="w-full" @click="resetFilters">Reset Filter</BaseButton>
@@ -243,10 +248,10 @@ onMounted(loadInitial)
         <div class="rounded-xl border border-[#e8e7e4] bg-white p-5 dark:border-[#2e323b] dark:bg-[#1c1f26] mb-6">
           <h3 class="mb-3 font-display text-lg text-ink dark:text-[#e8e7e4]">Ringkasan Naratif</h3>
           <p
-            v-if="(hasFilter ? narrativeFiltered : summary?.narrative)"
+            v-if="(hasFilter ? kpiNarrativeFiltered : kpiNarrative)"
             class="text-sm leading-relaxed text-[#6b6b65] dark:text-[#b3b2ab]"
           >
-            {{ hasFilter ? narrativeFiltered : summary?.narrative }}
+            {{ hasFilter ? kpiNarrativeFiltered : kpiNarrative }}
           </p>
           <p v-else class="text-sm text-[#9a9a95] dark:text-[#8a897f]">
             Belum ada narasi untuk data ini.
@@ -257,8 +262,8 @@ onMounted(loadInitial)
         <div class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-1">
           <CategoryBarChart :data="byCategory" :filter-label="filterLabelCategory" />
           <YearTrendChart :data="byYear" :filter-label="filterLabelTrend" />
-          <TopOpdChart :data="topOpd" :filter-label="filterLabelOpd" />
-          <!-- <SourceDonutChart :data="bySource" /> -->
+          <TopOpdChart :data="topOpd" :filter-label="filterLabelTopOpd" />
+          <!-- <SourceDonutChart :data="bySource" :filter-label="filterLabelSource" /> -->
         </div>
 
       </template>

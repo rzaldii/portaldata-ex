@@ -13,6 +13,7 @@ use([CanvasRenderer, PieChart, TooltipComponent, LegendComponent])
 const props = defineProps<{
   data: SourceStats[]
   title?: string
+  filterLabel?: string
 }>()
 
 const { theme } = useTheme()
@@ -58,9 +59,14 @@ const chartOption = computed(() => {
 <template>
   <div class="rounded-xl border border-[#e8e7e4] bg-white p-5 dark:border-[#2e323b] dark:bg-[#1c1f26]">
     <div class="mb-3 flex items-center justify-between gap-3">
-      <h3 class="font-display text-lg text-[#2d3340] dark:text-[#e8e7e4]">
-        {{ title || 'Distribusi Sumber Data' }}
-      </h3>
+      <div>
+        <h3 class="font-display text-lg text-[#2d3340] dark:text-[#e8e7e4]">
+          {{ title || 'Distribusi Sumber Data' }}
+        </h3>
+        <p v-if="filterLabel" class="text-[11px] leading-none mt-0.5 text-[#9a9a95] dark:text-[#8a897f]">
+          {{ filterLabel }}
+        </p>
+      </div>
       <span class="rounded-md border border-[#e8e7e4] px-2 py-0.5 text-xs text-[#6b6b65] dark:border-[#2e323b] dark:text-[#b3b2ab]">
         jumlah dataset
       </span>

@@ -18,6 +18,7 @@ export const dashboards: Dashboard[] = [
       'Visualisasi grafik data stunting pada balita di Kabupaten Malang.',
     route: '/dashboard/data-stunting',
     imageUrl: '/images/dashboards/data-stunting.jpg',
+    externalUrl: 'https://dasting.malangkab.go.id/',
   },
   {
     id: 'dash-3',
@@ -27,5 +28,6 @@ export const dashboards: Dashboard[] = [
       'Visualisasi tren dan perbandingan harga beberapa komoditas.',
     route: '/dashboard/harga-komoditas',
     imageUrl: '/images/dashboards/harga-komoditas.jpg',
+    externalUrl: 'https://siharkepo.malangkab.go.id/',
   },
 ]

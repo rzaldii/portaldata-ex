@@ -26,11 +26,12 @@ const emit = defineEmits<{
 }>()
 
 const categoryOptions = computed(() => {
-  const list = props.categories && props.categories.length > 0 ? props.categories : staticCategories.map(c => ({ id: isNaN(Number(c.id)) ? c.id : Number(c.id), nama: c.name, slug: c.slug }));
+  const list = props.categories && props.categories.length > 0 ? props.categories : staticCategories.map(c => ({ id: isNaN(Number(c.id)) ? c.id : Number(c.id), nama: c.name, slug: c.slug }))
+  const deduped = Array.from(new Map(list.map((c) => [c.nama, c])).values())
   return [
     { value: '', label: 'Semua Kategori' },
-    ...list.map(c => ({ value: String(c.id), label: c.nama })),
-  ];
+    ...deduped.map(c => ({ value: String(c.id), label: c.nama })),
+  ]
 })
 
 // const agencyOptions = computed(() => [

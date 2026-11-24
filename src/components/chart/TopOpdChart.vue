@@ -63,18 +63,18 @@ const chartOption = computed(() => {
 
 <template>
   <div class="rounded-xl border border-[#e8e7e4] bg-white p-5 dark:border-[#2e323b] dark:bg-[#1c1f26]">
-    <div class="mb-3 flex flex-col gap-1">
-      <div class="flex items-center justify-between gap-3">
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <div>
         <h3 class="font-display text-lg text-[#2d3340] dark:text-[#e8e7e4]">
           {{ title || 'Top OPD / Sumber Data' }}
         </h3>
-        <span class="rounded-md border border-[#e8e7e4] px-2 py-0.5 text-xs text-[#6b6b65] dark:border-[#2e323b] dark:text-[#b3b2ab]">
-          jumlah dataset
-        </span>
+        <p v-if="filterLabel" class="text-lg font-semibold text-teal">
+          {{ filterLabel }}
+        </p>
       </div>
-      <p v-if="filterLabel" class="text-lg font-semibold text-teal">
-        {{ filterLabel }}
-      </p>
+      <span class="rounded-md border border-[#e8e7e4] px-2 py-0.5 text-xs text-[#6b6b65] dark:border-[#2e323b] dark:text-[#b3b2ab]">
+        jumlah dataset
+      </span>
     </div>
 
     <VChart v-if="data.length > 0" :option="chartOption" autoresize style="height: 500px; width: 100%;" />

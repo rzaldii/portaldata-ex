@@ -9,7 +9,7 @@ import LoadingState from '@/components/common/LoadingState.vue'
 import CategoryBarChart from '@/components/chart/CategoryBarChart.vue'
 import YearTrendChart from '@/components/chart/YearTrendChart.vue'
 import TopOpdChart from '@/components/chart/TopOpdChart.vue'
-import SourceDonutChart from '@/components/chart/SourceDonutChart.vue'
+// import SourceDonutChart from '@/components/chart/SourceDonutChart.vue'
 import {
   getChartSummary,
   getChartByCategory,
@@ -99,7 +99,7 @@ const filterLabelTopOpd = computed(() => {
   return 'Semua Tahun'
 })
 
-const filterLabelSource = 'Semua Data'
+// const filterLabelSource = 'Semua Data'
 
 const hasFilter = computed(() => Boolean(selectedYear.value || selectedCategory.value))
 

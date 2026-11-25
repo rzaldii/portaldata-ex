@@ -6,9 +6,9 @@ import PublicationCard from '@/components/publication/PublicationCard.vue';
 import EmptyState from '@/components/common/EmptyState.vue';
 import LoadingState from '@/components/common/LoadingState.vue';
 import { getPublications, type ApiPublication } from '@/api/publication.api';
-import BaseInput from '@/components/base/BaseInput.vue';
 import BasePagination from '@/components/base/BasePagination.vue';
 import AppBreadcrumb from '@/components/layout/AppBreadcrumb.vue';
+import BaseInput from '@/components/base/BaseInput.vue';
 
 const route = useRoute();
 const router = useRouter();

@@ -14,8 +14,8 @@ function formatDatasetCount(value: number): string {
 </script>
 
 <template>
-  <div class="home-page bg-white text-[#2d3340]">
-    <section class="border-b border-[#e8e7e4] px-4 py-6 sm:px-6">
+  <div class="home-page bg-white text-[#2d3340] min-h-[calc(100dvh-52px)] flex flex-col">
+    <section class="border-b border-[#e8e7e4] px-4 py-6 sm:px-6 flex-shrink-0">
       <div class="mx-auto max-w-[600px] text-center">
         <h1 class="font-display text-3xl leading-tight tracking-[-0.8px] sm:text-[40px]">
           Jelajahi Data Kabupaten Malang
@@ -29,8 +29,8 @@ function formatDatasetCount(value: number): string {
       </div>
     </section>
 
-    <section class="border-b border-[#e8e7e4] px-4 py-5 sm:px-6">
-      <div class="mx-auto grid max-w-[780px] gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+    <section class="border-b border-[#e8e7e4] px-4 py-5 sm:px-6 flex-1 overflow-auto">
+      <div class="mx-auto grid max-w-[1200px] gap-4 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div class="min-w-0">
           <div class="mb-4 flex items-center justify-between gap-3">
             <div>
@@ -50,7 +50,7 @@ function formatDatasetCount(value: number): string {
             <RouterLink
               v-for="category in homeCategories"
               :key="category.id"
-              :to="{ path: '/dataset', query: { category: category.slug } }"
+              :to="{ path: '/dataset', query: { category: category.id } }"
               class="group flex min-h-[100px] flex-col items-center justify-center gap-1.5 rounded-lg border border-[#e8e7e4] bg-white px-2 py-3 text-center transition-colors hover:border-[#4e9090] hover:bg-[#f8fbfb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e84e20]"
             >
               <span class="flex h-[42px] w-[42px] items-center justify-center rounded-[10px] bg-[#eef6f6]">

@@ -24,6 +24,7 @@ export async function getPublications(params?: {
   page?: number;
   perPage?: number;
   search?: string;
+  sort?: string;
 }) {
   const response = await apiClient.get<PublicationListResponse>('/publications', {
     params,

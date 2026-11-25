@@ -59,7 +59,7 @@ const navLinks = [
             Navigasi
           </h2>
           <ul class="">
-            <li v-for="(link, index) in (isAdminRoute ? navLinks : navLinks.slice(0, 3))" :key="link.to">
+            <li v-for="link in (isAdminRoute ? navLinks : navLinks.slice(0, 3))" :key="link.to">
               <RouterLink
                 :to="link.to"
                 class="text-xs transition-colors hover:text-[#4e9090]"

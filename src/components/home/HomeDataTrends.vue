@@ -16,6 +16,7 @@ const trendItems = trendingDatasets.flatMap((trend) => {
   return [{
     dataset,
     categoryName: category?.name ?? 'Tanpa kategori',
+    categoryId: category?.id,
     agencyName: agency?.name ?? 'OPD tidak tersedia',
     views: trend.views,
   }]
@@ -56,7 +57,15 @@ function formatNumber(value: number): string {
         <span class="block truncate text-xs font-medium leading-4 text-[#2d3340] group-hover:text-[#4e9090]">
           {{ item.dataset.title }}
         </span>
-        <span class="mt-0.5 block truncate text-[11px] leading-4 text-[#4e9090]">
+        <RouterLink
+          v-if="item.categoryId"
+          :to="{ path: '/dataset', query: { category: item.categoryId } }"
+          class="inline-block mt-0.5 truncate text-[11px] leading-4 text-[#4e9090] hover:underline"
+          @click.stop
+        >
+          {{ item.categoryName }}
+        </RouterLink>
+        <span v-else class="mt-0.5 block truncate text-[11px] leading-4 text-[#4e9090]">
           {{ item.categoryName }}
         </span>
         <span class="mt-0.5 block truncate text-[10px] leading-[15px] text-[#9a9a95]">

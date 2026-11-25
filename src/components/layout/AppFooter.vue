@@ -24,8 +24,8 @@ const navLinks = [
       : 'border-[#e8e7e4] bg-white text-[#6b6b65]'"
   >
     <div
-      class="mx-auto"
-      :class="isAdminRoute ? 'max-w-[1400px] px-4 py-12 sm:px-6 lg:px-12' : 'max-w-[1280px] px-4 py-7 sm:px-6 lg:px-6'"
+      class=""
+      :class="isAdminRoute ? 'max-w-[1400px] px-4 py-12 sm:px-6 lg:px-12' : 'max-w-[1280px] py-7 mx-3 sm:mx-6 lg:mx-12 xl:mx-28'"
     >
       <div
         class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4"
@@ -39,10 +39,10 @@ const navLinks = [
           </div>
           <div class="mb-3 flex flex-col">
             <span
-              class="font-bold"
-              :class="isAdminRoute ? 'text-2xl text-white' : 'text-xs text-[#2d3340]'"
+              class=""
+              :class="isAdminRoute ? 'text-2xl text-white' : 'text-xl font-display text-[#2d3340]'"
             >
-              {{ isAdminRoute ? 'PortalData' : 'PORTAL DATA' }}
+              {{ isAdminRoute ? 'PortalData' : 'PORTALDATA' }}
             </span>
             <span v-if="isAdminRoute" class="text-sm font-bold text-white">Kab. Malang</span>
           </div>
@@ -55,15 +55,14 @@ const navLinks = [
         </div>
 
         <div>
-          <h2 class="mb-3 text-xs font-bold tracking-[0.6px] text-[#2d3340] uppercase" :class="isAdminRoute ? 'text-white' : ''">
+          <h2 class="mb-3 text-sm font-bold tracking-[0.6px] text-[#2d3340] uppercase" :class="isAdminRoute ? 'text-white' : ''">
             Navigasi
           </h2>
-          <ul class="space-y-2">
+          <ul class="">
             <li v-for="(link, index) in (isAdminRoute ? navLinks : navLinks.slice(0, 3))" :key="link.to">
               <RouterLink
                 :to="link.to"
                 class="text-xs transition-colors hover:text-[#4e9090]"
-                :class="!isAdminRoute && index === 0 ? 'font-bold text-[#2d3340]' : ''"
               >
                 {{ link.name }}
               </RouterLink>
@@ -72,7 +71,7 @@ const navLinks = [
         </div>
 
         <div v-if="!isAdminRoute">
-          <h2 class="mb-3 text-xs font-bold tracking-[0.6px] text-[#2d3340] uppercase">Informasi</h2>
+          <h2 class="mb-3 text-sm font-bold tracking-[0.6px] text-[#2d3340] uppercase">Informasi</h2>
           <ul class="space-y-2 text-xs">
             <li>
               <RouterLink to="/tentang" class="transition-colors hover:text-[#4e9090]">Tentang PortalData</RouterLink>
@@ -84,7 +83,7 @@ const navLinks = [
         </div>
 
         <div>
-          <h2 class="mb-3 text-xs font-bold tracking-[0.6px] text-[#2d3340] uppercase" :class="isAdminRoute ? 'text-white' : ''">
+          <h2 class="mb-3 text-sm font-bold tracking-[0.6px] text-[#2d3340] uppercase" :class="isAdminRoute ? 'text-white' : ''">
             Kontak
           </h2>
           <ul class="space-y-2 text-xs">
@@ -110,10 +109,10 @@ const navLinks = [
       </div>
 
       <div
-        class="mt-7 border-t pt-5 text-center text-[11px]"
+        class="mt-7 border-t pt-5 text-center text-xs"
         :class="isAdminRoute ? 'border-white/10 text-[#e9ecef]' : 'border-[#e8e7e4] text-[#6b6b65]'"
       >
-        &copy; 2026 PortalData - Tim Magang Diskominfo Kabupaten Malang<span v-if="!isAdminRoute"> (Wireframe Prototype)</span>
+        &copy; 2026 PortalData - Tim Magang Diskominfo Kabupaten Malang
       </div>
     </div>
   </footer>

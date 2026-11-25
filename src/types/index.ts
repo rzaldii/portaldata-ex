@@ -214,6 +214,7 @@ export interface Dashboard {
   description: string;
   imageUrl?: string;
   route: string;
+  externalUrl?: string;
 }
 
 export interface UmkmPoint {

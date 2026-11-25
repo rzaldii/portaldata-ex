@@ -12,6 +12,7 @@ const {
   update,
   remove,
   publishToPublic,
+  fetchAll,
   categories,
 } = useAdminInfographics();
 
@@ -78,7 +79,8 @@ watch(
   }
 );
 
-onMounted(() => {
+onMounted(async () => {
+  await fetchAll();
   applyFilters();
 });
 
@@ -206,11 +208,12 @@ async function handlePublish() {
               <th class="px-5 py-4 text-left text-[11px] font-bold uppercase tracking-[0.55px] leading-[16.5px] text-[rgba(48,56,65,0.7)]">Kategori</th>
               <th class="px-5 py-4 text-left text-[11px] font-bold uppercase tracking-[0.55px] leading-[16.5px] text-[rgba(48,56,65,0.7)]">Gambar</th>
               <th class="px-5 py-4 text-left text-[11px] font-bold uppercase tracking-[0.55px] leading-[16.5px] text-[rgba(48,56,65,0.7)]">Dibuat</th>
+              <th class="px-5 py-4 text-left text-[11px] font-bold uppercase tracking-[0.55px] leading-[16.5px] text-[rgba(48,56,65,0.7)]">Status</th>
               <th class="px-6 py-4 text-right text-[11px] font-bold uppercase tracking-[0.55px] leading-[16.5px] text-[rgba(48,56,65,0.7)]">Aksi</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in paginatedInfographics" :key="item.id" class="border-t border-[#f1f5f9] hover:bg-[#fafafa] transition-colors">
+            <tr v-for="item in paginatedInfographics" :key="item.id" class="border-t border-[#f1f5f9] hover:bg-[#fafafa] transition-colors" :class="{ 'bg-[#fef3f2]': !item.isPublished }">
               <td class="max-w-[425px] px-6 py-4">
                 <p class="text-sm font-bold leading-[19.25px] text-[#303841] truncate">{{ item.title }}</p>
                 <p class="mt-1 text-xs leading-4 text-[#94a3b8] truncate">{{ item.description || '' }}</p>
@@ -229,6 +232,12 @@ async function handlePublish() {
                 </span>
               </td>
               <td class="px-5 py-4 text-xs font-medium leading-4 text-[#64748b] whitespace-nowrap">{{ formatDate(item.createdAt) }}</td>
+              <td class="px-5 py-4">
+                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium leading-4"
+                  :class="item.isPublished ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#fef3f2] text-[#991b1b]'">
+                  {{ item.isPublished ? 'Dipublikasikan' : 'Draft' }}
+                </span>
+              </td>
               <td class="px-6 py-4">
                 <div class="flex items-center justify-end gap-1">
                   <button
@@ -255,7 +264,7 @@ async function handlePublish() {
               </td>
             </tr>
             <tr v-if="paginatedInfographics.length === 0">
-              <td colspan="5" class="px-6 py-12 text-center text-sm text-[#94a3b8]">Tidak ada infografis ditemukan</td>
+              <td colspan="6" class="px-6 py-12 text-center text-sm text-[#94a3b8]">Tidak ada infografis ditemukan</td>
             </tr>
           </tbody>
         </table>

@@ -14,6 +14,7 @@ const route = useRoute();
 const router = useRouter();
 
 const publications = ref<ApiPublication[]>([]);
+const allPublications = ref<ApiPublication[] | null>(null);
 const totalItems = ref(0);
 const isLoading = ref(true);
 
@@ -21,36 +22,85 @@ const search = ref((route.query.search as string) || '');
 const page = ref(parseInt(route.query.page as string) || 1);
 const perPage = ref(parseInt(route.query.perPage as string) || 8);
 
+function syncUrl() {
+  const query: Record<string, string> = {};
+  if (search.value.trim()) query.search = search.value.trim();
+  if (page.value > 1) query.page = String(page.value);
+  if (perPage.value !== 8) query.perPage = String(perPage.value);
+
+  router.replace({ query });
+}
+
+async function ensureAllPublications(): Promise<ApiPublication[]> {
+  if (allPublications.value !== null) {
+    return allPublications.value;
+  }
+
+  const firstPage = await getPublications({ page: 1, perPage: 100 });
+  const items = [...firstPage.data];
+
+  if (firstPage.meta.totalPages > 1) {
+    const remainingRequests = [];
+    for (let p = 2; p <= firstPage.meta.totalPages; p++) {
+      remainingRequests.push(getPublications({ page: p, perPage: 100 }));
+    }
+    const remainingPages = await Promise.all(remainingRequests);
+    for (const res of remainingPages) {
+      items.push(...res.data);
+    }
+  }
+
+  allPublications.value = items;
+  return items;
+}
+
 async function fetchPublications() {
   try {
-    isLoading.value = true;
-    const response = await getPublications({
-      page: page.value,
-      perPage: perPage.value,
-      search: search.value,
-    });
-    publications.value = response.data;
-    totalItems.value = response.meta.total;
+    const keyword = search.value.trim().toLowerCase();
+
+    if (keyword) {
+      // Backend getPublications currently ignores `search` (where: {}),
+      // so fetch all publications once and filter/paginate client-side.
+      if (allPublications.value === null) {
+        isLoading.value = true;
+      }
+      const all = await ensureAllPublications();
+      const filtered = all.filter((pub) =>
+        pub.file_name.toLowerCase().includes(keyword)
+      );
+      totalItems.value = filtered.length;
+      const start = (page.value - 1) * perPage.value;
+      publications.value = filtered.slice(start, start + perPage.value);
+    } else {
+      isLoading.value = true;
+      const response = await getPublications({
+        page: page.value,
+        perPage: perPage.value,
+      });
+      publications.value = response.data;
+      totalItems.value = response.meta.total;
+    }
   } catch (error) {
     console.error('Failed to fetch publications:', error);
+    publications.value = [];
+    totalItems.value = 0;
   } finally {
     isLoading.value = false;
   }
 }
 
-watch([page, perPage, search], () => {
+watch([page, perPage], () => {
+  syncUrl();
   fetchPublications();
-
-  const query: Record<string, string> = {};
-  if (search.value) query.search = search.value;
-  if (page.value > 1) query.page = String(page.value);
-  if (perPage.value !== 8) query.perPage = String(perPage.value);
-
-  router.replace({ query });
 });
 
 watch(search, () => {
-  page.value = 1;
+  syncUrl();
+  if (page.value !== 1) {
+    page.value = 1;
+  } else {
+    fetchPublications();
+  }
 });
 
 onMounted(() => {

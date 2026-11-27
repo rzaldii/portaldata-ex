@@ -1,0 +1,322 @@
+================================================================================
+                       DOKUMEN PENGUJIAN PERANGKAT LUNAK
+                         PORTAL DATA KABUPATEN MALANG
+                Dinas Komunikasi dan Informatika Kabupaten Malang
+================================================================================
+
+Nama Proyek        : Portal Data Kabupaten Malang
+Penguji (Tester)   : Iqbal Rizaldi
+Tanggal Pengujian  : 27 November 2026
+Lingkungan Uji     :
+  - Platform       : Localhost (Development Environment)
+  - Front-end URL  : http://localhost:5173 (Vite Dev Server aktif)
+  - Back-end URL   : http://localhost:3000/api/v1 (Express/REST API aktif)
+  - Metode Uji     : Live API Testing (REST Endpoint localhost:3000),
+                     TypeScript/Build Check (vue-tsc -b), & Analisis Kode
+                     Komponen Vue (Browser UI automation tidak terhubung karena
+                     Chrome remote debugging/DevToolsActivePort tidak aktif).
+  - Kondisi Sistem : Server backend dan dev server frontend dalam keadaan aktif.
+
+
+================================================================================
+BAGIAN 1: PENGUJIAN FITUR MENU PUBLIKASI
+================================================================================
+
+A. SOFTWARE TEST PLANNING (STP) — MENU PUBLIKASI
+--------------------------------------------------------------------------------
+1. Pre-Condition Umum:
+   - Front-end berjalan aktif di http://localhost:5173.
+   - Back-end API berjalan aktif di http://localhost:3000/api/v1.
+   - Pengguna mengakses menu 'Publikasi' pada navigasi atau URL /publikasi.
+   - Data dokumen publikasi tersedia pada endpoint GET /api/v1/publications.
+
+2. Ruang Lingkup Pengujian:
+   - Menampilkan halaman Daftar Publikasi (/publikasi), breadcrumb, dan grid
+     PublicationCard (4 kolom pada layar XL).
+   - Menampilkan pratinjau PDF (iframe) dan judul dokumen pada PublicationCard.
+   - Fitur pencarian dokumen publikasi berdasarkan kata kunci.
+   - Tombol aksi 'Lihat' dan klik judul untuk membuka PDF di tab baru.
+   - Tombol ikon 'Unduh PDF' pada toolbar kartu publikasi.
+   - Tombol ikon 'Cetak dokumen' pada toolbar kartu publikasi (window.print &
+     fallback iframe).
+   - Fitur navigasi Pagination (perpindahan halaman dan opsi jumlah item per
+     halaman: 8, 20, 50, 100).
+   - Tampilan Empty State ('Publikasi tidak ditemukan.') dan tombol 'Hapus
+     pencarian' saat data tidak ditemukan.
+   - Reset posisi halaman ke halaman 1 ketika kata kunci pencarian berubah.
+   - Integrasi API GET /api/v1/publications dan sinkronisasi URL query params.
+
+3. Jenis Pengujian:
+   - Functional Testing: Memastikan komponen antarmuka, pencarian, aksi PDF
+     (Lihat/Unduh/Cetak), pagination, dan empty state berfungsi sesuai rancangan.
+   - Integration Testing: Memastikan komunikasi antara PublicationListView.vue,
+     publication.api.ts, Vue Router query string, dan backend localhost:3000.
+
+4. Kriteria Kelulusan:
+   - Pass (Berhasil): Skenario uji dan respons API berjalan sesuai ekspektasi
+     tanpa kegagalan fungsional atau inkonsistensi data.
+   - Fail (Gagal): Fitur tidak memfilter/merespons sesuai ekspektasi, data tidak
+     konsisten antara frontend dan backend, atau terjadi error runtime.
+
+
+B. SOFTWARE TEST REPORT (STR) — MENU PUBLIKASI
+--------------------------------------------------------------------------------
+1. Ringkasan Pengujian
++----------------------+------------------+-----------------+---------------+-------------+
+| Jenis Pengujian      | Total Test Case  | Pass (Berhasil) | Fail (Gagal)  | Pass Rate   |
++----------------------+------------------+-----------------+---------------+-------------+
+| Functional Testing   | 9                | 7               | 2             | 77.8%       |
+| Integration Testing  | 4                | 3               | 1             | 75.0%       |
++----------------------+------------------+-----------------+---------------+-------------+
+| TOTAL                | 13               | 10              | 3             | 76.9%       |
++----------------------+------------------+-----------------+---------------+-------------+
+
+2. Functional Testing
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| No | Kode     | Nama Test Case             | Langkah Pengujian                      | Data Input                      | Expected Result                          | Actual Result                                                                                                           | Status  |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 1  | FT-PB-01 | Menampilkan Halaman        | 1. Akses menu 'Publikasi' (/publikasi).| URL: http://localhost:5173      | Halaman Daftar Publikasi ter-render      | Komponen PublicationListView.vue terkompilasi tanpa error TS; API default mengembalikan 8 item halaman 1 dari 18 total  | [PASS]  |
+|    |          | Daftar Publikasi           | 2. Periksa breadcrumb, judul, kotak    | /publikasi                      | lengkap (breadcrumb, search, grid card,  | publikasi, struktur grid 1-4 kolom dan LoadingState terdefinisi dengan benar.                                           |         |
+|    |          |                            |    pencarian, grid card, & pagination. |                                 | dan pagination) tanpa error.             |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 2  | FT-PB-02 | Menampilkan Pratinjau PDF  | 1. Amati setiap PublicationCard.       | Data publikasi dari API         | Setiap card menampilkan iframe pratinjau | PublicationCard.vue merender iframe dengan parameter '#toolbar=0&navpanes=0&view=FitH', judul line-clamp-2, serta       | [PASS]  |
+|    |          | dan Informasi Kartu        | 2. Periksa iframe preview, judul, dan  | (contoh id: 9, file_url PDF)    | PDF, judul dokumen, dan tombol aksi      | toolbar atas berisi tombol Unduh, Cetak, dan tombol Lihat pada bagian bawah kartu.                                      |         |
+|    |          |                            |    tombol toolbar kartu.               |                                 | (Unduh, Cetak, Lihat).                   |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 3  | FT-PB-03 | Pencarian Dokumen          | 1. Ketik kata kunci pada kotak search  | Kata kunci: 'Statistik' /       | Daftar publikasi terfilter hanya         | Endpoint GET /api/v1/publications?search=Statistik maupun ?search=Manual tetap mengembalikan seluruh 18 data (total=18) | [FAIL]  |
+|    |          | Publikasi Berdasarkan      |    'Cari dokumen publikasi...'.        | 'Manual'                        | menampilkan dokumen yang judulnya        | dengan urutan identik mulai id=9, dan frontend tidak memiliki fallback filter lokal. (Lihat temuan bug: BUG-PB-01).      |         |
+|    |          | Kata Kunci                 | 2. Amati daftar kartu yang tampil.     |                                 | mengandung kata kunci tersebut.          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 4  | FT-PB-04 | Membuka Pratinjau PDF via  | 1. Klik tombol 'Lihat' atau klik judul | Klik: Tombol 'Lihat' pada       | Dokumen PDF terbuka pada tab browser     | Handler handleCardClick memanggil window.open(pub.file_url, '_blank') dengan URL valid ke server ebook Kamasuta         | [PASS]  |
+|    |          | Tombol 'Lihat' & Judul     |    dokumen pada PublicationCard.       | salah satu PublicationCard      | baru menggunakan file_url dokumen.       | (https://kamasuta.malangkab.go.id/assets/ebook/...).                                                                    |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 5  | FT-PB-05 | Unduh Dokumen Publikasi    | 1. Klik ikon 'Unduh PDF' pada toolbar  | Klik: Ikon Unduh pada toolbar   | File PDF dokumen terbuka/terunduh        | Handler handleDownload menerima emit 'download' dengan @click.stop dan membuka pub.file_url pada tab baru.              | [PASS]  |
+|    |          |                            |    bagian atas PublicationCard.        | kartu                           | melalui tab baru.                        |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 6  | FT-PB-06 | Cetak Dokumen Publikasi    | 1. Klik ikon 'Cetak dokumen' pada      | Klik: Ikon Cetak pada toolbar   | Jendela baru/iframe cetak terbuka dan    | Handler handlePrint membuka window.open(pub.file_url, '_blank') lalu memanggil printWindow.print(), disertai fallback   | [PASS]  |
+|    |          |                            |    toolbar atas PublicationCard.       | kartu                           | memicu dialog cetak browser.             | iframe tersembunyi jika popup diblokir browser.                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 7  | FT-PB-07 | Navigasi Pagination & Ubah | 1. Scroll ke komponen BasePagination.  | Klik: Halaman '2' atau ubah     | Halaman berpindah ke halaman 2 (8 item)  | Uji API GET /publications?page=2&perPage=8 mengembalikan 8 item (FIRST_ID: 12, totalPages: 3) dan ?perPage=20           | [PASS]  |
+|    |          | Jumlah Item Per Halaman    | 2. Klik halaman '2', lalu uji opsi     | perPage ke '20'                 | dan opsi perPage=20 menampilkan hingga   | mengembalikan seluruh 18 item dalam 1 halaman (totalPages: 1).                                                          |         |
+|    |          |                            |    perPage [8, 20, 50, 100].           |                                 | 20 item per halaman.                     |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 8  | FT-PB-08 | Tampilan Empty State &     | 1. Ketik kata kunci yang tidak ada.    | Kata kunci: 'zzzznonexistent'   | Komponen EmptyState ('Publikasi tidak    | Karena BUG-PB-01 pada backend, pencarian 'zzzznonexistent' tetap mengembalikan 8 data (meta.total=18) sehingga          | [FAIL]  |
+|    |          | Tombol 'Hapus pencarian'   | 2. Amati tampilan EmptyState dan klik  |                                 | ditemukan.') tampil beserta tombol       | array publications tidak pernah kosong dan EmptyState tidak pernah muncul saat mencari.                                 |         |
+|    |          |                            |    tombol 'Hapus pencarian'.           |                                 | 'Hapus pencarian'.                       |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 9  | FT-PB-09 | Reset Halaman ke 1 Saat    | 1. Berada di halaman 2 (/publikasi?    | page=2, lalu ubah search        | State page otomatis direset ke 1 agar    | Watcher pada PublicationListView.vue (watch(search, () => { page.value = 1; })) secara eksplisit mereset nomor halaman  | [PASS]  |
+|    |          | Pencarian Diubah           |    page=2).                            |                                 | tidak terjadi halaman kosong.            | ke 1 sebelum/bersamaan dengan pemanggilan fetchPublications().                                                          |         |
+|    |          |                            | 2. Ketik kata kunci pada kotak search. |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+
+3. Integration Testing
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| No | Kode     | Nama Test Case             | Langkah Pengujian                      | Data Input                      | Expected Result                          | Actual Result                                                                                                           | Status  |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 1  | IT-PB-01 | Konsistensi Data Endpoint  | 1. Panggil GET /api/v1/publications.   | page=1, perPage=8               | Response JSON (id, file_name, file_url)  | Endpoint mengembalikan HTTP 200 {"success":true} dengan 8 objek ApiPublication valid yang dipetakan langsung ke         | [PASS]  |
+|    |          | GET /api/v1/publications   | 2. Bandingkan field payload JSON       |                                 |                                 | sesuai dengan properti ApiPublication    | PublicationCard (props.publication.file_name dan props.publication.file_url).                                           |         |
+|    |          |                            |    dengan props PublicationCard.       |                                 | pada frontend.                           |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 2  | IT-PB-02 | Sinkronisasi State ke URL  | 1. Ubah search, page, atau perPage.    | search='Statistik', page=2,     | URL query string ter-update otomatis dan | Watcher di PublicationListView.vue memanggil router.replace({ query }) dan menginisialisasi ref dari route.query pada   | [PASS]  |
+|    |          | Query Parameters           | 2. Periksa inisialisasi route.query    | perPage=20                      | state terbaca kembali saat reload.       | saat mount (route.query.search, route.query.page, route.query.perPage).                                                 |         |
+|    |          |                            |    pada PublicationListView.vue.       |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 3  | IT-PB-03 | Sinkronisasi Meta Total    | 1. Periksa objek meta pada response    | meta.total=18, perPage=8        | BasePagination menampilkan total item    | totalItems di-assign langsung dari response.meta.total (18), sehingga BasePagination menghitung 3 halaman untuk         | [PASS]  |
+|    |          | Backend dengan Pagination  |    GET /api/v1/publications.           |                                 | dan jumlah halaman sesuai meta backend.  | perPage=8 dan 1 halaman untuk perPage=20 secara akurat.                                                                 |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 4  | IT-PB-04 | Integrasi Parameter Search | 1. Panggil GET /api/v1/publications    | search='Manual' dan             | Backend memfilter daftar publikasi       | Backend mengabaikan query parameter 'search' dan tetap mengembalikan seluruh 18 data (total: 18, totalPages: 3) untuk   | [FAIL]  |
+|    |          | Frontend dengan Backend    |    dengan query parameter search.      | search='zzzznonexistent'        | berdasarkan parameter search yang        | semua input search yang diuji. (Lihat temuan bug: BUG-PB-01).                                                           |         |
+|    |          |                            | 2. Periksa hasil data & meta.total.    |                                 | dikirim frontend.                        |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+
+4. Temuan Bug — Menu Publikasi
++------------+---------------------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
+| ID Bug     | Test Case           | Deskripsi Temuan                                            | Severity | Tanggal Temuan  | Status                                      |
++------------+---------------------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
+| BUG-PB-01  | FT-PB-03, FT-PB-08, | Query parameter 'search' pada endpoint GET                  | Major    | 27 November 2026| Open / Perlu Perbaikan Backend (atau        |
+|            | IT-PB-04            | /api/v1/publications tidak melakukan penyaringan data.      |          |                 | fallback filter pada frontend)              |
+|            |                     | Permintaan dengan ?search=Manual maupun ?search=            |          |                 |                                             |
+|            |                     | zzzznonexistent sama-sama mengembalikan seluruh 18 record   |          |                 |                                             |
+|            |                     | (meta.total=18), sehingga pencarian dan EmptyState gagal.   |          |                 |                                             |
++------------+---------------------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
+
+5. Bukti Pengujian — Menu Publikasi
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+| No | Deskripsi Bukti                                               | Keterangan                                                             |
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+| 1  | Respons API GET /api/v1/publications?page=1&perPage=8         | Output JSON 8 item publikasi pertama dengan meta.total=18, totalPages=3|
+| 2  | Respons API Pagination page=2 dan perPage=20                  | Output JSON page=2 (FIRST_ID=12) dan perPage=20 (18 item, 1 halaman)   |
+| 3  | Bug parameter search pada GET /api/v1/publications (BUG-PB-01)| Output JSON ?search=Manual & ?search=zzzznonexistent tetap total=18    |
+| 4  | Hasil pemeriksaan TypeScript (vue-tsc -b)                     | Tidak ada error kompilasi pada PublicationListView & PublicationCard   |
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+
+
+================================================================================
+BAGIAN 2: PENGUJIAN FITUR MENU GRAFIK
+================================================================================
+
+A. SOFTWARE TEST PLANNING (STP) — MENU GRAFIK
+--------------------------------------------------------------------------------
+1. Pre-Condition Umum:
+   - Front-end berjalan aktif di http://localhost:5173.
+   - Back-end API berjalan aktif di http://localhost:3000/api/v1.
+   - Pengguna mengakses menu 'Grafik' pada navigasi atau URL /grafik.
+   - Seluruh endpoint statistik (/charts/summary, /charts/years,
+     /charts/by-category, /charts/by-year, /charts/top-opd, /charts/by-source)
+     aktif di backend.
+
+2. Ruang Lingkup Pengujian:
+   - Menampilkan halaman Grafik Data (/grafik), breadcrumb, header, dan state
+     loading/error (LoadingState & ErrorState).
+   - Menampilkan 4 kartu KPI: Total Dataset, Kategori, Rentang Tahun, Sumber Data.
+   - Menampilkan komponen Ringkasan Naratif (kondisi default & kondisi terfilter).
+   - Menampilkan grafik Distribusi per Kategori (CategoryBarChart / ECharts Bar).
+   - Menampilkan grafik Tren Dataset per Tahun (YearTrendChart / ECharts Area Line).
+   - Menampilkan grafik Top OPD / Sumber Data (TopOpdChart / ECharts Horizontal Bar).
+   - Fitur filter dropdown Tahun (selectedYear) dan pengaruhnya ke CategoryBarChart
+     serta TopOpdChart.
+   - Fitur filter dropdown Kategori (selectedCategory) dan pengaruhnya ke
+     YearTrendChart.
+   - Fitur tombol 'Reset Filter' untuk mengembalikan seluruh filter ke default.
+   - Integrasi pemanggilan API paralel dan re-fetch dinamis saat filter berubah.
+
+3. Jenis Pengujian:
+   - Functional Testing: Memastikan kartu KPI, narasi, tiga komponen ECharts,
+     dropdown filter, reset filter, dan error handling bekerja sesuai kebutuhan.
+   - Integration Testing: Memastikan komunikasi paralel dan terfilter antara
+     ChartsView.vue, chart.api.ts, dan endpoint /api/v1/charts/* di backend.
+
+4. Kriteria Kelulusan:
+   - Pass (Berhasil): Seluruh endpoint merespons akurat, nilai KPI & narasi
+     konsisten dengan payload backend, dan filter memperbarui data grafik tepat.
+   - Fail (Gagal): Endpoint gagal diakses, kalkulasi/label KPI atau narasi
+     salah/membingungkan, atau filter tidak memicu pembaruan data grafik.
+
+
+B. SOFTWARE TEST REPORT (STR) — MENU GRAFIK
+--------------------------------------------------------------------------------
+1. Ringkasan Pengujian
++----------------------+------------------+-----------------+---------------+-------------+
+| Jenis Pengujian      | Total Test Case  | Pass (Berhasil) | Fail (Gagal)  | Pass Rate   |
++----------------------+------------------+-----------------+---------------+-------------+
+| Functional Testing   | 10               | 9               | 1             | 90.0%       |
+| Integration Testing  | 4                | 4               | 0             | 100%        |
++----------------------+------------------+-----------------+---------------+-------------+
+| TOTAL                | 14               | 13              | 1             | 92.9%       |
++----------------------+------------------+-----------------+---------------+-------------+
+
+2. Functional Testing
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| No | Kode     | Nama Test Case             | Langkah Pengujian                      | Data Input                      | Expected Result                          | Actual Result                                                                                                           | Status  |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 1  | FT-GR-01 | Menampilkan Halaman        | 1. Akses menu 'Grafik' (/grafik).      | URL: http://localhost:5173      | Halaman Grafik Data ter-render lengkap   | Komponen ChartsView.vue dan seluruh sub-komponen chart terkompilasi bersih tanpa error TypeScript pada vue-tsc.         | [PASS]  |
+|    |          | Grafik Data                | 2. Periksa breadcrumb, judul, KPI,     | /grafik                         | tanpa error console maupun render.       |                                                                                                                         |         |
+|    |          |                            |    filter bar, narasi, dan 3 grafik.   |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 2  | FT-GR-02 | Menampilkan 4 Kartu        | 1. Periksa baris kartu KPI pada bagian | Data summary & kategori dari    | Menampilkan Total Dataset, Kategori,     | Payload /charts/summary menghasilkan totalDataset=19657, totalSumberData=102, tahunRange='2017 - 2026', dan             | [PASS]  |
+|    |          | Ringkasan KPI              |    atas halaman Grafik Data.           | backend                         | Rentang Tahun, dan Sumber Data akurat.   | totalKategori=18 (dihitung dari allCategories yang memiliki kategoriId != null).                                        |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 3  | FT-GR-03 | Menampilkan Ringkasan      | 1. Amati blok Ringkasan Naratif awal.  | selectedCategory = '22'         | Narasi menampilkan ringkasan yang jelas  | Narasi awal tampil akurat, namun saat filter kategori dipilih, kpiNarrativeFiltered menampilkan ID mentah               | [FAIL]  |
+|    |          | Naratif (Default & Filter) | 2. Pilih salah satu kategori pada      | (KECAMATAN)                     | dengan nama kategori yang mudah dibaca   | ('kategori 22') alih-alih nama kategori ('KECAMATAN') dan belum memakai endpoint /charts/narrative. (Lihat BUG-GR-01).  |         |
+|    |          |                            |    dropdown Kategori.                  |                                 | pengguna.                                |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 4  | FT-GR-04 | Grafik Distribusi per      | 1. Periksa komponen CategoryBarChart.  | 18 kategori dari                | Bar chart ECharts menampilkan distribusi | CategoryBarChart.vue dikonfigurasi dengan ECharts BarChart (height 500px), rotasi label otomatis jika > 6 kategori, dan  | [PASS]  |
+|    |          | Kategori (Bar Chart)       | 2. Verifikasi data & tooltip config.   | /charts/by-category             | jumlah dataset per kategori dan tooltip. | menerima 18 data kategori (tertinggi: KECAMATAN = 5070).                                                                |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 5  | FT-GR-05 | Grafik Tren Dataset per    | 1. Periksa komponen YearTrendChart.    | 10 tahun (2017-2026) dari       | Area/line chart ECharts menampilkan tren | YearTrendChart.vue dikonfigurasi dengan ECharts LineChart (smooth: true, areaStyle), memetakan 10 tahun 2017 (393)      | [PASS]  |
+|    |          | Tahun (Line/Area Chart)    | 2. Verifikasi sumbu tahun & nilai.     | /charts/by-year                 | tahunan dari 2017 hingga 2026.           | hingga 2026 (1384, puncak 2025 = 5245).                                                                                 |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 6  | FT-GR-06 | Grafik Top OPD / Sumber    | 1. Periksa komponen TopOpdChart.       | 10 OPD teratas dari             | Horizontal bar chart menampilkan 10 OPD  | TopOpdChart.vue dikonfigurasi dengan ECharts BarChart horizontal (yAxis inverse: true, label kanan), memetakan 10 OPD   | [PASS]  |
+|    |          | Data (Horizontal Bar)      | 2. Verifikasi urutan dan label nilai.  | /charts/top-opd?limit=10        | teratas beserta jumlah datasetnya.       | (tertinggi: Dinas Pendidikan = 895, Dinas Kesehatan = 825).                                                             |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 7  | FT-GR-07 | Filter Dropdown Tahun      | 1. Pilih tahun '2024' pada dropdown    | selectedYear = '2024'           | Grafik CategoryBarChart & TopOpdChart    | Watcher selectedYear memicu loadByCategory() (16 kategori, tertinggi PEMERINTAHAN=522) dan loadTopOpd() (10 OPD,        | [PASS]  |
+|    |          | Memperbarui Grafik         |    'Semua Tahun'.                      |                                 | ter-update sesuai data tahun 2024.       | tertinggi Dinas Kesehatan=298) serta mengubah filterLabel menjadi 'Tahun 2024'.                                         |         |
+|    |          |                            | 2. Periksa label & data grafik terkait.|                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 8  | FT-GR-08 | Filter Dropdown Kategori   | 1. Pilih kategori 'KECAMATAN' (id: 22) | selectedCategory = '22'         | Grafik YearTrendChart ter-update sesuai  | Watcher selectedCategory memicu loadByYear() dengan kategoriId=22 (mengembalikan 10 data tahunan, nilai 2024=495) dan   | [PASS]  |
+|    |          | Memperbarui Grafik Tren    |    pada dropdown 'Semua Kategori'.     |                                 | kategori terpilih dan label berubah.     | memperbarui filterLabelTrend menjadi 'Kategori KECAMATAN'.                                                              |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 9  | FT-GR-09 | Tombol 'Reset Filter'      | 1. Aktifkan filter Tahun & Kategori.   | Klik: 'Reset Filter'            | Kedua dropdown kembali ke default dan    | Fungsi resetFilters() mengosongkan selectedYear dan selectedCategory menjadi '', memicu watcher untuk memuat ulang      | [PASS]  |
+|    |          | Mengembalikan Data Semula  | 2. Klik tombol 'Reset Filter'.         |                                 | seluruh grafik kembali ke data global.   | seluruh data grafik ke kondisi keseluruhan.                                                                             |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 10 | FT-GR-10 | Penanganan State Loading   | 1. Amati kondisi saat data awal dimuat | Simulasi isLoading / hasError   | LoadingState tampil saat fetch awal dan  | ChartsView.vue menyediakan LoadingState (type='detail') dan ErrorState ('Data grafik belum dapat dimuat.') dengan       | [PASS]  |
+|    |          | dan ErrorState             |    atau saat request API gagal.        | pada ChartsView.vue             | ErrorState tampil dengan tombol retry.   | handler @retry='loadInitial'.                                                                                           |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+
+3. Integration Testing
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| No | Kode     | Nama Test Case             | Langkah Pengujian                      | Data Input                      | Expected Result                          | Actual Result                                                                                                           | Status  |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 1  | IT-GR-01 | Pengambilan Data Awal      | 1. Panggil seluruh endpoint grafik     | -                               | Seluruh endpoint merespons HTTP 200      | Keenam endpoint (/summary, /years, /by-category, /by-source, /by-year, /top-opd) merespons HTTP 200 success=true dengan | [PASS]  |
+|    |          | Paralel via Promise.all    |    yang dipanggil loadInitial().       |                                 | success=true dan struktur sesuai tipe    | struktur data sesuai interface pada chart.api.ts.                                                                       |         |
+|    |          |                            | 2. Cocokkan struktur JSON dengan       |                                 | TypeScript di chart.api.ts.              |                                                                                                                         |         |
+|    |          |                            |    interface chart.api.ts.             |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 2  | IT-GR-02 | Integrasi Filter Tahun ke  | 1. Panggil /charts/by-category?tahun=  | tahun=2024                      | Backend mengembalikan data kategori dan  | GET /charts/by-category?tahun=2024 mengembalikan 16 kategori (top: PEMERINTAHAN=522) dan /charts/top-opd?limit=10&      | [PASS]  |
+|    |          | Endpoint Kategori & OPD    |    2024 dan /charts/top-opd?tahun=2024.|                                 |                                 | Top OPD khusus tahun 2024 secara akurat. | tahun=2024 mengembalikan 10 OPD (top: Dinas Kesehatan=298).                                                             |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 3  | IT-GR-03 | Integrasi Filter Kategori  | 1. Panggil /charts/by-year?kategoriId= | kategoriId=22 (KECAMATAN)       | Backend mengembalikan deret waktu tahun  | GET /charts/by-year?kategoriId=22 mengembalikan 10 titik tahunan (2017-2026) khusus kategori KECAMATAN (tahun 2024=495).| [PASS]  |
+|    |          | ke Endpoint Tren Tahun     |    22 pada backend.                    |                                 | khusus untuk kategori terpilih.          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 4  | IT-GR-04 | Konsistensi Nilai KPI      | 1. Bandingkan totalDataset, totalTahun,| Payload /charts/summary dan     | Angka KPI dan daftar dropdown Tahun &    | totalDataset (19657), totalSumberData (102), tahunTerlama-tahunTerbaru (2017-2026), 10 opsi tahun, dan 18 opsi kategori | [PASS]  |
+|    |          | dengan Payload Backend     |    totalSumberData, & opsi dropdown    | /charts/years                   | Kategori di frontend identik dengan      | (0 kategoriId null) konsisten 100% dengan backend.                                                                      |         |
+|    |          |                            |    terhadap payload backend.           |                                 | respons JSON backend.                    |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+
+4. Temuan Bug & Catatan — Menu Grafik
++------------+---------------------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
+| ID Bug     | Test Case           | Deskripsi Temuan                                            | Severity | Tanggal Temuan  | Status                                      |
++------------+---------------------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
+| BUG-GR-01  | FT-GR-03            | Pada ChartsView.vue (kpiNarrativeFiltered), ketika filter   | Minor    | 27 November 2026| Open / Perlu Penyesuaian Frontend           |
+|            |                     | kategori aktif, teks narasi menampilkan ID numerik kategori |          |                 | (Gunakan nama kategori atau konsumsi API    |
+|            |                     | (contoh: 'kategori 22'), bukan nama kategori ('KECAMATAN'). |          |                 | GET /api/v1/charts/narrative).              |
++------------+---------------------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
+| NOTE-GR-01 | IT-GR-01            | Komponen SourceDonutChart pada ChartsView.vue dalam kondisi | Info     | 27 November 2026| Catatan Implementasi                        |
+|            |                     | nonaktif (di-comment pada template & import), namun request |          |                 |                                             |
+|            |                     | GET /api/v1/charts/by-source tetap dipanggil pada loadInitial|         |                 |                                             |
++------------+---------------------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
+
+5. Bukti Pengujian — Menu Grafik
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+| No | Deskripsi Bukti                                               | Keterangan                                                             |
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+| 1  | Respons API /charts/summary dan /charts/years                 | Output JSON: totalDataset=19657, totalKategori=18, 2017-2026 (10 tahun)|
+| 2  | Respons API /charts/by-category (all & ?tahun=2024)           | Output JSON: 18 kategori global & 16 kategori pada tahun 2024          |
+| 3  | Respons API /charts/by-year (all & ?kategoriId=22)            | Output JSON: 10 tahun global & 10 tahun untuk KECAMATAN (2024=495)     |
+| 4  | Respons API /charts/top-opd?limit=10 (all & ?tahun=2024)      | Output JSON: 10 OPD teratas global & 10 OPD teratas pada tahun 2024    |
+| 5  | Respons API /charts/narrative?tahun=2024&kategoriId=22        | Output JSON narasi backend yang tersedia namun belum dipakai di view   |
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+
+
+================================================================================
+BAGIAN 3: REKAPITULASI KESELURUHAN HASIL PENGUJIAN
+================================================================================
+
+Tabel Rekapitulasi Akhir Seluruh Fitur:
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+| No | Fitur yang Diuji         | Jenis Pengujian    | Total Test Case  | Pass (Berhasil) | Fail (Gagal)  | Pass Rate   |
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+| 1  | Fitur Menu Publikasi     | Functional Testing | 9                | 7               | 2             | 77.8%       |
+|    |                          | Integration Testing| 4                | 3               | 1             | 75.0%       |
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+| 2  | Fitur Menu Grafik        | Functional Testing | 10               | 9               | 1             | 90.0%       |
+|    |                          | Integration Testing| 4                | 4               | 0             | 100%        |
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+|    | TOTAL KESELURUHAN                             | 27               | 23              | 4             | 85.2%       |
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+
+Catatan Evaluasi Pengujian:
+1. Seluruh endpoint backend pada http://localhost:3000/api/v1 untuk Menu Grafik
+   (/charts/*) dan pagination Menu Publikasi (/publications) berjalan stabil dan
+   mengembalikan data konsisten.
+2. Pada fitur Menu Publikasi, ditemukan bug Major (BUG-PB-01) di mana query
+   parameter 'search' pada GET /api/v1/publications belum melakukan penyaringan
+   data di backend, sehingga fitur pencarian dan EmptyState tidak berfungsi.
+3. Pada fitur Menu Grafik, seluruh grafik (CategoryBarChart, YearTrendChart,
+   TopOpdChart) serta filter Tahun dan Kategori terintegrasi dengan baik; hanya
+   terdapat temuan Minor (BUG-GR-01) pada label ID kategori di narasi terfilter
+   serta catatan pemanggilan /charts/by-source saat SourceDonutChart nonaktif.
+4. Sebagai catatan tambahan pada build check (npm run build), terdapat 1 error
+   TypeScript di luar lingkup Menu Publikasi & Grafik, yaitu pada
+   src/components/layout/AppFooter.vue(62,31) ('index' unused), sedangkan
+   seluruh file Menu Publikasi dan Menu Grafik lolos pemeriksaan TypeScript.

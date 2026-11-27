@@ -17,6 +17,7 @@ import {
   getChartTopOpd,
   getChartYears,
   getChartBySource,
+  getChartNarrative,
   type DatasetStatsSummary,
   type CategoryStats,
   type YearStats,
@@ -36,6 +37,7 @@ const years = ref<number[]>([])
 
 const selectedYear = ref('')
 const selectedCategory = ref('')
+const apiFilteredNarrative = ref('')
 
 const isLoading = ref(true)
 const isChartLoading = ref(false)
@@ -87,9 +89,18 @@ const kpiNarrative = computed(() => {
   return `Total ${s.totalDataset} dataset tersebar di ${totalKategori.value} kategori, ${s.totalSumberData} sumber data, dan ${s.totalTahun} tahun (dari ${tahunTerlama} hingga ${tahunTerbaru}).`
 })
 
+const selectedCategoryName = computed(() => {
+  if (!selectedCategory.value) return ''
+  return (
+    allCategories.value.find((c) => String(c.kategoriId) === selectedCategory.value)?.kategori ??
+    selectedCategory.value
+  )
+})
+
 const kpiNarrativeFiltered = computed(() => {
+  if (apiFilteredNarrative.value) return apiFilteredNarrative.value
   const yearPart = selectedYear.value ? `tahun ${selectedYear.value} ` : ''
-  const catPart = selectedCategory.value ? `kategori ${selectedCategory.value} ` : ''
+  const catPart = selectedCategoryName.value ? `kategori ${selectedCategoryName.value} ` : ''
   const scope = yearPart || catPart ? `pada filter ${yearPart}${catPart}`.trimEnd() : 'secara keseluruhan'
   return `Data ${scope} menampilkan ${byCategory.value.length} kategori dalam distribusi.`
 })
@@ -133,6 +144,22 @@ async function loadTopOpd() {
   }
 }
 
+async function loadNarrative() {
+  if (!hasFilter.value) {
+    apiFilteredNarrative.value = ''
+    return
+  }
+  try {
+    apiFilteredNarrative.value = await getChartNarrative({
+      tahun: selectedYear.value || undefined,
+      kategoriId: selectedCategory.value || undefined,
+    })
+  } catch (error) {
+    console.error('Gagal memuat narasi grafik:', error)
+    apiFilteredNarrative.value = ''
+  }
+}
+
 async function loadInitial() {
   isLoading.value = true
   hasError.value = false
@@ -171,6 +198,8 @@ watch(selectedYear, () => {
 })
 
 watch(selectedCategory, loadByYear)
+
+watch([selectedYear, selectedCategory], loadNarrative)
 
 onMounted(loadInitial)
 </script>

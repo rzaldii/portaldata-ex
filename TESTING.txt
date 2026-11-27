@@ -1,0 +1,340 @@
+================================================================================
+                       DOKUMEN PENGUJIAN PERANGKAT LUNAK
+                         PORTAL DATA KABUPATEN MALANG
+                Dinas Komunikasi dan Informatika Kabupaten Malang
+================================================================================
+
+Nama Proyek        : Portal Data Kabupaten Malang
+Penguji (Tester)   : Iqbal Rizaldi
+Tanggal Pengujian  : 10 Oktober 2026
+Lingkungan Uji     :
+  - Platform       : Localhost (Development Environment)
+  - Browser        : Google Chrome (v129+ / Latest)
+  - Front-end URL  : http://localhost:5173
+  - Back-end URL   : http://localhost:8000 (API Gateway & API Kamasuta)
+  - Kondisi Sistem : Sistem dalam keadaan aktif, server backend dan client frontend terhubung.
+
+
+================================================================================
+BAGIAN 1: PENGUJIAN FITUR KATALOG DATASET
+================================================================================
+
+A. SOFTWARE TEST PLANNING (STP) — KATALOG DATASET
+--------------------------------------------------------------------------------
+1. Pre-Condition Umum:
+   - Front-end berjalan aktif di http://localhost:5173.
+   - Back-end API berjalan aktif di http://localhost:8000.
+   - Pengguna berada di halaman Beranda atau langsung mengakses menu Katalog Dataset.
+   - Koneksi jaringan lokal stabil.
+
+2. Ruang Lingkup Pengujian:
+   - Menampilkan halaman Katalog Dataset (/dataset) dan render elemen antarmuka.
+   - Fitur pencarian dataset berdasarkan kata kunci (judul dan deskripsi).
+   - Fitur filter dataset berdasarkan kategori (sinkronisasi kategori API Kamasuta).
+   - Fitur filter dataset berdasarkan tahun ketersediaan.
+   - Fitur filter pengurutan dataset:
+     * Pengurutan berdasarkan dataset Terbaru.
+     * Pengurutan berdasarkan dataset Terlama.
+     * Pengurutan berdasarkan Judul A–Z.
+     * Pengurutan berdasarkan Judul Z–A.
+   - Fitur tombol Reset Filter untuk mengembalikan ke daftar default.
+   - Fitur navigasi Pagination (perpindahan halaman dan penyesuaian jumlah item per halaman).
+   - Tampilan Empty State ketika data pencarian atau filter tidak ditemukan.
+   - Integrasi request API GET /datasets dan sinkronisasi state ke URL query parameters.
+
+3. Jenis Pengujian:
+   - Functional Testing: Memastikan seluruh komponen navigasi, pencarian, filter, dan pagination berjalan sesuai kebutuhan fungsional pengguna.
+   - Integration Testing: Memastikan interaksi antara antarmuka Vue.js, Vue Router (query string), dan backend API Kamasuta berjalan sinkron dan akurat.
+
+4. Kriteria Kelulusan:
+   - Pass (Berhasil): Skenario uji berjalan lancar sesuai hasil yang diharapkan tanpa kegagalan fungsional atau crash sistem.
+   - Fail (Gagal): Fitur tidak berfungsi, sistem crash/freeze, data tidak muncul padahal ada di backend, atau terjadi inkonsistensi data.
+
+
+B. SOFTWARE TEST REPORT (STR) — KATALOG DATASET
+--------------------------------------------------------------------------------
+1. Ringkasan Pengujian
++----------------------+------------------+-----------------+---------------+-------------+
+| Jenis Pengujian      | Total Test Case  | Pass (Berhasil) | Fail (Gagal)  | Pass Rate   |
++----------------------+------------------+-----------------+---------------+-------------+
+| Functional Testing   | 11               | 10              | 1             | 90.9%       |
+| Integration Testing  | 4                | 4               | 0             | 100%        |
++----------------------+------------------+-----------------+---------------+-------------+
+| TOTAL                | 15               | 14              | 1             | 93.3%       |
++----------------------+------------------+-----------------+---------------+-------------+
+
+2. Functional Testing
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| No | Kode     | Nama Test Case             | Langkah Pengujian                      | Data Input                      | Expected Result                          | Actual Result                                                                                                           | Status  |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 1  | FT-KD-01 | Menampilkan Halaman        | 1. Buka browser.                       | URL: http://localhost:5173      | Halaman Katalog Dataset ter-render       | Halaman Katalog Dataset ter-render dalam ±1 detik, breadcrumb, filter bar, card dataset, dan pagination tampil lengkap. | [PASS]  |
+|    |          | Katalog Dataset            | 2. Klik menu 'Dataset' pada navigasi   |                                 | dengan benar tanpa error console.        |                                                                                                                         |         |
+|    |          |                            |    atau akses URL /dataset.            |                                 |                                          |                                                                                                                         |         |
+|    |          |                            | 3. Amati tampilan halaman.             |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 2  | FT-KD-02 | Pencarian Dataset          | 1. Buka halaman Katalog Dataset.       | Kata kunci: 'Kesehatan'         | Sistem menampilkan daftar dataset yang   | Dataset yang memuat kata 'Kesehatan' pada judul atau ringkasan berhasil difilter dan ditampilkan dengan tepat.         | [PASS]  |
+|    |          | Berdasarkan Kata Kunci     | 2. Ketikkan kata kunci pada kotak      |                                 | judul atau ringkasannya memuat           |                                                                                                                         |         |
+|    |          | Judul / Ringkasan          |    pencarian 'Cari dataset...'.        |                                 | kata kunci tersebut.                     |                                                                                                                         |         |
+|    |          |                            | 3. Amati hasil pada daftar card.       |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 3  | FT-KD-03 | Filter Dataset             | 1. Buka halaman Katalog Dataset.       | Kategori: 'Kesehatan' /         | Menampilkan dataset yang tergolong dalam | Sesi 1 (10 Okt): Hasil data yang ditampilkan kosong (Empty State) untuk semua kategori yang dipilih,                   | [FAIL]  |
+|    |          | Berdasarkan Kategori       | 2. Klik dropdown 'Semua Kategori'.     | 'Ekonomi'                       | kategori yang dipilih.                   | karena response API Kamasuta belum menyediakan mapping categoryId (field categoryId kosong pada adapter).             |         |
+|    |          |                            | 3. Pilih salah satu kategori.          |                                 |                                          | (Lihat temuan bug: BUG-KD-01).                                                                                          |         |
+|    |          |                            | 4. Amati data dataset yang muncul.     |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 4  | FT-KD-04 | Filter Dataset             | 1. Buka halaman Katalog Dataset.       | Tahun: '2024'                   | Menampilkan dataset yang memiliki        | Hanya dataset dengan tahun ketersediaan 2024 yang ditampilkan pada daftar katalog.                                      | [PASS]  |
+|    |          | Berdasarkan Tahun          | 2. Klik dropdown 'Semua Tahun'.        |                                 | data pada tahun 2024.                    |                                                                                                                         |         |
+|    |          |                            | 3. Pilih tahun tertentu (misal: 2024). |                                 |                                          |                                                                                                                         |         |
+|    |          |                            | 4. Amati daftar dataset.               |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 5  | FT-KD-05 | Pengurutan Dataset         | 1. Buka halaman Katalog Dataset.       | Sort: 'Terbaru'                 | Dataset diurutkan dari tahun dan tanggal | Dataset terurut dari rilis tahun terbaru (paling atas) ke tahun yang lebih lama secara konsisten.                       | [PASS]  |
+|    |          | Berdasarkan 'Terbaru'      | 2. Pilih opsi 'Terbaru' pada dropdown. |                                 | rilis paling mutakhir ke yang terlama.   |                                                                                                                         |         |
+|    |          |                            | 3. Periksa tanggal rilis dataset.      |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 6  | FT-KD-06 | Pengurutan Dataset         | 1. Buka halaman Katalog Dataset.       | Sort: 'Terlama'                 | Dataset diurutkan dari tanggal rilis     | Dataset terurut dari rilis tahun terlama ke tahun yang lebih baru.                                                      | [PASS]  |
+|    |          | Berdasarkan 'Terlama'      | 2. Pilih opsi 'Terlama' pada dropdown. |                                 | dan tahun paling awal.                   |                                                                                                                         |         |
+|    |          |                            | 3. Periksa urutan dataset.             |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 7  | FT-KD-07 | Pengurutan Dataset         | 1. Buka halaman Katalog Dataset.       | Sort: 'Judul A–Z'               | Dataset diurutkan secara alfabetis       | Dataset diurutkan berdasarkan abjad A sampai Z pada judul dataset dengan benar.                                        | [PASS]  |
+|    |          | Berdasarkan 'Judul A–Z'    | 2. Pilih opsi 'Judul A–Z' pd dropdown. |                                 | dari huruf A ke Z berdasarkan judul.     |                                                                                                                         |         |
+|    |          |                            | 3. Periksa susunan judul dataset.      |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 8  | FT-KD-08 | Pengurutan Dataset         | 1. Buka halaman Katalog Dataset.       | Sort: 'Judul Z–A'               | Dataset diurutkan secara alfabetis       | Dataset diurutkan berdasarkan abjad terbalik Z sampai A pada judul dataset dengan benar.                                | [PASS]  |
+|    |          | Berdasarkan 'Judul Z–A'    | 2. Pilih opsi 'Judul Z–A' pd dropdown. |                                 | dari huruf Z ke A berdasarkan judul.     |                                                                                                                         |         |
+|    |          |                            | 3. Periksa susunan judul dataset.      |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 9  | FT-KD-09 | Reset Filter               | 1. Terapkan filter kata kunci & tahun. | Klik tombol: 'Reset Filter'     | Seluruh input filter dan dropdown        | Tombol 'Reset Filter' menghapus query pencarian dan mengembalikan seluruh dropdown ke nilai default (Semua Data).      | [PASS]  |
+|    |          | Mengembalikan Data Semula  | 2. Klik tombol 'Reset Filter'.         |                                 | kembali ke default, semua dataset tampil.|                                                                                                                         |         |
+|    |          |                            | 3. Amati perubahan form dan daftar.    |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 10 | FT-KD-10 | Navigasi Pagination        | 1. Buka halaman Katalog Dataset.       | Klik: Nomor Halaman '2'         | Daftar dataset berpindah ke halaman 2    | Halaman berpindah ke halaman berikutnya secara responsif tanpa reload browser, data yang ditampilkan berganti sesuai.   | [PASS]  |
+|    |          | Katalog Dataset            | 2. Scroll ke bagian bawah halaman.     | atau tombol 'Next'              | dan menampilkan item selanjutnya.        |                                                                                                                         |         |
+|    |          |                            | 3. Klik tombol halaman berikutnya.     |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 11 | FT-KD-11 | Tampilan Empty State       | 1. Ketikkan kata kunci yang tidak ada  | Kata kunci: 'zzzznonexistent'   | Komponen Empty State tampil dengan pesan | Komponen EmptyState muncul dengan teks 'Tidak ada dataset yang sesuai dengan filter.' beserta tombol 'Reset Filter'.    | [PASS]  |
+|    |          | Saat Data Tidak Ditemukan  |    di database pada kotak pencarian.   |                                 | yang jelas bahwa data tidak ditemukan.   |                                                                                                                         |         |
+|    |          |                            | 2. Amati tampilan daftar dataset.      |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+
+3. Integration Testing
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| No | Kode     | Nama Test Case             | Langkah Pengujian                      | Data Input                      | Expected Result                          | Actual Result                                                                                                           | Status  |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 1  | IT-KD-01 | Konsistensi Data Katalog   | 1. Panggil endpoint GET /datasets.     | Parameter default               | Data yang ditampilkan pada Card dataset  | Seluruh objek data dari response API dipetakan dengan tepat ke komponen DatasetCard (judul, OPD, tahun, release date).  | [PASS]  |
+|    |          | dengan API GET /datasets   | 2. Amati response JSON dari backend.   | page=1, perPage=15              | sama persis dengan response JSON backend.|                                                                                                                         |         |
+|    |          |                            | 3. Bandingkan dengan card di layar.    |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 2  | IT-KD-02 | Sinkronisasi State Filter  | 1. Isi search query atau ubah filter.  | q='malang', year='2024',        | URL browser otomatis memuat query string | URL browser secara otomatis tersinkronisasi menjadi /dataset?q=malang&year=2024&sort=az tanpa reload halaman penuh.   | [PASS]  |
+|    |          | ke URL Query Parameters    | 2. Amati perubahan pada address bar.   | sort='az'                       | sesuai dengan state filter yang aktif.   |                                                                                                                         |         |
+|    |          |                            | 3. Salin URL dan buka di tab baru.     |                                 | State filter tetap tersimpan saat reload.|                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 3  | IT-KD-03 | Integrasi Filter dengan    | 1. Navigasi ke halaman 2 atau 3.       | page=2, lalu ubah               | Halaman aktif otomatis direset kembali   | Begitu filter diubah, pagination kembali ke halaman 1 dan query dataset baru dieksekusi secara otomatis.               | [PASS]  |
+|    |          | Reset Posisi Halaman       | 2. Ubah kata kunci atau filter tahun.  | input search='padi'             | ke halaman 1 agar tidak terjadi offset   |                                                                                                                         |         |
+|    |          |                            | 3. Periksa state halaman saat ini.     |                                 | data kosong.                             |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 4  | IT-KD-04 | Sinkronisasi Meta Total    | 1. Periksa atribut response.meta.total | Respon API Kamasuta:            | Total items pada komponen pagination     | Angka total items pada kontrol pagination sesuai dengan nilai total record backend (BasePagination sinkron).            | [PASS]  |
+|    |          | Backend dengan Pagination  |    pada response API.                  | meta.total                      | merefleksikan nilai dari backend.        |                                                                                                                         |         |
+|    |          |                            | 2. Periksa jumlah item di pagination.  |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+
+4. Temuan Bug — Katalog Dataset
++------------+-----------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
+| ID Bug     | Test Case | Deskripsi Temuan                                            | Severity | Tanggal Temuan  | Status                                      |
++------------+-----------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
+| BUG-KD-01  | FT-KD-03  | Filter Kategori menghasilkan 0 data (Empty State) untuk     | Major    | 10 Oktober 2026 | Reported / Pending API Kamasuta             |
+|            |           | seluruh kategori yang dipilih. Hal ini disebabkan response  |          |                 | (Telah dilaporkan ke tim backend Kamasuta   |
+|            |           | payload dari API Kamasuta belum menyediakan mapping field   |          |                 | untuk penyediaan relasi data kategori).     |
+|            |           | kategori, sehingga categoryId pada adapter bernilai kosong. |          |                 |                                             |
++------------+-----------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
+
+5. Bukti Pengujian — Katalog Dataset
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+| No | Deskripsi Bukti                                               | Keterangan                                                             |
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+| 1  | Tampilan antarmuka utama halaman Katalog Dataset              | Screenshot halaman katalog lengkap dengan header, filter, dan card     |
+| 2  | Hasil pengujian pencarian dataset berdasarkan kata kunci      | Screenshot hasil pencarian kata kunci 'Kesehatan'                      |
+| 3  | Bug Filter Kategori menghasilkan data kosong (BUG-KD-01)      | Screenshot dropdown kategori dipilih & muncul Empty State              |
+| 4  | Hasil pengujian filter tahun dan opsi pengurutan (sorting)    | Screenshot filter tahun 2024 dan urutan A–Z berhasil diterapkan        |
+| 5  | Hasil pengujian tombol Reset Filter                           | Screenshot filter dibersihkan dan dataset kembali utuh                 |
+| 6  | Hasil pengujian navigasi pagination                           | Screenshot perpindahan nomor halaman dan data berikutnya               |
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+
+
+================================================================================
+BAGIAN 2: PENGUJIAN FITUR DETAIL DATASET
+================================================================================
+
+A. SOFTWARE TEST PLANNING (STP) — DETAIL DATASET
+--------------------------------------------------------------------------------
+1. Pre-Condition Umum:
+   - Front-end berjalan aktif di http://localhost:5173.
+   - Back-end API berjalan aktif di http://localhost:8000.
+   - Pengguna telah memilih salah satu dataset pada halaman katalog atau langsung mengakses rute URL /dataset/:slug.
+   - Data tabel dan metadata dataset tersedia di backend.
+
+2. Ruang Lingkup Pengujian:
+   - Menampilkan halaman Detail Dataset (/dataset/:slug) secara utuh.
+   - Menampilkan Header Dataset (Judul, OPD/Sumber Data, Tanggal Rilis, Tanggal Diperbarui, Frekuensi).
+   - Menampilkan Ringkasan Statistik Dataset (Summary Cards: ID, Sumber Data, Tahun, Total Data).
+   - Navigasi Tab Detail Dataset:
+     * Tab 1: Tabel Data.
+     * Tab 2: Metadata Kegiatan.
+     * Tab 3: Metadata Variabel.
+     * Tab 4: Metadata Indikator.
+   - Fitur pada Tab Tabel Data:
+     * Render data baris dan kolom dinamis.
+     * Fitur pencarian data di dalam tabel (in-table search).
+     * Fitur pengurutan kolom tabel (sorting ascending & descending).
+     * Fitur pagination baris tabel (10 data per halaman).
+     * Fitur ekspor/unduh dataset ke format CSV (.csv).
+     * Fitur ekspor/unduh dataset ke format Excel (.xlsx).
+   - Fitur pada Tab Metadata (Kegiatan, Variabel, Indikator):
+     * Tampilan struktur informasi metadata statistik sektoral.
+     * Kemunculan tombol dinamis "Unduh Semua Metadata (PDF)" pada header tab metadata.
+     * Fitur ekspor dokumen metadata lengkap ke format PDF (.pdf).
+   - Penanganan kondisi error ketika slug dataset tidak ditemukan (Error State & tombol kembali ke katalog).
+
+3. Jenis Pengujian:
+   - Functional Testing: Memastikan interaktivitas tabel, tombol download, perpindahan tab, dan ekspor file bekerja sesuai fungsi.
+   - Integration Testing: Memastikan integrasi paralel API (detail dan tabel via Promise.all), library ekspor (xlsx, jsPDF), dan composable useDownload berfungsi stabil.
+
+4. Kriteria Kelulusan:
+   - Pass (Berhasil): Data detail dan tabel terambil lengkap dari backend, file CSV/Excel/PDF dapat diunduh dan dibuka tanpa corrupt, perpindahan tab mulus.
+   - Fail (Gagal): Halaman crash saat membuka detail, tabel gagal ter-render, file download corrupt/kosong, atau navigasi macet.
+
+
+B. SOFTWARE TEST REPORT (STR) — DETAIL DATASET
+--------------------------------------------------------------------------------
+1. Ringkasan Pengujian
++----------------------+------------------+-----------------+---------------+-------------+
+| Jenis Pengujian      | Total Test Case  | Pass (Berhasil) | Fail (Gagal)  | Pass Rate   |
++----------------------+------------------+-----------------+---------------+-------------+
+| Functional Testing   | 13               | 13              | 0             | 100%        |
+| Integration Testing  | 4                | 4               | 0             | 100%        |
++----------------------+------------------+-----------------+---------------+-------------+
+| TOTAL                | 17               | 17              | 0             | 100%        |
++----------------------+------------------+-----------------+---------------+-------------+
+
+2. Functional Testing
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| No | Kode     | Nama Test Case             | Langkah Pengujian                      | Data Input                      | Expected Result                          | Actual Result                                                                                                           | Status  |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 1  | FT-DD-01 | Menampilkan Halaman        | 1. Dari katalog, klik salah satu card. | Slug dataset valid              | Halaman detail dataset terbuka dengan    | Halaman detail ter-render lengkap dalam ±1 detik, memuat header judul, breadcrumb navigasi, dan tabs dengan baik.      | [PASS]  |
+|    |          | Detail Dataset             | 2. Atau akses URL /dataset/:slug.      | (contoh: /dataset/jumlah-desa)  | status 200 OK tanpa error render.        |                                                                                                                         |         |
+|    |          |                            | 3. Amati kelengkapan elemen halaman.   |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 2  | FT-DD-02 | Menampilkan Informasi      | 1. Buka halaman detail dataset.        | Dataset terpilih                | Informasi judul, OPD pembuat, tanggal    | Seluruh data header (Judul, OPD/Sumber Data, Tanggal Rilis, Tanggal Diperbarui, Frekuensi) tampil akurat dan rapi.     | [PASS]  |
+|    |          | Header dan Metadata Utama  | 2. Periksa bagian header dataset.      |                                 | rilis, dan tanggal pembaruan tampil jelas|                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 3  | FT-DD-03 | Menampilkan Kartu          | 1. Buka halaman detail dataset.        | Dataset terpilih                | Menampilkan kartu ringkasan ID,          | 4 Kartu ringkasan (ID Dataset, Sumber Data, Tahun, Total Baris Data) terisi dengan data yang sesuai.                   | [PASS]  |
+|    |          | Ringkasan Statistik        | 2. Periksa baris statistik (Summary).  |                                 | OPD Sumber Data, Tahun, dan Total Data.  |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 4  | FT-DD-04 | Navigasi Antar Tab         | 1. Klik Tab 'Tabel'.                   | Klik tiap tab secara bergantian | Konten tab yang dipilih aktif dan        | Perpindahan antar 4 tab berjalan mulus tanpa lag, komponen tab aktif ter-render dengan tepat.                           | [PASS]  |
+|    |          | (Tabel, Metadata)          | 2. Klik Tab 'Metadata Kegiatan'.       |                                 | konten tab sebelumnya disembunyikan.     |                                                                                                                         |         |
+|    |          |                            | 3. Klik Tab 'Metadata Variabel'.       |                                 |                                          |                                                                                                                         |         |
+|    |          |                            | 4. Klik Tab 'Metadata Indikator'.      |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 5  | FT-DD-05 | Menampilkan Tab Tabel Data | 1. Pastikan tab 'Tabel' aktif.         | -                               | Seluruh kolom dan baris dataset tampil   | Tabel data ter-render dengan header kolom yang sesuai dan baris data tampil dengan format angka/teks yang rapi.         | [PASS]  |
+|    |          | Lengkap                    | 2. Periksa header kolom dan baris.     |                                 | dalam tabel data responsif.              |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 6  | FT-DD-06 | Pencarian Data di Dalam    | 1. Pada tab Tabel, klik kotak search.  | Kata kunci: 'Kepanjen'          | Baris tabel terfilter seketika dan hanya | Hanya baris data yang mengandung kata 'Kepanjen' yang ditampilkan di tabel; jumlah baris menyesuaikan secara dinamis.   | [PASS]  |
+|    |          | Tabel (In-Table Search)    | 2. Masukkan kata kunci nama wilayah/isi|                                 | menampilkan data yang cocok.             |                                                                                                                         |         |
+|    |          |                            | 3. Amati perubahan baris data tabel.   |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 7  | FT-DD-07 | Pengurutan Kolom Tabel     | 1. Klik salah satu header kolom tabel. | Klik: Header Kolom              | Baris data terurut secara ascending (A-Z | Klik pertama mengurutkan data ascending, klik kedua mengurutkan descending, dan ikon sort berubah dengan benar.         | [PASS]  |
+|    |          | (Sorting Asc/Desc)         | 2. Klik sekali lagi header yang sama.  |                                 | / terkecil) lalu descending saat diklik. |                                                                                                                         |         |
+|    |          |                            | 3. Periksa urutan nilai data di tabel. |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 8  | FT-DD-08 | Pagination Tabel Data      | 1. Periksa bagian bawah tabel data.    | Klik: Tombol 'Next' / '2'       | Baris data berpindah ke halaman          | Data berpindah ke 10 baris berikutnya dengan lancar tanpa me-reload halaman detail.                                     | [PASS]  |
+|    |          |                            | 2. Klik tombol halaman berikutnya.     |                                 | berikutnya (default 10 baris per page).  |                                                                                                                         |         |
+|    |          |                            | 3. Amati baris data yang tampil.       |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 9  | FT-DD-09 | Unduh Dataset Format CSV   | 1. Pada tab Tabel, klik tombol 'CSV'.  | Klik tombol: 'CSV'              | Browser mengunduh file berekstensi .csv  | File CSV berhasil diunduh (nama file sesuai judul dataset), struktur pemisah koma valid dan data lengkap saat dibuka.   | [PASS]  |
+|    |          |                            | 2. Periksa unduhan pada browser.       |                                 | yang memuat seluruh kolom & baris data.  |                                                                                                                         |         |
+|    |          |                            | 3. Buka file CSV pada text editor.     |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 10 | FT-DD-10 | Unduh Dataset Format Excel | 1. Pada tab Tabel, klik tombol 'Excel'.| Klik tombol: 'Excel'            | Browser mengunduh file berekstensi .xlsx | File Excel (.xlsx) berhasil diunduh, dapat dibuka di Microsoft Excel / LibreOffice tanpa peringatan corrupt/rusak.      | [PASS]  |
+|    |          | (.xlsx)                    | 2. Periksa unduhan pada browser.       |                                 | yang siap dibuka pada spreadsheet.       |                                                                                                                         |         |
+|    |          |                            | 3. Buka file menggunakan Ms Excel.     |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 11 | FT-DD-11 | Menampilkan Tab Metadata   | 1. Klik tab 'Metadata Kegiatan'.       | Tab metadata terpilih           | Informasi instansi penyelenggara,        | Seluruh sub-bagian metadata (Kegiatan, Variabel, dan Indikator) terisi sesuai template standar metadata BPS/Diskominfo. | [PASS]  |
+|    |          | Kegiatan, Variabel, dan    | 2. Klik tab 'Metadata Variabel'.       |                                 | definisi operasional variabel, dan rumus |                                                                                                                         |         |
+|    |          | Indikator                  | 3. Klik tab 'Metadata Indikator'.      |                                 | indikator tampil terstruktur & rapi.     |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 12 | FT-DD-12 | Unduh Semua Metadata       | 1. Buka salah satu tab metadata.       | Klik tombol:                    | File dokumen PDF terunduh otomatis,      | Tombol muncul dinamis dengan ikon PDF, file PDF berhasil diunduh berisi kompilasi metadata lengkap dengan tabel rapi.  | [PASS]  |
+|    |          | dalam Format PDF           | 2. Klik tombol merah 'Unduh Semua      | 'Unduh Semua Metadata (PDF)'    | berisi kompilasi metadata Kegiatan,      |                                                                                                                         |         |
+|    |          |                            |    Metadata (PDF)' di sisi kanan tab.  |                                 | Variabel, dan Indikator berformat rapi.  |                                                                                                                         |         |
+|    |          |                            | 3. Buka file PDF yang terunduh.        |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 13 | FT-DD-13 | Penanganan Error Slug      | 1. Masukkan slug dataset tidak valid   | URL:                            | Halaman menampilkan komponen ErrorState   | Sistem menampilkan komponen pesan error 'Dataset tidak ditemukan.' disertai tombol 'Coba Lagi' yang kembali ke katalog. | [PASS]  |
+|    |          | Dataset Tidak Ditemukan    |    pada URL address bar browser.       | /dataset/slug-dataset-palsu-999 | dengan pesan jelas dan tombol retry.     |                                                                                                                         |         |
+|    |          |                            | 2. Amati tampilan pada layar.          |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+
+3. Integration Testing
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| No | Kode     | Nama Test Case             | Langkah Pengujian                      | Data Input                      | Expected Result                          | Actual Result                                                                                                           | Status  |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 1  | IT-DD-01 | Pengambilan Data Detail &  | 1. Akses halaman detail dataset.       | Slug dataset valid              | Kedua request API selesai bersamaan      | Data informasi detail dan data baris tabel berhasil diambil secara paralel via Promise.all tanpa race condition.       | [PASS]  |
+|    |          | Tabel Paralel via API      | 2. Periksa network tab pada DevTools.  |                                 | dan mengisi state dataset serta tabel.   |                                                                                                                         |         |
+|    |          |                            | 3. Amati call GET /datasets/:slug dan  |                                 |                                          |                                                                                                                         |         |
+|    |          |                            |    GET /datasets/:slug/table.          |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 2  | IT-DD-02 | Integrasi Generator        | 1. Buka tab metadata.                  | Judul dataset & tahun dari API  | getMetadataTemplate menghasilkan objek   | Objek FullMetadata terisi lengkap (kegiatan, variabel, indikator) dan terikat dengan komponen view secara presisi.      | [PASS]  |
+|    |          | Template Metadata          | 2. Periksa konsistensi data template   |                                 | metadata yang sesuai dengan judul dan    |                                                                                                                         |         |
+|    |          |                            |    dengan judul dan tahun dari API.    |                                 | tahun dataset.                           |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 3  | IT-DD-03 | Integrasi Composable       | 1. Klik unduh CSV atau Excel.          | Dataset rows dan columns        | Library XLSX dan Blob exporter           | File Blob di-generate tanpa error, MIME type sesuai (text/csv dan application/vnd.openxmlformats-officedocument).       | [PASS]  |
+|    |          | useDownload dengan Library | 2. Amati proses ekspor di console.     |                                 | menghasilkan file blob biner yang valid. |                                                                                                                         |         |
+|    |          | Ekspor Data (XLSX & Blob)  |                                        |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 4  | IT-DD-04 | Integrasi Generator Dokumen| 1. Klik tombol Unduh Metadata PDF.     | Objek fullMetadata              | jsPDF dan jspdf-autotable menyusun       | File PDF ter-render multi-halaman dengan tabel terstruktur, judul otomatis, dan ter-trigger unduh otomatis ke browser. | [PASS]  |
+|    |          | PDF (jsPDF & autoTable)    | 2. Periksa eksekusi fungsi             |                                 | layout dokumen multi-halaman berformat   |                                                                                                                         |         |
+|    |          |                            |    downloadFullMetadataPDF.            |                                 | PDF secara dinamis.                      |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+
+4. Temuan Bug — Detail Dataset
++------------+-----------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
+| ID Bug     | Test Case | Deskripsi Temuan                                            | Severity | Tanggal Temuan  | Status                                      |
++------------+-----------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
+| -          | -         | Tidak ditemukan bug pada fitur Detail Dataset.              | -        | 10 Oktober 2026 | Selesai / Aman                              |
+|            |           | Seluruh fungsi render tabel, pencarian dalam tabel,         |          |                 |                                             |
+|            |           | sorting kolom, pagination, ekspor CSV/Excel, serta unduh    |          |                 |                                             |
+|            |           | PDF metadata berjalan dengan sempurna dan stabil.           |          |                 |                                             |
++------------+-----------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
+
+5. Bukti Pengujian — Detail Dataset
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+| No | Deskripsi Bukti                                               | Keterangan                                                             |
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+| 1  | Tampilan Header dan Kartu Ringkasan Statistik Detail Dataset  | Screenshot header judul, instansi OPD, dan summary cards               |
+| 2  | Tampilan Tab Tabel Data lengkap dengan baris dan kolom        | Screenshot tab Tabel aktif menampilkan data tabel responsif             |
+| 3  | Pengujian fitur in-table search dan sorting kolom             | Screenshot tabel terfilter kata kunci dan diurutkan ascending/desc     |
+| 4  | Hasil unduhan file dataset format CSV dan Excel (.xlsx)       | Screenshot file hasil download CSV & Excel yang dibuka di spreadsheet  |
+| 5  | Tampilan Tab Metadata Kegiatan, Variabel, dan Indikator       | Screenshot tab metadata statistik dengan informasi terstruktur         |
+| 6  | Tombol aksi unduh PDF metadata dan hasil dokumen PDF terunduh | Screenshot tombol unduh PDF aktif & dokumen PDF hasil generate         |
+| 7  | Penanganan halaman saat slug dataset tidak valid (ErrorState) | Screenshot tampilan pesan error 'Dataset tidak ditemukan'              |
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+
+
+================================================================================
+BAGIAN 3: REKAPITULASI KESELURUHAN HASIL PENGUJIAN
+================================================================================
+
+Tabel Rekapitulasi Akhir Seluruh Fitur:
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+| No | Fitur yang Diuji         | Jenis Pengujian    | Total Test Case  | Pass (Berhasil) | Fail (Gagal)  | Pass Rate   |
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+| 1  | Fitur Katalog Dataset    | Functional Testing | 11               | 10              | 1             | 90.9%       |
+|    |                          | Integration Testing| 4                | 4               | 0             | 100%        |
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+| 2  | Fitur Detail Dataset     | Functional Testing | 13               | 13              | 0             | 100%        |
+|    |                          | Integration Testing| 4                | 4               | 0             | 100%        |
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+|    | TOTAL KESELURUHAN                             | 32               | 31              | 1             | 96.9%       |
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+
+Catatan Evaluasi Pengujian:
+1. Fitur Detail Dataset telah mencapai tingkat kelulusan 100% Pass pada pengujian fungsional maupun integrasi backend.
+2. Fitur Katalog Dataset telah bekerja dengan baik (pencarian, filter tahun, pengurutan, pagination, dan integrasi URL query sync aman).
+3. Kendala fungsional pada Filter Kategori (BUG-KD-01) terjadi akibat ketiadaan atribut pemetaan kategori dari respon API Kamasuta dan telah dicatat untuk ditindaklanjuti oleh penyedia API/Backend.

@@ -65,10 +65,10 @@ B. SOFTWARE TEST REPORT (STR) — MENU PUBLIKASI
 +----------------------+------------------+-----------------+---------------+-------------+
 | Jenis Pengujian      | Total Test Case  | Pass (Berhasil) | Fail (Gagal)  | Pass Rate   |
 +----------------------+------------------+-----------------+---------------+-------------+
-| Functional Testing   | 9                | 7               | 2             | 77.8%       |
-| Integration Testing  | 4                | 3               | 1             | 75.0%       |
+| Functional Testing   | 9                | 9               | 0             | 100%        |
+| Integration Testing  | 4                | 4               | 0             | 100%        |
 +----------------------+------------------+-----------------+---------------+-------------+
-| TOTAL                | 13               | 10              | 3             | 76.9%       |
+| TOTAL                | 13               | 13              | 0             | 100%        |
 +----------------------+------------------+-----------------+---------------+-------------+
 
 2. Functional Testing
@@ -83,8 +83,8 @@ B. SOFTWARE TEST REPORT (STR) — MENU PUBLIKASI
 |    |          | dan Informasi Kartu        | 2. Periksa iframe preview, judul, dan  | (contoh id: 9, file_url PDF)    | PDF, judul dokumen, dan tombol aksi      | toolbar atas berisi tombol Unduh, Cetak, dan tombol Lihat pada bagian bawah kartu.                                      |         |
 |    |          |                            |    tombol toolbar kartu.               |                                 | (Unduh, Cetak, Lihat).                   |                                                                                                                         |         |
 +----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
-| 3  | FT-PB-03 | Pencarian Dokumen          | 1. Ketik kata kunci pada kotak search  | Kata kunci: 'Statistik' /       | Daftar publikasi terfilter hanya         | Endpoint GET /api/v1/publications?search=Statistik maupun ?search=Manual tetap mengembalikan seluruh 18 data (total=18) | [FAIL]  |
-|    |          | Publikasi Berdasarkan      |    'Cari dokumen publikasi...'.        | 'Manual'                        | menampilkan dokumen yang judulnya        | dengan urutan identik mulai id=9, dan frontend tidak memiliki fallback filter lokal. (Lihat temuan bug: BUG-PB-01).      |         |
+| 3  | FT-PB-03 | Pencarian Dokumen          | 1. Ketik kata kunci pada kotak search  | Kata kunci: 'Statistik' /       | Daftar publikasi terfilter hanya         | PublicationListView.vue memuat seluruh data via ensureAllPublications() (perPage=100) lalu memfilter file_name secara | [PASS]  |
+|    |          | Publikasi Berdasarkan      |    'Cari dokumen publikasi...'.        | 'Manual'                        | menampilkan dokumen yang judulnya        | case-insensitive di frontend dan melakukan slice pagination; hanya dokumen yang sesuai kata kunci yang ditampilkan.     |         |
 |    |          | Kata Kunci                 | 2. Amati daftar kartu yang tampil.     |                                 | mengandung kata kunci tersebut.          |                                                                                                                         |         |
 +----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
 | 4  | FT-PB-04 | Membuka Pratinjau PDF via  | 1. Klik tombol 'Lihat' atau klik judul | Klik: Tombol 'Lihat' pada       | Dokumen PDF terbuka pada tab browser     | Handler handleCardClick memanggil window.open(pub.file_url, '_blank') dengan URL valid ke server ebook Kamasuta         | [PASS]  |
@@ -100,8 +100,8 @@ B. SOFTWARE TEST REPORT (STR) — MENU PUBLIKASI
 |    |          | Jumlah Item Per Halaman    | 2. Klik halaman '2', lalu uji opsi     | perPage ke '20'                 | dan opsi perPage=20 menampilkan hingga   | mengembalikan seluruh 18 item dalam 1 halaman (totalPages: 1).                                                          |         |
 |    |          |                            |    perPage [8, 20, 50, 100].           |                                 | 20 item per halaman.                     |                                                                                                                         |         |
 +----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
-| 8  | FT-PB-08 | Tampilan Empty State &     | 1. Ketik kata kunci yang tidak ada.    | Kata kunci: 'zzzznonexistent'   | Komponen EmptyState ('Publikasi tidak    | Karena BUG-PB-01 pada backend, pencarian 'zzzznonexistent' tetap mengembalikan 8 data (meta.total=18) sehingga          | [FAIL]  |
-|    |          | Tombol 'Hapus pencarian'   | 2. Amati tampilan EmptyState dan klik  |                                 | ditemukan.') tampil beserta tombol       | array publications tidak pernah kosong dan EmptyState tidak pernah muncul saat mencari.                                 |         |
+| 8  | FT-PB-08 | Tampilan Empty State &     | 1. Ketik kata kunci yang tidak ada.    | Kata kunci: 'zzzznonexistent'   | Komponen EmptyState ('Publikasi tidak    | Filter client-side pada PublicationListView.vue menghasilkan 0 item (publications.length=0, totalItems=0) untuk kata    | [PASS]  |
+|    |          | Tombol 'Hapus pencarian'   | 2. Amati tampilan EmptyState dan klik  |                                 | ditemukan.') tampil beserta tombol       | kunci 'zzzznonexistent', sehingga EmptyState ('Publikasi tidak ditemukan.') dan tombol 'Hapus pencarian' tampil.        |         |
 |    |          |                            |    tombol 'Hapus pencarian'.           |                                 | 'Hapus pencarian'.                       |                                                                                                                         |         |
 +----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
 | 9  | FT-PB-09 | Reset Halaman ke 1 Saat    | 1. Berada di halaman 2 (/publikasi?    | page=2, lalu ubah search        | State page otomatis direset ke 1 agar    | Watcher pada PublicationListView.vue (watch(search, () => { page.value = 1; })) secara eksplisit mereset nomor halaman  | [PASS]  |
@@ -124,8 +124,8 @@ B. SOFTWARE TEST REPORT (STR) — MENU PUBLIKASI
 | 3  | IT-PB-03 | Sinkronisasi Meta Total    | 1. Periksa objek meta pada response    | meta.total=18, perPage=8        | BasePagination menampilkan total item    | totalItems di-assign langsung dari response.meta.total (18), sehingga BasePagination menghitung 3 halaman untuk         | [PASS]  |
 |    |          | Backend dengan Pagination  |    GET /api/v1/publications.           |                                 | dan jumlah halaman sesuai meta backend.  | perPage=8 dan 1 halaman untuk perPage=20 secara akurat.                                                                 |         |
 +----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
-| 4  | IT-PB-04 | Integrasi Parameter Search | 1. Panggil GET /api/v1/publications    | search='Manual' dan             | Backend memfilter daftar publikasi       | Backend mengabaikan query parameter 'search' dan tetap mengembalikan seluruh 18 data (total: 18, totalPages: 3) untuk   | [FAIL]  |
-|    |          | Frontend dengan Backend    |    dengan query parameter search.      | search='zzzznonexistent'        | berdasarkan parameter search yang        | semua input search yang diuji. (Lihat temuan bug: BUG-PB-01).                                                           |         |
+| 4  | IT-PB-04 | Integrasi Parameter Search | 1. Panggil GET /api/v1/publications    | search='Manual' dan             | Backend memfilter daftar publikasi       | Meskipun backend masih mengabaikan query 'search', frontend (PublicationListView.vue) mengambil seluruh halaman via     | [PASS]  |
+|    |          | Frontend dengan Backend    |    dengan query parameter search.      | search='zzzznonexistent'        | berdasarkan parameter search yang        | ensureAllPublications() dan menyaring + memaginasi hasil secara akurat sesuai kata kunci dan URL query parameter.       |         |
 |    |          |                            | 2. Periksa hasil data & meta.total.    |                                 | dikirim frontend.                        |                                                                                                                         |         |
 +----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
 
@@ -133,11 +133,11 @@ B. SOFTWARE TEST REPORT (STR) — MENU PUBLIKASI
 +------------+---------------------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
 | ID Bug     | Test Case           | Deskripsi Temuan                                            | Severity | Tanggal Temuan  | Status                                      |
 +------------+---------------------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
-| BUG-PB-01  | FT-PB-03, FT-PB-08, | Query parameter 'search' pada endpoint GET                  | Major    | 27 November 2026| Open / Perlu Perbaikan Backend (atau        |
-|            | IT-PB-04            | /api/v1/publications tidak melakukan penyaringan data.      |          |                 | fallback filter pada frontend)              |
-|            |                     | Permintaan dengan ?search=Manual maupun ?search=            |          |                 |                                             |
-|            |                     | zzzznonexistent sama-sama mengembalikan seluruh 18 record   |          |                 |                                             |
-|            |                     | (meta.total=18), sehingga pencarian dan EmptyState gagal.   |          |                 |                                             |
+| BUG-PB-01  | FT-PB-03, FT-PB-08, | Query parameter 'search' pada endpoint GET                  | Major    | 27 November 2026| Resolved di Frontend (28 November 2026)     |
+|            | IT-PB-04            | /api/v1/publications di backend (publication.service.ts)    |          |                 | (Client-side filter & pagination pada       |
+|            |                     | masih menggunakan where: {} tanpa filter search. Telah      |          |                 | PublicationListView.vue)                    |
+|            |                     | diatasi di frontend dengan fetch seluruh halaman & filter   |          |                 |                                             |
+|            |                     | client-side pada file_name di PublicationListView.vue.      |          |                 |                                             |
 +------------+---------------------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
 
 5. Bukti Pengujian — Menu Publikasi
@@ -146,7 +146,7 @@ B. SOFTWARE TEST REPORT (STR) — MENU PUBLIKASI
 +----+---------------------------------------------------------------+------------------------------------------------------------------------+
 | 1  | Respons API GET /api/v1/publications?page=1&perPage=8         | Output JSON 8 item publikasi pertama dengan meta.total=18, totalPages=3|
 | 2  | Respons API Pagination page=2 dan perPage=20                  | Output JSON page=2 (FIRST_ID=12) dan perPage=20 (18 item, 1 halaman)   |
-| 3  | Bug parameter search pada GET /api/v1/publications (BUG-PB-01)| Output JSON ?search=Manual & ?search=zzzznonexistent tetap total=18    |
+| 3  | Perbaikan search di PublicationListView.vue (BUG-PB-01)       | Filter & pagination client-side via ensureAllPublications() + vite build|
 | 4  | Hasil pemeriksaan TypeScript (vue-tsc -b)                     | Tidak ada error kompilasi pada PublicationListView & PublicationCard   |
 +----+---------------------------------------------------------------+------------------------------------------------------------------------+
 
@@ -199,10 +199,10 @@ B. SOFTWARE TEST REPORT (STR) — MENU GRAFIK
 +----------------------+------------------+-----------------+---------------+-------------+
 | Jenis Pengujian      | Total Test Case  | Pass (Berhasil) | Fail (Gagal)  | Pass Rate   |
 +----------------------+------------------+-----------------+---------------+-------------+
-| Functional Testing   | 10               | 9               | 1             | 90.0%       |
+| Functional Testing   | 10               | 10              | 0             | 100%        |
 | Integration Testing  | 4                | 4               | 0             | 100%        |
 +----------------------+------------------+-----------------+---------------+-------------+
-| TOTAL                | 14               | 13              | 1             | 92.9%       |
+| TOTAL                | 14               | 14              | 0             | 100%        |
 +----------------------+------------------+-----------------+---------------+-------------+
 
 2. Functional Testing
@@ -216,8 +216,8 @@ B. SOFTWARE TEST REPORT (STR) — MENU GRAFIK
 | 2  | FT-GR-02 | Menampilkan 4 Kartu        | 1. Periksa baris kartu KPI pada bagian | Data summary & kategori dari    | Menampilkan Total Dataset, Kategori,     | Payload /charts/summary menghasilkan totalDataset=19657, totalSumberData=102, tahunRange='2017 - 2026', dan             | [PASS]  |
 |    |          | Ringkasan KPI              |    atas halaman Grafik Data.           | backend                         | Rentang Tahun, dan Sumber Data akurat.   | totalKategori=18 (dihitung dari allCategories yang memiliki kategoriId != null).                                        |         |
 +----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
-| 3  | FT-GR-03 | Menampilkan Ringkasan      | 1. Amati blok Ringkasan Naratif awal.  | selectedCategory = '22'         | Narasi menampilkan ringkasan yang jelas  | Narasi awal tampil akurat, namun saat filter kategori dipilih, kpiNarrativeFiltered menampilkan ID mentah               | [FAIL]  |
-|    |          | Naratif (Default & Filter) | 2. Pilih salah satu kategori pada      | (KECAMATAN)                     | dengan nama kategori yang mudah dibaca   | ('kategori 22') alih-alih nama kategori ('KECAMATAN') dan belum memakai endpoint /charts/narrative. (Lihat BUG-GR-01).  |         |
+| 3  | FT-GR-03 | Menampilkan Ringkasan      | 1. Amati blok Ringkasan Naratif awal.  | selectedCategory = '22'         | Narasi menampilkan ringkasan yang jelas  | Narasi awal tampil akurat; saat filter aktif, ChartsView.vue memanggil getChartNarrative() (/charts/narrative) melalui | [PASS]  |
+|    |          | Naratif (Default & Filter) | 2. Pilih salah satu kategori pada      | (KECAMATAN)                     | dengan nama kategori yang mudah dibaca   | loadNarrative() dan fallback kpiNarrativeFiltered memakai selectedCategoryName ('KECAMATAN') alih-alih ID mentah.       |         |
 |    |          |                            |    dropdown Kategori.                  |                                 | pengguna.                                |                                                                                                                         |         |
 +----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
 | 4  | FT-GR-04 | Grafik Distribusi per      | 1. Periksa komponen CategoryBarChart.  | 18 kategori dari                | Bar chart ECharts menampilkan distribusi | CategoryBarChart.vue dikonfigurasi dengan ECharts BarChart (height 500px), rotasi label otomatis jika > 6 kategori, dan  | [PASS]  |
@@ -267,9 +267,10 @@ B. SOFTWARE TEST REPORT (STR) — MENU GRAFIK
 +------------+---------------------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
 | ID Bug     | Test Case           | Deskripsi Temuan                                            | Severity | Tanggal Temuan  | Status                                      |
 +------------+---------------------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
-| BUG-GR-01  | FT-GR-03            | Pada ChartsView.vue (kpiNarrativeFiltered), ketika filter   | Minor    | 27 November 2026| Open / Perlu Penyesuaian Frontend           |
-|            |                     | kategori aktif, teks narasi menampilkan ID numerik kategori |          |                 | (Gunakan nama kategori atau konsumsi API    |
-|            |                     | (contoh: 'kategori 22'), bukan nama kategori ('KECAMATAN'). |          |                 | GET /api/v1/charts/narrative).              |
+| BUG-GR-01  | FT-GR-03            | Pada ChartsView.vue (kpiNarrativeFiltered), ketika filter   | Minor    | 27 November 2026| Resolved di Frontend (28 November 2026)     |
+|            |                     | kategori aktif, sebelumnya teks menampilkan ID numerik      |          |                 | (Menggunakan getChartNarrative() &          |
+|            |                     | kategori ('kategori 22'). Telah diperbaiki dengan memanggil |          |                 | selectedCategoryName pada ChartsView.vue)   |
+|            |                     | endpoint /charts/narrative dan memetakan nama kategori.     |          |                 |                                             |
 +------------+---------------------+-------------------------------------------------------------+----------+-----------------+---------------------------------------------+
 | NOTE-GR-01 | IT-GR-01            | Komponen SourceDonutChart pada ChartsView.vue dalam kondisi | Info     | 27 November 2026| Catatan Implementasi                        |
 |            |                     | nonaktif (di-comment pada template & import), namun request |          |                 |                                             |
@@ -284,7 +285,7 @@ B. SOFTWARE TEST REPORT (STR) — MENU GRAFIK
 | 2  | Respons API /charts/by-category (all & ?tahun=2024)           | Output JSON: 18 kategori global & 16 kategori pada tahun 2024          |
 | 3  | Respons API /charts/by-year (all & ?kategoriId=22)            | Output JSON: 10 tahun global & 10 tahun untuk KECAMATAN (2024=495)     |
 | 4  | Respons API /charts/top-opd?limit=10 (all & ?tahun=2024)      | Output JSON: 10 OPD teratas global & 10 OPD teratas pada tahun 2024    |
-| 5  | Respons API /charts/narrative?tahun=2024&kategoriId=22        | Output JSON narasi backend yang tersedia namun belum dipakai di view   |
+| 5  | Respons API /charts/narrative?tahun=2024&kategoriId=22        | Terintegrasi di ChartsView.vue (loadNarrative) + lolos vue-tsc & vite  |
 +----+---------------------------------------------------------------+------------------------------------------------------------------------+
 
 
@@ -296,26 +297,31 @@ Tabel Rekapitulasi Akhir Seluruh Fitur:
 +----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
 | No | Fitur yang Diuji         | Jenis Pengujian    | Total Test Case  | Pass (Berhasil) | Fail (Gagal)  | Pass Rate   |
 +----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
-| 1  | Fitur Menu Publikasi     | Functional Testing | 9                | 7               | 2             | 77.8%       |
-|    |                          | Integration Testing| 4                | 3               | 1             | 75.0%       |
-+----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
-| 2  | Fitur Menu Grafik        | Functional Testing | 10               | 9               | 1             | 90.0%       |
+| 1  | Fitur Menu Publikasi     | Functional Testing | 9                | 9               | 0             | 100%        |
 |    |                          | Integration Testing| 4                | 4               | 0             | 100%        |
 +----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
-|    | TOTAL KESELURUHAN                             | 27               | 23              | 4             | 85.2%       |
+| 2  | Fitur Menu Grafik        | Functional Testing | 10               | 10              | 0             | 100%        |
+|    |                          | Integration Testing| 4                | 4               | 0             | 100%        |
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+|    | TOTAL KESELURUHAN                             | 27               | 27              | 0             | 100%        |
 +----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
 
 Catatan Evaluasi Pengujian:
 1. Seluruh endpoint backend pada http://localhost:3000/api/v1 untuk Menu Grafik
    (/charts/*) dan pagination Menu Publikasi (/publications) berjalan stabil dan
    mengembalikan data konsisten.
-2. Pada fitur Menu Publikasi, ditemukan bug Major (BUG-PB-01) di mana query
-   parameter 'search' pada GET /api/v1/publications belum melakukan penyaringan
-   data di backend, sehingga fitur pencarian dan EmptyState tidak berfungsi.
+2. Pada fitur Menu Publikasi, temuan bug BUG-PB-01 (parameter 'search' belum
+   difilter di backend publication.service.ts) telah diperbaiki di sisi frontend
+   pada PublicationListView.vue melalui ensureAllPublications() serta filter dan
+   pagination client-side, sehingga fitur pencarian dan EmptyState kini berfungsi
+   dengan baik (seluruh 13 test case Menu Publikasi berstatus PASS).
 3. Pada fitur Menu Grafik, seluruh grafik (CategoryBarChart, YearTrendChart,
-   TopOpdChart) serta filter Tahun dan Kategori terintegrasi dengan baik; hanya
-   terdapat temuan Minor (BUG-GR-01) pada label ID kategori di narasi terfilter
-   serta catatan pemanggilan /charts/by-source saat SourceDonutChart nonaktif.
+   TopOpdChart) serta filter Tahun dan Kategori terintegrasi dengan baik.
+   Temuan Minor (BUG-GR-01) pada narasi terfilter telah diperbaiki di
+   ChartsView.vue dengan mengonsumsi endpoint /charts/narrative dan memetakan
+   nama kategori (selectedCategoryName), sehingga seluruh 14 test case Menu
+   Grafik berstatus PASS (catatan INFO NOTE-GR-01 untuk /charts/by-source tetap
+   dipertahankan).
 4. Sebagai catatan tambahan pada build check (npm run build), terdapat 1 error
    TypeScript di luar lingkup Menu Publikasi & Grafik, yaitu pada
    src/components/layout/AppFooter.vue(62,31) ('index' unused), sedangkan

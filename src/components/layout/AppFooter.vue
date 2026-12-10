@@ -25,11 +25,11 @@ const navLinks = [
   >
     <div
       class=""
-      :class="isAdminRoute ? 'max-w-[1400px] px-4 py-12 sm:px-6 lg:px-12' : 'max-w-[1280px] py-7 mx-3 sm:mx-6 lg:mx-12 xl:mx-28'"
+      :class="isAdminRoute ? 'max-w-[1400px] px-4 py-12 sm:px-6 lg:px-12' : 'mx-auto w-full max-w-[1280px] px-4 py-7 sm:px-6 xl:px-20'"
     >
       <div
         class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4"
-        :class="isAdminRoute ? '' : 'lg:gap-8'"
+        :class="isAdminRoute ? '' : 'lg:grid-cols-[284px_180px_minmax(0,1fr)_minmax(0,1fr)] lg:gap-[30px]'"
       >
         <div :class="isAdminRoute ? 'sm:col-span-2 lg:col-span-1' : ''">
           <div v-if="isAdminRoute" class="mb-4 flex items-center gap-4">

@@ -1,4 +1,5 @@
 import apiClient from './client';
+import adminClient from './adminClient';
 
 export interface ApiInfographic {
   id: number;
@@ -28,6 +29,23 @@ export interface InfographicListResponse {
 export interface InfographicDetailResponse {
   success: boolean;
   data: ApiInfographic;
+}
+
+export async function uploadInfographicImage(file: File): Promise<string> {
+  const formData = new FormData();
+  formData.append('image', file);
+  const response = await adminClient.post<{ success: boolean; data: { url: string } }>(
+    '/infographics/images',
+    formData,
+    { headers: { 'Content-Type': 'multipart/form-data' } },
+  );
+  const apiOrigin = new URL(import.meta.env.VITE_API_BASE_URL).origin;
+  return new URL(response.data.data.url, apiOrigin).toString();
+}
+
+export async function deleteUploadedInfographicImages(urls: string[]): Promise<void> {
+  if (!urls.length) return;
+  await adminClient.delete('/infographics/images', { data: { urls } });
 }
 
 // Get infographics list with pagination, search, category filter
@@ -65,7 +83,7 @@ export async function createInfographic(data: {
   tags?: string[];
   isPublished?: boolean;
 }) {
-  const response = await apiClient.post<{ success: boolean; data: ApiInfographic }>('/infographics', data);
+  const response = await adminClient.post<{ success: boolean; data: ApiInfographic }>('/infographics', data);
   return response.data.data;
 }
 
@@ -78,14 +96,20 @@ export async function updateInfographic(id: number, data: Partial<{
   tags?: string[];
   isPublished?: boolean;
 }>) {
-  const response = await apiClient.put<{ success: boolean; data: ApiInfographic }>(`/infographics/${id}`, data);
+  const response = await adminClient.put<{ success: boolean; data: ApiInfographic }>(`/infographics/${id}`, data);
   return response.data.data;
 }
 
 // Admin: Delete infographic
 export async function deleteInfographic(id: number): Promise<boolean> {
-  const response = await apiClient.delete<{ success: boolean }>(`/infographics/${id}`);
+  const response = await adminClient.delete<{ success: boolean }>(`/infographics/${id}`);
   return response.data.success;
+}
+
+// Increment view count for an infographic
+export async function incrementInfographicViewCount(id: number): Promise<number> {
+  const response = await apiClient.post<{ success: boolean; data: { viewCount: number } }>(`/infographics/${id}/view`);
+  return response.data.data.viewCount;
 }
 
 // Backward compatibility: get first image as main image

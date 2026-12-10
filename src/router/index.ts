@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { useAuth } from '@/composables/useAuth';
 
 const comingSoonView = () => import('@/views/ComingSoonView.vue');
 const infographicsView = () => import('@/views/InfographicsListView.vue');
@@ -152,6 +153,23 @@ const router = createRouter({
       redirect: '/admin/infografis',
     },
   ],
+});
+
+router.beforeEach(async (to) => {
+  if (!to.path.startsWith('/admin')) return true;
+
+  const auth = useAuth();
+  await auth.initAuth();
+
+  if (to.matched.some(record => record.meta.requiresAuth) && !auth.isAuthenticated.value) {
+    return { name: 'admin-login', query: { redirect: to.fullPath } };
+  }
+
+  if (to.name === 'admin-login' && auth.isAuthenticated.value) {
+    return { name: 'admin-infografis' };
+  }
+
+  return true;
 });
 
 export default router;

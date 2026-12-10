@@ -1,6 +1,6 @@
 import { ref, computed } from 'vue';
 import type { ApiInfographic } from '@/api/infographic.api';
-import apiClient from '@/api/client';
+import adminClient from '@/api/adminClient';
 import {
   createInfographic,
   updateInfographic,
@@ -31,8 +31,9 @@ async function getAdminInfographics(params?: {
   perPage?: number;
   search?: string;
   category?: string;
+  isPublished?: 'true' | 'false';
 }) {
-  const response = await apiClient.get<{
+  const response = await adminClient.get<{
     success: boolean;
     message: string;
     data: AdminInfographic[];
@@ -56,8 +57,24 @@ export function useAdminInfographics() {
     isLoading.value = true;
     error.value = null;
     try {
-      const response = await getAdminInfographics(params);
-      adminInfographics.value = response.data;
+      const pageSize = params?.perPage ?? 100;
+      async function fetchStatus(isPublished: 'true' | 'false'): Promise<AdminInfographic[]> {
+        const firstPage = await getAdminInfographics({ ...params, page: 1, perPage: pageSize, isPublished });
+        const remainingPages = Array.from(
+          { length: Math.max(0, firstPage.meta.totalPages - 1) },
+          (_, index) => index + 2,
+        );
+        const otherPages = await Promise.all(
+          remainingPages.map(page => getAdminInfographics({ ...params, page, perPage: pageSize, isPublished })),
+        );
+        return [firstPage, ...otherPages].flatMap(response => response.data);
+      }
+
+      const [published, drafts] = await Promise.all([
+        fetchStatus('true'),
+        fetchStatus('false'),
+      ]);
+      adminInfographics.value = [...published, ...drafts];
     } catch (err: any) {
       error.value = err.response?.data?.message ?? 'Gagal memuat infografis';
       console.error('Error fetching infographics:', err);

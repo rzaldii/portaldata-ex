@@ -1,4 +1,4 @@
-export type HomeStatIcon = 'visitors' | 'publications' | 'downloads'
+export type HomeStatIcon = 'visitors' | 'datasets' | 'publications' | 'categories'
 
 export interface HomeStatistic {
   id: string
@@ -20,16 +20,22 @@ export const homeStatistics: HomeStatistic[] = [
     icon: 'visitors',
   },
   {
+    id: 'datasets',
+    label: 'Jumlah Dataset',
+    value: 18348,
+    icon: 'datasets',
+  },
+  {
     id: 'publications',
     label: 'Publikasi Dokumen',
     value: 328,
     icon: 'publications',
   },
   {
-    id: 'downloads',
-    label: 'Unduhan Dokumen',
-    value: 7892,
-    icon: 'downloads',
+    id: 'categories',
+    label: 'Jumlah Kategori',
+    value: 24,
+    icon: 'categories',
   },
 ]
 

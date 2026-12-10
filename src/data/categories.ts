@@ -58,7 +58,7 @@ export const categories: Category[] = [
     image: '/images/categories/agriculture.png',
   },
   {
-    id: '28',
+    id: '20',
     name: 'Industri dan Energi',
     slug: 'industri-dan-energi',
     datasetCount: 80,

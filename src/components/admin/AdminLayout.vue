@@ -5,9 +5,9 @@ import { useAuth } from '@/composables/useAuth';
 const router = useRouter();
 const { user, logout } = useAuth();
 
-function handleLogout() {
-  logout();
-  router.push('/admin/login');
+async function handleLogout() {
+  await logout();
+  await router.push('/admin/login');
 }
 </script>
 
@@ -63,6 +63,15 @@ function handleLogout() {
         </div>
         <div class="flex-1" />
         <div class="border-t border-[#c5c6cd] px-4 pt-[17px] pb-4">
+          <RouterLink
+            to="/"
+            class="mb-3 flex min-h-11 w-full items-center gap-2 rounded px-[17px] py-[9px] text-sm font-medium leading-5 text-[#45474c] hover:bg-[#f2f1ef] transition-colors"
+          >
+            <svg class="w-[15px] h-[15px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m3.75 10.5 8.25-7.5 8.25 7.5M5.25 9.75v10.5h5.25v-6h3v6h5.25V9.75" />
+            </svg>
+            Kembali ke Beranda
+          </RouterLink>
           <button
             type="button"
             @click="handleLogout"

@@ -5,14 +5,13 @@ import { useRoute } from 'vue-router'
 import { computed } from 'vue'
 
 const route = useRoute()
-// Login page keeps the public navbar/footer, matching the site design
-const isAdminRoute = computed(() => route.path.startsWith('/admin') && route.path !== '/admin/login')
+const isAdminRoute = computed(() => route.path.startsWith('/admin'))
 
 </script>
 
 <template>
   <div class="min-h-screen flex flex-col" style="background-color: var(--bg); color: var(--text);">
-    <AppNavbar />
+    <AppNavbar v-if="!isAdminRoute" />
     <main class="flex-1">
       <router-view v-slot="{ Component }">
         <transition name="page" mode="out-in">
@@ -21,9 +20,7 @@ const isAdminRoute = computed(() => route.path.startsWith('/admin') && route.pat
       </router-view>
     </main>
 
-    <!-- Admin pages (except login) render their own header/footer shell -->
     <AppFooter v-if="!isAdminRoute" />
-    <!-- <AppFooter /> -->
 
   </div>
 </template>

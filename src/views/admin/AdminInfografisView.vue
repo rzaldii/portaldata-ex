@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import AdminLayout from '@/components/admin/AdminLayout.vue';
 import AdminInfographicForm from '@/components/admin/AdminInfographicForm.vue';
 import { useAdminInfographics, type AdminInfographic } from '@/stores/adminInfographics';
-import { formatDate } from '@/api/infographic.api';
+import { deleteUploadedInfographicImages, formatDate, uploadInfographicImage } from '@/api/infographic.api';
 
 const {
   getAll,
   create,
   update,
   remove,
-  publishToPublic,
   fetchAll,
   categories,
 } = useAdminInfographics();
@@ -24,7 +23,14 @@ const perPageOptions = ['10', '25', '50', '100'];
 
 const isFormOpen = ref(false);
 const editingInfographic = ref<AdminInfographic | null>(null);
-const isPublishing = ref(false);
+const isSavingForm = ref(false);
+const formError = ref('');
+const pendingStatusChanges = ref<Record<number, boolean>>({});
+const isSavingStatuses = ref(false);
+const saveProgress = ref(0);
+const saveError = ref('');
+const statusToast = ref<{ type: 'success' | 'error'; message: string } | null>(null);
+let statusToastTimer: ReturnType<typeof setTimeout> | undefined;
 
 const filteredInfographics = ref<AdminInfographic[]>([]);
 const paginatedInfographics = ref<AdminInfographic[]>([]);
@@ -32,6 +38,42 @@ const paginatedInfographics = ref<AdminInfographic[]>([]);
 const perPageNum = computed(() => parseInt(perPage.value, 10));
 const pageStart = computed(() => (currentPage.value - 1) * perPageNum.value + 1);
 const pageEnd = computed(() => Math.min(currentPage.value * perPageNum.value, filteredInfographics.value.length));
+const pendingStatusCount = computed(() => Object.keys(pendingStatusChanges.value).length);
+const pendingPublishCount = computed(() => Object.values(pendingStatusChanges.value).filter(Boolean).length);
+const pendingDraftCount = computed(() => pendingStatusCount.value - pendingPublishCount.value);
+
+function getSelectedStatus(item: AdminInfographic): boolean {
+  return pendingStatusChanges.value[item.id] ?? item.isPublished;
+}
+
+function hasPendingStatus(item: AdminInfographic): boolean {
+  return Object.prototype.hasOwnProperty.call(pendingStatusChanges.value, item.id);
+}
+
+type InfographicFormPayload = {
+  data: Omit<AdminInfographic, 'id' | 'createdAt' | 'updatedAt' | 'viewCount'>;
+  files: File[];
+};
+
+function getFormErrorMessage(error: unknown): string {
+  if (error && typeof error === 'object' && 'response' in error) {
+    const response = (error as { response?: { data?: { message?: string } } }).response;
+    if (response?.data?.message) return response.data.message;
+  }
+  return error instanceof Error ? error.message : 'Gagal menyimpan infografis. Coba lagi.';
+}
+
+async function uploadFormImages(files: File[], uploadedUrls: string[]): Promise<void> {
+  for (const file of files) uploadedUrls.push(await uploadInfographicImage(file));
+}
+
+async function cleanupUploadedImages(urls: string[]) {
+  try {
+    await deleteUploadedInfographicImages(urls);
+  } catch (error) {
+    console.error('Failed to clean up uploaded infographic images:', error);
+  }
+}
 
 function applyFilters() {
   let result = getAll();
@@ -86,11 +128,13 @@ onMounted(async () => {
 
 function handleAdd() {
   editingInfographic.value = null;
+  formError.value = '';
   isFormOpen.value = true;
 }
 
 function handleEdit(item: AdminInfographic) {
   editingInfographic.value = item;
+  formError.value = '';
   isFormOpen.value = true;
 }
 
@@ -100,38 +144,123 @@ async function handleDelete(item: AdminInfographic) {
   applyFilters();
 }
 
-async function handleFormSave(data: Omit<AdminInfographic, 'id' | 'createdAt' | 'updatedAt' | 'viewCount'>) {
-  await create(data);
-  isFormOpen.value = false;
-  editingInfographic.value = null;
-  applyFilters();
+async function handleFormSave(payload: InfographicFormPayload) {
+  isSavingForm.value = true;
+  formError.value = '';
+  let uploadedUrls: string[] = [];
+  try {
+    await uploadFormImages(payload.files, uploadedUrls);
+    await create({ ...payload.data, imageUrls: [...payload.data.imageUrls, ...uploadedUrls] });
+    isFormOpen.value = false;
+    editingInfographic.value = null;
+    applyFilters();
+  } catch (error) {
+    await cleanupUploadedImages(uploadedUrls);
+    formError.value = getFormErrorMessage(error);
+  } finally {
+    isSavingForm.value = false;
+  }
 }
 
-async function handleFormUpdate(id: number, data: Partial<AdminInfographic>) {
-  await update(id, data);
-  isFormOpen.value = false;
-  editingInfographic.value = null;
-  applyFilters();
+async function handleFormUpdate(id: number, payload: InfographicFormPayload) {
+  isSavingForm.value = true;
+  formError.value = '';
+  let uploadedUrls: string[] = [];
+  try {
+    await uploadFormImages(payload.files, uploadedUrls);
+    await update(id, { ...payload.data, imageUrls: [...payload.data.imageUrls, ...uploadedUrls] });
+    isFormOpen.value = false;
+    editingInfographic.value = null;
+    applyFilters();
+  } catch (error) {
+    await cleanupUploadedImages(uploadedUrls);
+    formError.value = getFormErrorMessage(error);
+  } finally {
+    isSavingForm.value = false;
+  }
 }
 
 function handleFormClose() {
+  if (isSavingForm.value) return;
   isFormOpen.value = false;
   editingInfographic.value = null;
+  formError.value = '';
 }
 
-async function handlePublish() {
-  isPublishing.value = true;
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  // Publish all unpublished infographics
-  const allItems = getAll();
-  for (const item of allItems) {
-    if (!item.isPublished) {
-      await publishToPublic(item.id);
-    }
-  }
-  isPublishing.value = false;
-  alert('Data infografis telah dipublikasikan ke halaman publik.');
+function showStatusToast(type: 'success' | 'error', message: string) {
+  statusToast.value = { type, message };
+  if (statusToastTimer) clearTimeout(statusToastTimer);
+  statusToastTimer = setTimeout(() => {
+    statusToast.value = null;
+  }, 3500);
 }
+
+function handleStatusChange(item: AdminInfographic, event: Event) {
+  const checkbox = event.target as HTMLInputElement;
+  const nextStatus = checkbox.checked;
+  const changes = { ...pendingStatusChanges.value };
+  if (nextStatus === item.isPublished) {
+    delete changes[item.id];
+  } else {
+    changes[item.id] = nextStatus;
+  }
+  pendingStatusChanges.value = changes;
+  saveError.value = '';
+  statusToast.value = null;
+  if (statusToastTimer) clearTimeout(statusToastTimer);
+}
+
+async function confirmStatusChanges() {
+  if (isSavingStatuses.value || pendingStatusCount.value === 0) return;
+
+  const changes = Object.entries(pendingStatusChanges.value).map(([id, isPublished]) => ({
+    id: Number(id),
+    isPublished,
+  }));
+  const savedIds: number[] = [];
+  isSavingStatuses.value = true;
+  saveProgress.value = 0;
+  saveError.value = '';
+
+  for (const change of changes) {
+    try {
+      await update(change.id, { isPublished: change.isPublished });
+      savedIds.push(change.id);
+    } catch {
+      // Keep failed changes selected so the user can retry them.
+    }
+    saveProgress.value += 1;
+  }
+
+  const remainingChanges = { ...pendingStatusChanges.value };
+  savedIds.forEach(id => delete remainingChanges[id]);
+  pendingStatusChanges.value = remainingChanges;
+  applyFilters();
+  isSavingStatuses.value = false;
+
+  const failedCount = changes.length - savedIds.length;
+  if (failedCount > 0) {
+    saveError.value = `${failedCount} perubahan gagal disimpan. Periksa koneksi lalu coba simpan kembali.`;
+  } else {
+    showStatusToast('success', `${savedIds.length} perubahan status berhasil disimpan.`);
+  }
+  saveProgress.value = 0;
+}
+
+function cancelStatusChange() {
+  if (isSavingStatuses.value) return;
+  pendingStatusChanges.value = {};
+  saveError.value = '';
+}
+
+function dismissStatusToast() {
+  statusToast.value = null;
+  if (statusToastTimer) clearTimeout(statusToastTimer);
+}
+
+onUnmounted(() => {
+  if (statusToastTimer) clearTimeout(statusToastTimer);
+});
 </script>
 
 <template>
@@ -157,17 +286,6 @@ async function handlePublish() {
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
         </svg>
         Tambah Infografis
-      </button>
-      <button
-        type="button"
-        @click="handlePublish"
-        :disabled="isPublishing"
-        class="flex items-center gap-2 bg-[#4e9090] hover:bg-[#3d7373] disabled:opacity-60 text-white text-sm font-medium leading-5 rounded px-4 py-2.5 shadow-[0_1px_1px_rgba(0,0,0,0.05)] transition-colors cursor-pointer"
-      >
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-        </svg>
-        Publikasikan Halaman produk
       </button>
     </div>
 
@@ -213,7 +331,7 @@ async function handlePublish() {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in paginatedInfographics" :key="item.id" class="border-t border-[#f1f5f9] hover:bg-[#fafafa] transition-colors" :class="{ 'bg-[#fef3f2]': !item.isPublished }">
+            <tr v-for="item in paginatedInfographics" :key="item.id" class="border-t border-[#f1f5f9] hover:bg-[#fafafa] transition-colors" :class="{ 'bg-[#fffbeb]': hasPendingStatus(item), 'bg-[#fef3f2]': !item.isPublished && !hasPendingStatus(item) }">
               <td class="max-w-[425px] px-6 py-4">
                 <p class="text-sm font-bold leading-[19.25px] text-[#303841] truncate">{{ item.title }}</p>
                 <p class="mt-1 text-xs leading-4 text-[#94a3b8] truncate">{{ item.description || '' }}</p>
@@ -233,10 +351,18 @@ async function handlePublish() {
               </td>
               <td class="px-5 py-4 text-xs font-medium leading-4 text-[#64748b] whitespace-nowrap">{{ formatDate(item.createdAt) }}</td>
               <td class="px-5 py-4">
-                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium leading-4"
-                  :class="item.isPublished ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#fef3f2] text-[#991b1b]'">
-                  {{ item.isPublished ? 'Dipublikasikan' : 'Draft' }}
-                </span>
+                <label :for="`published-${item.id}`" class="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1 text-xs font-medium text-[#303841]" :class="{ 'cursor-wait opacity-60': isSavingStatuses }">
+                  <input
+                    :id="`published-${item.id}`"
+                    type="checkbox"
+                    :checked="getSelectedStatus(item)"
+                    :disabled="isSavingStatuses"
+                    class="size-4 cursor-pointer accent-[#287c67] disabled:cursor-wait"
+                    @change="handleStatusChange(item, $event)"
+                  />
+                  <span>{{ getSelectedStatus(item) ? 'Dipublikasikan' : 'Draft' }}</span>
+                  <span v-if="hasPendingStatus(item)" class="rounded-full bg-[#fff1c2] px-2 py-0.5 text-[10px] font-semibold text-[#815b00]">Belum disimpan</span>
+                </label>
               </td>
               <td class="px-6 py-4">
                 <div class="flex items-center justify-end gap-1">
@@ -315,13 +441,99 @@ async function handlePublish() {
     </div>
 
     <!-- Form Modal -->
+    <Transition name="status-toast">
+      <div
+        v-if="pendingStatusCount > 0"
+        class="fixed bottom-5 left-1/2 z-[3000] flex w-[calc(100vw-2rem)] max-w-[680px] -translate-x-1/2 flex-col gap-3 rounded-xl border border-[#d5e1df] bg-white p-4 shadow-[0_12px_36px_rgba(15,23,42,0.2)] sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-5"
+        role="region"
+        aria-label="Konfirmasi perubahan status"
+        aria-live="polite"
+      >
+        <div class="flex min-w-0 items-start gap-3 text-[#263d40]">
+          <span class="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[#e7f2ef] text-[#287c67]" aria-hidden="true">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none">
+              <path d="M12 5v14m7-7H5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 text-sm leading-5">
+            <p class="font-semibold">{{ pendingStatusCount }} perubahan status belum disimpan</p>
+            <p class="mt-0.5 text-xs text-[#617477]">
+              {{ pendingPublishCount }} akan dipublikasikan · {{ pendingDraftCount }} akan menjadi draft.
+            </p>
+            <p v-if="saveError" role="alert" class="mt-1 text-xs font-medium text-[#a22a24]">{{ saveError }}</p>
+          </div>
+        </div>
+        <div class="flex shrink-0 justify-end gap-2">
+          <button
+            type="button"
+            class="min-h-11 rounded-lg border border-[#d5e1df] px-4 text-sm font-semibold text-[#425b5c] transition-colors hover:bg-[#f5f8f7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#287c67] disabled:opacity-60"
+            :disabled="isSavingStatuses"
+            @click="cancelStatusChange"
+          >Batal</button>
+          <button
+            type="button"
+            class="min-h-11 rounded-lg bg-[#287c67] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#216653] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#287c67] disabled:cursor-wait disabled:opacity-60"
+            :disabled="isSavingStatuses"
+            @click="confirmStatusChanges"
+          >{{ isSavingStatuses ? `Menyimpan ${saveProgress}/${pendingStatusCount}…` : `Konfirmasi & Simpan (${pendingStatusCount})` }}</button>
+        </div>
+      </div>
+      <div
+        v-else-if="statusToast"
+        class="fixed bottom-6 left-1/2 z-[3000] flex w-[calc(100vw-2rem)] max-w-[480px] -translate-x-1/2 items-center gap-3 rounded-xl border px-4 py-3 shadow-[0_12px_36px_rgba(15,23,42,0.18)]"
+        :class="statusToast.type === 'success' ? 'border-[#b7dfca] bg-[#f0faf4] text-[#155b3b]' : 'border-[#fecaca] bg-[#fff5f5] text-[#991b1b]'"
+        :role="statusToast.type === 'error' ? 'alert' : 'status'"
+        :aria-live="statusToast.type === 'error' ? 'assertive' : 'polite'"
+      >
+        <svg v-if="statusToast.type === 'success'" class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <svg v-else class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 8v4m0 4h.01M10.3 3.9 1.8 18.2A2 2 0 003.5 21h17a2 2 0 001.7-2.8L13.7 3.9a2 2 0 00-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <p class="min-w-0 flex-1 text-sm font-medium leading-5">{{ statusToast.message }}</p>
+        <button
+          type="button"
+          class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          aria-label="Tutup notifikasi"
+          @click="dismissStatusToast"
+        >
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </Transition>
+
     <AdminInfographicForm
       :model-value="editingInfographic"
       :categories="categories"
       :is-open="isFormOpen"
+      :is-saving="isSavingForm"
+      :save-error="formError"
       @save="handleFormSave"
       @update="handleFormUpdate"
       @close="handleFormClose"
     />
   </AdminLayout>
 </template>
+
+<style scoped>
+.status-toast-enter-active,
+.status-toast-leave-active {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.status-toast-enter-from,
+.status-toast-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-toast-enter-active,
+  .status-toast-leave-active {
+    transition: none;
+  }
+}
+</style>

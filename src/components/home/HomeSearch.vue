@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { datasets } from '@/data/datasets'
 import { categories } from '@/data/categories'
 import { agencies } from '@/data/agencies'
@@ -8,6 +8,7 @@ import { agencies } from '@/data/agencies'
 const searchQuery = ref('')
 const isFocused = ref(false)
 const searchContainer = ref<HTMLElement | null>(null)
+const router = useRouter()
 
 const normalizedQuery = computed(() =>
   searchQuery.value.trim().toLocaleLowerCase('id-ID'),
@@ -48,6 +49,12 @@ function clearSearch() {
   isFocused.value = false
 }
 
+function submitSearch() {
+  const query = searchQuery.value.trim()
+  isFocused.value = false
+  void router.push({ path: '/dataset', query: query ? { q: query } : {} })
+}
+
 function handleClickOutside(event: MouseEvent) {
   if (
     searchContainer.value &&
@@ -80,13 +87,13 @@ onUnmounted(() => {
     class="relative z-40"
   >
     <div
-      class="relative flex h-[49px] items-center overflow-hidden rounded-lg border border-[#dcdbd8] bg-[#f2f1ef] shadow-[0_2px_8px_rgba(0,0,0,0.06)] transition-colors duration-200"
+      class="relative flex h-[54px] items-center overflow-hidden rounded-[12px] border border-[#aec9c8] bg-white transition-colors duration-200"
       :class="isFocused
-        ? 'ring-2 ring-[#4e9090]/25 border-[#4e9090]/60'
+        ? 'ring-2 ring-[#4e9090]/20 border-[#4e9090]'
         : 'hover:border-[#4e9090]'"
     >
       <!-- Search Icon -->
-      <div class="absolute left-[14px] flex items-center justify-center text-[#4e9090]">
+      <div class="absolute left-[16px] flex items-center justify-center text-[#4e9090]">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           class="h-[17px] w-[17px]"
@@ -107,16 +114,26 @@ onUnmounted(() => {
         v-model="searchQuery"
         type="text"
         autocomplete="off"
+        aria-label="Cari dataset Kabupaten Malang"
         placeholder="Cari dataset Kabupaten Malang..."
-        class="h-[47px] w-full bg-transparent pl-[42px] pr-10 text-sm text-[#2d3340] outline-none placeholder:text-[rgba(45,51,64,0.5)]"
+        class="h-full w-full bg-transparent pl-[44px] pr-[112px] text-sm text-[#2d3340] outline-none placeholder:text-[#53696c]"
         @focus="isFocused = true"
+        @keydown.enter.prevent="submitSearch"
       >
+
+      <button
+        type="button"
+        class="absolute right-[6px] top-[5px] h-11 w-[86px] rounded-[8px] bg-[#ff5722] text-sm font-semibold text-[#10242a] transition-colors hover:bg-[#f24d19] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10242a]"
+        @click="submitSearch"
+      >
+        Cari
+      </button>
 
       <!-- Clear Search -->
       <button
         v-if="searchQuery"
         type="button"
-        class="absolute right-4 flex h-7 w-7 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+        class="absolute right-[98px] flex h-7 w-7 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
         aria-label="Hapus pencarian"
         @click="clearSearch"
       >

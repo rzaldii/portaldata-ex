@@ -48,7 +48,7 @@ async function handleSubmit() {
 
         <!-- Username -->
         <div class="flex flex-col gap-1.5">
-          <label for="username" class="text-sm font-medium leading-5 text-[#0d1c2d]">Username</label>
+          <label for="username" class="text-sm font-medium leading-5 text-[#0d1c2d]">Email Admin</label>
           <div class="relative">
             <svg class="absolute left-3 top-3 w-[13.333px] h-[13.333px] text-[#64748b]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
@@ -56,8 +56,8 @@ async function handleSubmit() {
             <input
               id="username"
               v-model="username"
-              type="text"
-              placeholder="Masukkan username admin"
+              type="email"
+              placeholder="nama@malangkab.go.id"
               required
               autocomplete="username"
               :disabled="isLoading"

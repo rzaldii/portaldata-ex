@@ -6,7 +6,7 @@ import InfographicCard from '@/components/infographic/InfographicCard.vue';
 import InfographicModal from '@/components/infographic/InfographicModal.vue';
 import EmptyState from '@/components/common/EmptyState.vue';
 import LoadingState from '@/components/common/LoadingState.vue';
-import { getInfographics, type ApiInfographic } from '@/api/infographic.api';
+import { getInfographics, type ApiInfographic, incrementInfographicViewCount } from '@/api/infographic.api';
 
 const infographics = ref<ApiInfographic[]>([]);
 const isLoading = ref(true);
@@ -30,9 +30,25 @@ async function fetchInfographics() {
 
 onMounted(fetchInfographics);
 
-function handleCardClick(infographic: ApiInfographic) {
+async function handleCardClick(infographic: ApiInfographic) {
   selectedInfographic.value = infographic;
   isModalOpen.value = true;
+
+  // Increment view count
+  try {
+    const newViewCount = await incrementInfographicViewCount(infographic.id);
+    // Update local state
+    const index = infographics.value.findIndex(i => i.id === infographic.id);
+    if (index !== -1) {
+      infographics.value[index].viewCount = newViewCount;
+      // Also update the selected infographic for the modal
+      if (selectedInfographic.value?.id === infographic.id) {
+        selectedInfographic.value.viewCount = newViewCount;
+      }
+    }
+  } catch (error) {
+    console.error('Failed to increment view count:', error);
+  }
 }
 
 function handleModalClose() {

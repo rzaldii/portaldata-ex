@@ -36,11 +36,11 @@ watch(() => route.path, closeMobile)
 </script>
 
 <template>
-  <header class="fixed inset-x-0 top-0 z-[1000] border-b border-[#e8e7e4] bg-white py-1">
-    <nav class="mx-3 sm:mx-6 lg:mx-12 xl:mx-27 max-w-[1280px]">
-      <div class="grid h-[52px] grid-cols-[1fr_auto] items-center lg:grid-cols-[190px_1fr_190px]">
+  <header class="fixed inset-x-0 top-0 z-[1000] h-[68px] border-b border-[#dce7e3] bg-white">
+    <nav class="mx-auto h-full w-full max-w-[1280px] px-4 sm:px-6 xl:px-20">
+      <div class="grid h-full grid-cols-[1fr_auto] items-center lg:grid-cols-[190px_1fr_190px]">
         <RouterLink to="/" class="flex w-fit items-center gap-2.5" @click="closeMobile">
-          <img src="/images/logo/kabupaten-malang.png" alt="" class="h-10 w-10 object-contain">
+          <img src="/images/logo/kabupaten-malang.png" alt="" class="h-11 w-9 object-contain">
           <span class="border-l border-[#e8e7e4] pl-2 space-y-0.5">
             <span class="block font-display text-md leading-4 text-[#2d3340]">PORTALDATA</span>
             <span class="block text-[10px] font-semibold uppercase tracking-[0.6px] text-[#4e9090]">Kabupaten Malang</span>
@@ -52,18 +52,18 @@ watch(() => route.path, closeMobile)
             <RouterLink
               v-if="!link.isExternal"
               :to="link.to!"
-              class="relative flex h-[52px] items-center px-3.5 text-sm transition-colors"
+              class="relative flex h-[48px] items-center px-3.5 text-sm transition-colors"
               :class="isActive(link.to) ? 'font-semibold text-[#2d3340]' : 'text-[#6b6b65] hover:text-[#2d3340]'"
             >
               {{ link.name }}
-              <span v-if="isActive(link.to)" class="absolute inset-x-3.5 bottom-2 h-0.5 bg-[#e84e20]" />
+              <span v-if="isActive(link.to)" class="absolute inset-x-3.5 bottom-0 h-0.5 rounded-[1px] bg-[#e84e20]" />
             </RouterLink>
             <a
               v-else
               :href="link.href"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex h-[52px] items-center px-3.5 text-sm text-[#6b6b65] transition-colors hover:text-[#2d3340]"
+              class="flex h-[48px] items-center px-3.5 text-sm text-[#6b6b65] transition-colors hover:text-[#2d3340]"
             >
               {{ link.name }}
             </a>
@@ -116,5 +116,5 @@ watch(() => route.path, closeMobile)
       </transition>
     </nav>
   </header>
-  <div class="h-[52px]" />
+  <div class="h-[68px]" />
 </template>

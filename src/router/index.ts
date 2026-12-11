@@ -146,6 +146,15 @@ const router = createRouter({
         requiresAuth: true,
       },
     },
+    {
+      path: '/admin/dashboards',
+      name: 'admin-dashboards',
+      component: () => import('@/views/admin/AdminDashboardsView.vue'),
+      meta: {
+        title: 'Kelola Dashboard',
+        requiresAuth: true,
+      },
+    },
     // Redirect /admin to /admin/infografis
     {
       path: '/admin',

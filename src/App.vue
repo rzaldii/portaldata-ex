@@ -12,7 +12,7 @@ const isAdminRoute = computed(() => route.path.startsWith('/admin') && route.pat
 
 <template>
   <div class="min-h-screen flex flex-col" style="background-color: var(--bg); color: var(--text);">
-    <AppNavbar />
+    <AppNavbar v-if="!isAdminRoute" />
     <main class="flex-1">
       <router-view v-slot="{ Component }">
         <transition name="page" mode="out-in">

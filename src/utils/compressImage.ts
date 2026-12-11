@@ -7,7 +7,7 @@ function canvasBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
   })
 }
 
-export async function compressInfographicImage(file: File): Promise<File> {
+export async function compressImage(file: File): Promise<File> {
   const bitmap = await createImageBitmap(file)
   try {
     let scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height))
@@ -33,3 +33,5 @@ export async function compressInfographicImage(file: File): Promise<File> {
     bitmap.close()
   }
 }
+
+export const compressInfographicImage = compressImage

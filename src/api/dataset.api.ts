@@ -20,6 +20,10 @@ export interface ApiDataset {
     nama: string;
     slug: string;
   } | string;
+
+  createdAt?: string | null;
+
+  updatedAt?: string | null;
 }
 
 export interface DatasetListResponse {
@@ -46,6 +50,10 @@ export interface DatasetDetailResponse {
     opd: string;
     sumberData: string;
     deskripsi: string;
+
+    createdAt?: string | null;
+
+    updatedAt?: string | null;
 
     indikator: {
       id: number;

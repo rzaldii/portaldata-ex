@@ -1,14 +1,13 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import AdminLayout from '@/components/admin/AdminLayout.vue';
 import AdminDashboardForm from '@/components/admin/AdminDashboardForm.vue';
 import { useAdminDashboards } from '@/stores/adminDashboards';
-import type { DashboardApi, CreateDashboardInput } from '@/api/dashboard.api';
-import { getDashboardImageUrl } from '@/api/dashboard.api';
+import type { DashboardApi } from '@/api/dashboard.api';
+import { getDashboardImageUrl, uploadDashboardImage } from '@/api/dashboard.api';
 
 const {
-  loading,
   fetchAll,
   getAll,
   create,
@@ -24,8 +23,14 @@ const perPageOptions = ['10', '15', '50', '100'];
 
 const isFormOpen = ref(false);
 const editingDashboard = ref<DashboardApi | null>(null);
-const isToggling = ref<number | null>(null);
-const saveError = ref<string | null>(null);
+const isSavingForm = ref(false);
+const formError = ref('');
+const pendingStatusChanges = ref<Record<number, boolean>>({});
+const isSavingStatuses = ref(false);
+const saveProgress = ref(0);
+const saveError = ref('');
+const statusToast = ref<{ type: 'success' | 'error'; message: string } | null>(null);
+let statusToastTimer: ReturnType<typeof setTimeout> | undefined;
 
 const filteredDashboards = ref<DashboardApi[]>([]);
 const paginatedDashboards = ref<DashboardApi[]>([]);
@@ -33,6 +38,40 @@ const paginatedDashboards = ref<DashboardApi[]>([]);
 const perPageNum = computed(() => parseInt(perPage.value, 10));
 const pageStart = computed(() => (currentPage.value - 1) * perPageNum.value + 1);
 const pageEnd = computed(() => Math.min(currentPage.value * perPageNum.value, filteredDashboards.value.length));
+const pendingStatusCount = computed(() => Object.keys(pendingStatusChanges.value).length);
+const pendingPublishCount = computed(() => Object.values(pendingStatusChanges.value).filter(Boolean).length);
+const pendingDraftCount = computed(() => pendingStatusCount.value - pendingPublishCount.value);
+
+function getSelectedStatus(item: DashboardApi): boolean {
+  return pendingStatusChanges.value[item.id] ?? item.status;
+}
+
+function hasPendingStatus(item: DashboardApi): boolean {
+  return Object.prototype.hasOwnProperty.call(pendingStatusChanges.value, item.id);
+}
+
+type DashboardFormPayload = {
+  data: Omit<DashboardApi, 'id' | 'createdAt' | 'updatedAt' | 'imageUrl'>;
+  files: File[];
+};
+
+function getFormErrorMessage(error: unknown): string {
+  if (error && typeof error === 'object' && 'response' in error) {
+    const response = (error as { response?: { data?: { message?: string } } }).response;
+    if (response?.data?.message) return response.data.message;
+  }
+  return error instanceof Error ? error.message : 'Gagal menyimpan dashboard. Coba lagi.';
+}
+
+async function uploadFormImage(file: File): Promise<string> {
+  const result = await uploadDashboardImage(file);
+  return result.imagePath;
+}
+
+async function cleanupUploadedImages(imagePaths: string[]) {
+  if (!imagePaths.length) return;
+  console.error('Failed to clean up uploaded dashboard images:', imagePaths);
+}
 
 function applyFilters() {
   let result = getAll();
@@ -82,63 +121,159 @@ onMounted(async () => {
 
 function handleAdd() {
   editingDashboard.value = null;
+  formError.value = '';
   isFormOpen.value = true;
 }
 
 function handleEdit(item: DashboardApi) {
   editingDashboard.value = item;
+  formError.value = '';
   isFormOpen.value = true;
 }
 
 async function handleDelete(item: DashboardApi) {
   if (!confirm(`Hapus "${item.title}"? Tindakan ini tidak dapat dibatalkan.`)) return;
   await remove(item.id);
+  const changes = { ...pendingStatusChanges.value };
+  delete changes[item.id];
+  pendingStatusChanges.value = changes;
   applyFilters();
 }
 
-async function handleToggleStatus(item: DashboardApi) {
-  saveError.value = null;
-  isToggling.value = item.id;
+async function handleFormSave(payload: DashboardFormPayload) {
+  isSavingForm.value = true;
+  formError.value = '';
+  const uploadedImagePaths: string[] = [];
   try {
-    await toggleStatus(item.id, !item.status);
+    const imagePath = payload.files[0]
+      ? await uploadFormImage(payload.files[0])
+      : payload.data.imagePath;
+    if (payload.files[0]) uploadedImagePaths.push(imagePath);
+    await create({
+      title: payload.data.title,
+      description: payload.data.description,
+      url: payload.data.url,
+      imagePath,
+      status: payload.data.status,
+    });
+    isFormOpen.value = false;
+    editingDashboard.value = null;
     applyFilters();
-  } catch (err: any) {
-    saveError.value = err.response?.data?.message ?? 'Gagal mengubah status dashboard';
-    // Kembalikan checkbox ke state semula agar tidak menipu user
-    item.status = !item.status;
+  } catch (error) {
+    await cleanupUploadedImages(uploadedImagePaths);
+    formError.value = getFormErrorMessage(error);
   } finally {
-    isToggling.value = null;
+    isSavingForm.value = false;
   }
 }
 
-async function handleFormSave(data: CreateDashboardInput) {
-  saveError.value = null;
+async function handleFormUpdate(id: number, payload: DashboardFormPayload) {
+  isSavingForm.value = true;
+  formError.value = '';
+  const uploadedImagePaths: string[] = [];
   try {
-    await create(data);
+    const imagePath = payload.files[0]
+      ? await uploadFormImage(payload.files[0])
+      : payload.data.imagePath;
+    if (payload.files[0]) uploadedImagePaths.push(imagePath);
+    await update(id, {
+      title: payload.data.title,
+      description: payload.data.description,
+      url: payload.data.url,
+      imagePath,
+      status: payload.data.status,
+    });
     isFormOpen.value = false;
     editingDashboard.value = null;
     applyFilters();
-  } catch (err: any) {
-    saveError.value = err.response?.data?.message ?? 'Gagal menyimpan dashboard';
-  }
-}
-
-async function handleFormUpdate(id: number, data: Partial<DashboardApi>) {
-  saveError.value = null;
-  try {
-    await update(id, data);
-    isFormOpen.value = false;
-    editingDashboard.value = null;
-    applyFilters();
-  } catch (err: any) {
-    saveError.value = err.response?.data?.message ?? 'Gagal memperbarui dashboard';
+  } catch (error) {
+    await cleanupUploadedImages(uploadedImagePaths);
+    formError.value = getFormErrorMessage(error);
+  } finally {
+    isSavingForm.value = false;
   }
 }
 
 function handleFormClose() {
+  if (isSavingForm.value) return;
   isFormOpen.value = false;
   editingDashboard.value = null;
+  formError.value = '';
 }
+
+function showStatusToast(type: 'success' | 'error', message: string) {
+  statusToast.value = { type, message };
+  if (statusToastTimer) clearTimeout(statusToastTimer);
+  statusToastTimer = setTimeout(() => {
+    statusToast.value = null;
+  }, 3500);
+}
+
+function handleStatusChange(item: DashboardApi, event: Event) {
+  const checkbox = event.target as HTMLInputElement;
+  const nextStatus = checkbox.checked;
+  const changes = { ...pendingStatusChanges.value };
+  if (nextStatus === item.status) {
+    delete changes[item.id];
+  } else {
+    changes[item.id] = nextStatus;
+  }
+  pendingStatusChanges.value = changes;
+  saveError.value = '';
+  statusToast.value = null;
+  if (statusToastTimer) clearTimeout(statusToastTimer);
+}
+
+async function confirmStatusChanges() {
+  if (isSavingStatuses.value || pendingStatusCount.value === 0) return;
+
+  const changes = Object.entries(pendingStatusChanges.value).map(([id, status]) => ({
+    id: Number(id),
+    status,
+  }));
+  const savedIds: number[] = [];
+  isSavingStatuses.value = true;
+  saveProgress.value = 0;
+  saveError.value = '';
+
+  for (const change of changes) {
+    try {
+      await toggleStatus(change.id, change.status);
+      savedIds.push(change.id);
+    } catch {
+      // Keep failed changes selected so the user can retry them.
+    }
+    saveProgress.value += 1;
+  }
+
+  const remainingChanges = { ...pendingStatusChanges.value };
+  savedIds.forEach(id => delete remainingChanges[id]);
+  pendingStatusChanges.value = remainingChanges;
+  applyFilters();
+  isSavingStatuses.value = false;
+
+  const failedCount = changes.length - savedIds.length;
+  if (failedCount > 0) {
+    saveError.value = `${failedCount} perubahan gagal disimpan. Periksa koneksi lalu coba simpan kembali.`;
+  } else {
+    showStatusToast('success', `${savedIds.length} perubahan status berhasil disimpan.`);
+  }
+}
+
+function cancelStatusChange() {
+  if (isSavingStatuses.value) return;
+  pendingStatusChanges.value = {};
+  saveError.value = '';
+}
+
+function dismissStatusToast() {
+  statusToast.value = null;
+  if (statusToastTimer) clearTimeout(statusToastTimer);
+}
+
+onUnmounted(() => {
+  if (statusToastTimer) clearTimeout(statusToastTimer);
+});
 </script>
 
 <template>
@@ -152,11 +287,6 @@ function handleFormClose() {
 
     <!-- Heading -->
     <h1 class="mt-1 font-display text-2xl leading-8 tracking-[-0.6px] text-[#091426]">Kelola Dashboard</h1>
-
-    <!-- Error -->
-    <div v-if="saveError" class="mt-4 p-3 rounded-lg bg-[#fee2e2] text-[#991b1b] text-sm">
-      {{ saveError }}
-    </div>
 
     <!-- Actions -->
     <div class="mt-8 flex flex-wrap items-center justify-end gap-3">
@@ -197,13 +327,13 @@ function handleFormClose() {
               <th class="px-6 py-4 text-left text-[11px] font-bold uppercase tracking-[0.55px] leading-[16.5px] text-[rgba(48,56,65,0.7)]">Judul</th>
               <th class="px-5 py-4 text-left text-[11px] font-bold uppercase tracking-[0.55px] leading-[16.5px] text-[rgba(48,56,65,0.7)]">Link Website</th>
               <th class="px-5 py-4 text-left text-[11px] font-bold uppercase tracking-[0.55px] leading-[16.5px] text-[rgba(48,56,65,0.7)]">Gambar Card</th>
-              <th class="px-5 py-4 text-center text-[11px] font-bold uppercase tracking-[0.55px] leading-[16.5px] text-[rgba(48,56,65,0.7)]">Status</th>
+              <th class="px-5 py-4 text-left text-[11px] font-bold uppercase tracking-[0.55px] leading-[16.5px] text-[rgba(48,56,65,0.7)]">Status</th>
               <th class="px-6 py-4 text-right text-[11px] font-bold uppercase tracking-[0.55px] leading-[16.5px] text-[rgba(48,56,65,0.7)]">Aksi</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in paginatedDashboards" :key="item.id" class="border-t border-[#f1f5f9] hover:bg-[#fafafa] transition-colors">
-              <td class="max-w-[425px] px-6 py-4">
+            <tr v-for="item in paginatedDashboards" :key="item.id" class="border-t border-[#f1f5f9] hover:bg-[#fafafa] transition-colors" :class="{ 'bg-[#fffbeb]': hasPendingStatus(item), 'bg-[#fef3f2]': !item.status && !hasPendingStatus(item) }">
+              <td class="max-w-[400px] px-6 py-4">
                 <p class="text-sm font-bold leading-[19.25px] text-[#303841] truncate">{{ item.title }}</p>
                 <p class="text-xs font-normal leading-4 text-[#64748b] truncate mt-0.5">{{ item.description || '-' }}</p>
               </td>
@@ -214,19 +344,24 @@ function handleFormClose() {
                     v-if="item.imageUrl || item.imagePath"
                     :src="getDashboardImageUrl(item.imageUrl || item.imagePath)"
                     :alt="item.title"
-                    class="w-5 h-5 rounded object-cover"
+                    class="w-16 h-10 rounded object-cover"
                   />
                   <span class="text-xs font-medium leading-4 text-[#76abae] whitespace-nowrap truncate max-w-[120px]">{{ item.imagePath }}</span>
                 </span>
               </td>
-              <td class="px-5 py-4 text-center">
-                <input
-                  type="checkbox"
-                  :checked="item.status"
-                  :disabled="isToggling === item.id || loading"
-                  @change="handleToggleStatus(item)"
-                    class="w-4 h-4 rounded border-[#cbd5e1] accent-[#4e9090] focus:ring-[#4e9090] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                />
+              <td class="px-5 py-4">
+                <label :for="`status-${item.id}`" class="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1 text-xs font-medium text-[#303841]" :class="{ 'cursor-wait opacity-60': isSavingStatuses }">
+                  <input
+                    :id="`status-${item.id}`"
+                    type="checkbox"
+                    :checked="getSelectedStatus(item)"
+                    :disabled="isSavingStatuses"
+                    class="size-4 cursor-pointer accent-[#287c67] disabled:cursor-wait"
+                    @change="handleStatusChange(item, $event)"
+                  />
+                  <span>{{ getSelectedStatus(item) ? 'Dipublikasikan' : 'Draft' }}</span>
+                  <span v-if="hasPendingStatus(item)" class="rounded-full bg-[#fff1c2] px-2 py-0.5 text-[10px] font-semibold text-[#815b00]">Belum disimpan</span>
+                </label>
               </td>
               <td class="px-6 py-4">
                 <div class="flex items-center justify-end gap-1">
@@ -305,12 +440,97 @@ function handleFormClose() {
     </div>
 
     <!-- Form Modal -->
+    <Transition name="status-toast">
+      <div
+        v-if="pendingStatusCount > 0"
+        class="fixed bottom-5 left-1/2 z-[3000] flex w-[calc(100vw-2rem)] max-w-[680px] -translate-x-1/2 flex-col gap-3 rounded-xl border border-[#d5e1df] bg-white p-4 shadow-[0_12px_36px_rgba(15,23,42,0.2)] sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-5"
+        role="region"
+        aria-label="Konfirmasi perubahan status"
+        aria-live="polite"
+      >
+        <div class="flex min-w-0 items-start gap-3 text-[#263d40]">
+          <span class="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[#e7f2ef] text-[#287c67]" aria-hidden="true">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none">
+              <path d="M12 5v14m7-7H5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1 text-sm leading-5">
+            <p class="font-semibold">{{ pendingStatusCount }} perubahan status belum disimpan</p>
+            <p class="mt-0.5 text-xs text-[#617477]">
+              {{ pendingPublishCount }} akan dipublikasikan · {{ pendingDraftCount }} akan menjadi draft.
+            </p>
+            <p v-if="saveError" role="alert" class="mt-1 text-xs font-medium text-[#a22a24]">{{ saveError }}</p>
+          </div>
+        </div>
+        <div class="flex shrink-0 justify-end gap-2">
+          <button
+            type="button"
+            class="min-h-11 rounded-lg border border-[#d5e1df] px-4 text-sm font-semibold text-[#425b5c] transition-colors hover:bg-[#f5f8f7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#287c67] disabled:opacity-60"
+            :disabled="isSavingStatuses"
+            @click="cancelStatusChange"
+          >Batal</button>
+          <button
+            type="button"
+            class="min-h-11 rounded-lg bg-[#287c67] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#216653] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#287c67] disabled:cursor-wait disabled:opacity-60"
+            :disabled="isSavingStatuses"
+            @click="confirmStatusChanges"
+          >{{ isSavingStatuses ? `Menyimpan ${saveProgress}/${pendingStatusCount}…` : `Konfirmasi & Simpan (${pendingStatusCount})` }}</button>
+        </div>
+      </div>
+      <div
+        v-else-if="statusToast"
+        class="fixed bottom-6 left-1/2 z-[3000] flex w-[calc(100vw-2rem)] max-w-[480px] -translate-x-1/2 items-center gap-3 rounded-xl border px-4 py-3 shadow-[0_12px_36px_rgba(15,23,42,0.18)]"
+        :class="statusToast.type === 'success' ? 'border-[#b7dfca] bg-[#f0faf4] text-[#155b3b]' : 'border-[#fecaca] bg-[#fff5f5] text-[#991b1b]'"
+        :role="statusToast.type === 'error' ? 'alert' : 'status'"
+        :aria-live="statusToast.type === 'error' ? 'assertive' : 'polite'"
+      >
+        <svg v-if="statusToast.type === 'success'" class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <svg v-else class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 8v4m0 4h.01M10.3 3.9 1.8 18.2A2 2 0 003.5 21h17a2 2 0 001.7-2.8L13.7 3.9a2 2 0 00-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <p class="min-w-0 flex-1 text-sm font-medium leading-5">{{ statusToast.message }}</p>
+        <button
+          type="button"
+          class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          aria-label="Tutup notifikasi"
+          @click="dismissStatusToast"
+        >
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </Transition>
+
     <AdminDashboardForm
       :model-value="editingDashboard"
       :is-open="isFormOpen"
+      :is-saving="isSavingForm"
+      :save-error="formError"
       @save="handleFormSave"
       @update="handleFormUpdate"
       @close="handleFormClose"
     />
   </AdminLayout>
 </template>
+
+<style scoped>
+.status-toast-enter-active,
+.status-toast-leave-active {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.status-toast-enter-from,
+.status-toast-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-toast-enter-active,
+  .status-toast-leave-active {
+    transition: none;
+  }
+}
+</style>

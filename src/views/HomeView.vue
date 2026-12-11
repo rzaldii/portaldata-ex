@@ -97,7 +97,7 @@ onMounted(fetchSummaryStats)
 </script>
 
 <template>
-  <div class="home-page bg-[#f2f1ef] text-[#2d3340]">
+  <div class="home-page bg-[#f2f1ef] text-[#2d3340] mt-0 sm:mt-2">
     <section class="home-reveal home-reveal-1 px-4 pt-5 sm:px-6 xl:px-20">
       <div class="hero-panel relative mx-auto max-w-[1120px] overflow-hidden rounded-[24px]">
         <img src="/images/hero-bg.png" alt="" class="absolute inset-0 h-full w-full object-cover object-[center_65%]">

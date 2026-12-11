@@ -123,7 +123,7 @@ onUnmounted(() => {
 
       <button
         type="button"
-        class="absolute right-[6px] top-[5px] h-11 w-[86px] rounded-[8px] bg-[#ff5722] text-sm font-semibold text-[#10242a] transition-colors hover:bg-[#f24d19] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10242a]"
+        class="absolute right-[6px] top-[5px] h-11 w-[86px] rounded-[8px] bg-[#ff5722] text-sm font-semibold text-white transition-colors hover:bg-[#f24d19] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10242a]"
         @click="submitSearch"
       >
         Cari

@@ -49,7 +49,10 @@ function getCategoryImage(dataset: Dataset): string {
 // }
 
 function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  if (!dateStr) return '-';
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })
 }
 </script>
 

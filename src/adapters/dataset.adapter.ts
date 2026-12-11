@@ -45,9 +45,9 @@ export function mapDataset(item: ApiDataset, totalRows?: number): Dataset {
 
     sumberData: item.sumberData,
 
-    releaseDate: `${item.tahun}-01-01`,
+    releaseDate: item.createdAt ?? `${item.tahun}-01-01`,
 
-    updatedAt: `${item.tahun}-01-01`,
+    updatedAt: item.updatedAt ?? item.createdAt ?? `${item.tahun}-01-01`,
 
     frequency: 'Tahunan',
 

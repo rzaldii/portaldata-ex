@@ -97,8 +97,10 @@ const tabs = [
 ];
 
 function formatDate(date: string) {
-  return new Date(date).toLocaleDateString('id-ID', {
-    day: 'numeric',
+  if (!date) return '-';
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return '-';
+  return parsed.toLocaleDateString('id-ID', {
     month: 'long',
     year: 'numeric',
   });

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { RouterLink, useRouter } from 'vue-router';
+import { RouterLink, useRouter, useRoute } from 'vue-router';
 import { useAuth } from '@/composables/useAuth';
 
 const router = useRouter();
+const route = useRoute();
 const { user, logout } = useAuth();
 
 async function handleLogout() {
@@ -52,12 +53,31 @@ async function handleLogout() {
           <nav class="mt-2 flex flex-col gap-2">
             <RouterLink
               to="/admin/infografis"
-              class="flex items-center gap-2 border border-[#e84e20] rounded px-[17px] py-[9px] text-sm font-medium leading-5 text-[#e84e20]"
+              :class="[
+                'flex items-center gap-2 rounded px-[17px] py-[9px] text-sm font-medium leading-5 transition-colors',
+                route.path === '/admin/infografis'
+                  ? 'border-2 border-[#e84e20] text-[#e84e20] '
+                  : 'border-[#e8e7e4] text-[#75777d] hover:border-[#e84e20] hover:text-[#e84e20]',
+              ]"
             >
               <svg class="w-[13.333px] h-[13.333px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
               </svg>
               Infografis
+            </RouterLink>
+            <RouterLink
+              to="/admin/dashboards"
+              :class="[
+                'flex items-center gap-2 rounded px-[17px] py-[9px] text-sm font-medium leading-5 transition-colors',
+                route.path === '/admin/dashboards'
+                  ? 'border-2 border-[#e84e20] text-[#e84e20]'
+                  : 'border-[#e8e7e4] text-[#75777d] hover:border-[#e84e20] hover:text-[#e84e20]',
+              ]"
+            >
+              <svg class="w-[13.333px] h-[13.333px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18V3H3zm4 4a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001 1v4a1 1 0 001 1h4a1 1 0 001 1V7a1 1 0 00-1-1H7a1 1 0 00-1 1V7a1 1 0 001-1zm4 4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4a1 1 0 011-1h4a1 1 0 011 1zM7 7h4v4H7V7z" />
+              </svg>
+              Dashboard
             </RouterLink>
           </nav>
         </div>

@@ -10,6 +10,7 @@ import LoadingState from '@/components/common/LoadingState.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
 import UmkmProductCard from '@/components/dashboard/UmkmProductCard.vue'
 import UmkmStoreCard from '@/components/dashboard/UmkmStoreCard.vue'
+import UmkmCatalogInsights from '@/components/dashboard/UmkmCatalogInsights.vue'
 import { getUmkmProducts, getUmkmStores } from '@/api/umkmCatalog.api'
 import type { UmkmProduct, UmkmStore, UmkmPagination } from '@/types'
 
@@ -307,6 +308,12 @@ fetchProducts()
           @update:per-page="productPerPage = $event"
         />
       </template>
+
+      <UmkmCatalogInsights
+        v-if="productsMeta && !productsError"
+        :search="productSearch"
+        :marketplace="productMarketplace"
+      />
     </div>
 
     <!-- Stores Tab -->

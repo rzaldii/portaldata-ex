@@ -2,7 +2,7 @@
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import { categories as staticCategories } from '@/data/categories'
+import { categories as staticCategories, isHiddenCategoryId, isHiddenCategoryName } from '@/data/categories'
 import { datasets } from '@/data/datasets'
 import { computed } from 'vue'
 
@@ -27,7 +27,8 @@ const emit = defineEmits<{
 
 const categoryOptions = computed(() => {
   const list = props.categories && props.categories.length > 0 ? props.categories : staticCategories.map(c => ({ id: isNaN(Number(c.id)) ? c.id : Number(c.id), nama: c.name, slug: c.slug }))
-  const deduped = Array.from(new Map(list.map((c) => [c.nama, c])).values())
+  const visibleList = list.filter(c => !isHiddenCategoryId(c.id) && !isHiddenCategoryName(c.nama))
+  const deduped = Array.from(new Map(visibleList.map((c) => [c.nama, c])).values())
   return [
     { value: '', label: 'Semua Kategori' },
     ...deduped.map(c => ({ value: String(c.id), label: c.nama })),

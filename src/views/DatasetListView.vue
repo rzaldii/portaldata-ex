@@ -9,6 +9,7 @@ import BasePagination from '@/components/base/BasePagination.vue';
 import EmptyState from '@/components/common/EmptyState.vue';
 import LoadingState from '@/components/common/LoadingState.vue';
 import { getDatasets, getDatasetCategories } from '@/api/dataset.api';
+import { isHiddenCategoryId, isHiddenCategoryName, isHiddenDatasetCategory } from '@/data/categories';
 import { mapDataset } from '@/adapters/dataset.adapter';
 import type { Dataset } from '@/types';
 
@@ -20,7 +21,11 @@ async function fetchCategories() {
   try {
     const res = await getDatasetCategories();
     if (res.success && res.data) {
-      apiCategories.value = res.data;
+      const rawCount = res.data.length;
+      apiCategories.value = res.data.filter(category => !isHiddenCategoryId(category.id) && !isHiddenCategoryName(category.nama));
+      if (import.meta.env.DEV) {
+        console.info(`[Dataset] filter kategori 29/34 aktif: ${rawCount} -> ${apiCategories.value.length} kategori`, apiCategories.value.map(c => c.id));
+      }
     }
   } catch (err) {
     console.error('Failed to fetch dataset categories:', err);
@@ -36,11 +41,17 @@ async function fetchDatasets() {
       perPage: perPage.value,
       search: q.value,
       tahun: year.value,
-      category: category.value,
+      category: isHiddenCategoryId(category.value) ? '' : category.value,
       sort: sort.value,
     });
 
-    datasets.value = response.data.map((item) => mapDataset(item));
+    datasets.value = response.data
+      .filter(item => !isHiddenDatasetCategory(item))
+      .map((item) => mapDataset(item));
+
+    if (import.meta.env.DEV) {
+      console.info('[Dataset] item ditampilkan:', datasets.value.map(d => `${d.id} (${d.categoryName})`));
+    }
 
     totalItems.value = response.meta.total;
   } catch (error) {
@@ -69,7 +80,7 @@ watch([page, perPage, q, year, category, sort], async () => {
 // Sync from URL on mount
 onMounted(async () => {
   q.value = (route.query.q as string) || '';
-  category.value = (route.query.category as string) || '';
+  category.value = isHiddenCategoryId(route.query.category as string) ? '' : ((route.query.category as string) || '');
   agency.value = (route.query.agency as string) || '';
   year.value = (route.query.year as string) || '';
   sort.value = (route.query.sort as string) || 'latest';

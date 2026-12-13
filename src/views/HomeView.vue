@@ -58,7 +58,7 @@ const mergedCategories = computed<MergedCategory[]>(() => {
     return apiCategories.value
       .filter(category => {
         const id = Number(category.id)
-        if (id === 29 || seenIds.has(id)) return false
+        if (id === 29 || id === 34 || seenIds.has(id)) return false
         seenIds.add(id)
         return true
       })

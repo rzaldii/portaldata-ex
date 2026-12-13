@@ -1,4 +1,5 @@
 import apiClient from './client';
+import { isHiddenCategoryId, isHiddenCategoryName, isHiddenDatasetCategory } from '@/data/categories';
 
 export interface ApiDataset {
   id: number;
@@ -96,20 +97,28 @@ export async function getDatasets(params?: {
   sort?: string;
 }) {
   const queryParams: any = { ...params };
-  if (params?.category) {
+  if (params?.category && !isHiddenCategoryId(params.category)) {
     queryParams.kategoriId = params.category;
-    delete queryParams.category;
   }
+  delete queryParams.category;
 
   const response = await apiClient.get<DatasetListResponse>('/datasets', {
     params: queryParams,
   });
+
+  // Kategori 29 & 34 tidak boleh tampil di katalog dataset.
+  response.data.data = response.data.data.filter(item => !isHiddenDatasetCategory(item));
 
   return response.data;
 }
 
 export async function getDatasetCategories() {
   const response = await apiClient.get<{ success: boolean; data: { id: number; nama: string; slug: string; deskripsi?: string }[] }>('/datasets/categories');
+  if (response.data.data) {
+    response.data.data = response.data.data.filter(
+      category => !isHiddenCategoryId(category.id) && !isHiddenCategoryName(category.nama)
+    );
+  }
   return response.data;
 }
 

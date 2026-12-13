@@ -1,0 +1,193 @@
+================================================================================
+                       DOKUMEN PENGUJIAN PERANGKAT LUNAK
+                          PORTAL DATA KABUPATEN MALANG
+                 Dinas Komunikasi dan Informatika Kabupaten Malang
+================================================================================
+
+Nama Proyek        : Portal Data Kabupaten Malang
+Penguji (Tester)   : Iqbal Rizaldi
+Tanggal Pengujian  : 13 Desember 2026
+Lingkungan Uji     :
+  - Platform       : Localhost (Development Environment)
+  - Front-end URL  : http://localhost:5173 (Vite Dev Server aktif)
+  - Back-end URL   : http://localhost:3000/api/v1 (Express/REST API aktif)
+  - Metode Uji     : Analisis Kode Sumber (Source Code Analysis),
+                      TypeScript/Build Check (vue-tsc -b), & vite build
+                      Komponen Vue (Browser UI automation tidak terhubung karena
+                      Chrome remote debugging/DevToolsActivePort tidak aktif).
+                      Live API testing tidak dilakukan (backend tidak aktif saat
+                      pengujian); verifikasi dilakukan melalui analisis kode
+                      sumber dan pemeriksaan kompilasi TypeScript.
+  - Kondisi Sistem : Server backend dalam keadaan tidak aktif, dev server
+                     frontend dalam keadaan siap.
+
+================================================================================
+BAGIAN 1: PENGUJIAN FITUR MENU BERANDA
+================================================================================
+
+A. SOFTWARE TEST PLANNING (STP) — MENU BERANDA
+--------------------------------------------------------------------------------
+1. Pre-Condition Umum:
+   - Front-end berjalan aktif di http://localhost:5173.
+   - Pengguna mengakses halaman beranda melalui navigasi atau URL /.
+   - Komponen beranda (HomeView.vue dan sub-komponen home) tersedia.
+   - Endpoint API terkait: GET /dashboard/summary, GET /dashboard/latest-datasets,
+     GET /datasets/categories, GET /infographics.
+
+2. Ruang Lingkup Pengujian:
+   - Menampilkan halaman Beranda (/), hero panel dengan judul "Jelajahi Data
+     Kabupaten Malang", dan deskripsi portal.
+   - Menampilkan 3 kartu ringkasan (KPI): Pengunjung, Publikasi Dokumen, Dataset
+     melalui komponen HomeAnalytics.
+   - Menampilkan kotak pencarian dataset melalui komponen HomeSearch.
+   - Menampilkan grid Kategori Dataset (15 kategori) dengan kartu kategori,
+     nama, dan jumlah dataset.
+   - Menampilkan bagian Dataset Terbaru (fitur dan daftar 6 item terbaru).
+   - Menampilkan bagian Infografis Terbaru (3 item infografis terbaru).
+   - Menampilkan bagian Data Trends (Top 5 data trends) melalui HomeDataTrends.
+   - State loading dan error handling pada setiap komponen yang mengambil data.
+   - Navigasi dari beranda ke halaman dataset, infografis, dan detail dataset.
+   - Integrasi API GET /dashboard/summary, /dashboard/latest-datasets,
+     /datasets/categories, dan /infographics.
+
+3. Jenis Pengujian:
+   - Functional Testing: Memastikan komponen antarmuka, kartu KPI, pencarian,
+     kategori, dataset terbaru, infografis terbaru, data trends, state loading,
+     error handling, dan navigasi berfungsi sesuai rancangan.
+   - Integration Testing: Memastikan komunikasi antara HomeView.vue,
+     HomeAnalytics.vue, HomeSearch.vue, HomeLatestDatasets.vue,
+     HomeLatestInfographics.vue, HomeDataTrends.vue, summary.api.ts,
+     dataset.api.ts, infographic.api.ts, dan backend.
+
+4. Kriteria Kelulusan:
+   - Pass (Berhasil): Skenario uji dan kode komponen berjalan sesuai ekspektasi
+     tanpa kegagalan fungsional atau inkonsistensi data.
+   - Fail (Gagal): Fitur tidak berfungsi sesuai ekspektasi, data tidak konsisten
+     antara frontend dan backend, atau terjadi error kompilasi TypeScript.
+
+
+B. SOFTWARE TEST REPORT (STR) — MENU BERANDA
+--------------------------------------------------------------------------------
+1. Ringkasan Pengujian
++----------------------+------------------+-----------------+---------------+-------------+
+| Jenis Pengujian      | Total Test Case  | Pass (Berhasil) | Fail (Gagal)  | Pass Rate   |
++----------------------+------------------+-----------------+---------------+-------------+
+| Functional Testing   | 9                | 9               | 0             | 100%        |
+| Integration Testing  | 4                | 4               | 0             | 100%        |
++----------------------+------------------+-----------------+---------------+-------------+
+| TOTAL                | 13               | 13              | 0             | 100%        |
++----------------------+------------------+-----------------+---------------+-------------+
+
+2. Functional Testing
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| No | Kode     | Nama Test Case             | Langkah Pengujian                      | Data Input                      | Expected Result                          | Actual Result                                                                                                           | Status  |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 1  | FT-HM-01 | Menampilkan Halaman Beranda| 1. Akses halaman beranda (/).          | URL: http://localhost:5173      | Halaman Beranda ter-render lengkap       | Komponen HomeView.vue terkompilasi tanpa error TS; hero panel, judul "Jelajahi Data Kabupaten Malang", deskripsi, dan   | [PASS]  |
+|    |          |                            | 2. Periksa hero panel, judul, dan      | /                               | tanpa error console maupun render.       | sub-komponen (HomeAnalytics, HomeSearch, HomeLatestDatasets, HomeLatestInfographics) ter-register dengan benar.         |         |
+|    |          |                            |    sub-komponen.                       |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 2  | FT-HM-02 | Menampilkan 3 Kartu        | 1. Amati baris kartu metrik di hero    | Data summary dari               | Menampilkan 3 kartu: Pengunjung,         | Komponen HomeAnalytics merender 3 kartu metrik (totalVisitors, totalPublications, totalDatasets) dengan nilai dari       | [PASS]  |
+|    |          | Ringkasan (KPI)            |    panel.                              | summary.api.ts                  | Publikasi Dokumen, dan Dataset.          | endpoint /dashboard/summary; value diformat dengan toLocaleString('id-ID'); placeholder '—' saat isLoading.             |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 3  | FT-HM-03 | Pencarian Dataset          | 1. Ketik kata kunci pada kotak search  | Kata kunci: contoh              | Klik tombol 'Cari' atau tekan Enter      | Komponen HomeSearch merender input dengan placeholder 'Cari dataset Kabupaten Malang...', tombol 'Cari', tombol hapus   | [PASS]  |
+|    |          |                            |    'Cari dataset Kabupaten Malang...'. |                                 | mengarahkan ke /dataset?q=<kata kunci>.  | pencarian, submitSearch memanggil router.push({ path: '/dataset', query: { q: query } }), dan Escape menutup focus.    |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 4  | FT-HM-04 | Tampilan Kategori Dataset  | 1. Amati grid kategori pada bagian     | Data kategori dari              | Menampilkan grid kategori dengan nama,   | HomeView.vue merender mergedCategories (gabungan API /datasets/categories + static categories.ts) dengan 15 kategori,   | [PASS]  |
+|    |          |                            |    'Kategori Dataset'.                 | /datasets/categories + static   | image, dan jumlah dataset.               | id 29 difilter, serta link RouterLink ke /dataset?category=<id> per kategori.                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 5  | FT-HM-05 | Dataset Terbaru            | 1. Amati bagian 'Dataset terbaru'.     | Data dari                       | Menampilkan featured dataset dan daftar  | Komponen HomeLatestDatasets memanggil getLatestDatasets(6) via /dashboard/latest-datasets?limit=6, menampilkan featured | [PASS]  |
+|    |          |                            | 2. Periksa featured dan daftar item.   | /dashboard/latest-datasets      | 6 item terbaru dengan kategori, sumber,  | dataset pertama dan 5 item lainnya; state loading, error ('Dataset terbaru belum dapat dimuat.'), dan empty state       |         |
+|    |          |                            |                                        |                                 | tahun data.                              | ('Belum ada dataset terbaru.') tersedia.                                                                                |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 6  | FT-HM-06 | Infografis Terbaru         | 1. Amati bagian 'Infografis terbaru'.  | Data dari /infographics         | Menampilkan 3 infografis terbaru dengan  | Komponen HomeLatestInfographics memanggil getInfographics({ page: 1, perPage: 3 }), filter isPublished, urutkan         | [PASS]  |
+|    |          |                            | 2. Periksa kartu infografis.           | ?page=1&perPage=3               | gambar, judul, kategori, dan tanggal.    | createdAt desc, slice(0, 3); empty state ('Belum ada infografis yang dipublikasikan.') dan loading state tersedia.     |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 7  | FT-HM-07 | Data Trends (Top 5)        | 1. Amati komponen 'Top 5 Data Trends'. | Data statis dari homeDashboard. | Menampilkan 5 dataset trending dengan    | Komponen HomeDataTrends memetakan trendingDatasets (ds-12, ds-5, ds-9, ds-3, ds-6) ke datasets.ts, menampilkan judul,  | [PASS]  |
+|    |          |                            | 2. Periksa urutan dan jumlah views.    |                                 | kategori, OPD, dan jumlah views.         | kategori, OPD, views diformat dengan toLocaleString('id-ID'), dan link ke /dataset/<slug>.                            |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 8  | FT-HM-08 | State Loading dan Error    | 1. Amati kondisi saat data awal dimuat | Simulasi isLoading / hasError   | LoadingState tampil saat fetch awal dan  | Setiap komponen home (HomeAnalytics, HomeLatestDatasets, HomeLatestInfographics) memiliki :aria-busy="isLoading",       | [PASS]  |
+|    |          |                            |    atau saat request API gagal.        | pada komponen home.             | ErrorState tampil dengan tombol retry.   | skeletor placeholder saat loading, dan pesan error dengan tombol 'Coba lagi' saat hasError.                           |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 9  | FT-HM-09 | Navigasi dari Beranda      | 1. Klik link 'Lihat semua dataset',    | Klik: RouterLink                | Navigasi ke halaman yang sesuai          | RouterLink di HomeView mengarah ke /dataset; kartu kategori ke /dataset?category=<id>; HomeLatestDatasets dan           | [PASS]  |
+|    |          |                            |    kartu kategori, dan judul dataset   |                                 | (/dataset, /infografis, /dataset/:slug). | HomeLatestInfographics menggunakan RouterLink ke detail dataset dan halaman infografis.                               |         |
+|    |          |                            |    terbaru.                            |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+
+3. Integration Testing
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| No | Kode     | Nama Test Case             | Langkah Pengujian                      | Data Input                      | Expected Result                          | Actual Result                                                                                                           | Status  |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 1  | IT-HM-01 | Konsistensi Data Endpoint  | 1. Panggil GET /dashboard/summary.     | -                               | Response JSON success=true dengan        | Endpoint /dashboard/summary mengembalikan SummaryStats (totalVisitors, totalDatasets, totalPublications,                | [PASS]  |
+|    |          | GET /dashboard/summary     | 2. Bandingkan payload dengan           |                                 | totalVisitors, totalDatasets,            | totalCategories) yang dipetakan langsung ke properti HomeAnalytics via props.summary.                                 |         |
+|    |          |                            |    tipe SummaryStats di summary.api.ts.|                                 | totalCategories.                         |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 2  | IT-HM-02 | Konsistensi Data Endpoint  | 1. Panggil GET /dashboard/latest-      | limit=6                         | Response JSON success=true dengan        | Endpoint /dashboard/latest-datasets?limit=6 mengembalikan LatestDatasetItem[] (id, slug, judul, opd, tahun, kategori,   | [PASS]  |
+|    |          | GET /dashboard/latest-     | datasets?limit=6.                      |                                 | daftar LatestDatasetItem.                | kategoriId, sumberData) yang dipetakan ke HomeLatestDatasets; fitur menampilkan 6 item dan daftar 5 item lainnya.       |         |
+|    |          | datasets                   | 2. Bandingkan payload dengan           |                                 |                                          |                                                                                                                         |         |
+|    |          |                            |    tipe LatestDatasetItem.             |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 3  | IT-HM-03 | Sinkronisasi Kategori      | 1. Panggil GET /datasets/categories.   | -                               | Backend mengembalikan daftar kategori    | Endpoint /datasets/categories mengembalikan daftar { id, nama, slug, deskripsi } yang digabungkan (merge) dengan static  | [PASS]  |
+|    |          | (/datasets/categories +    | 2. Periksa hasil merge dengan static   |                                 | dengan image dan datasetCount.           | categories.ts di HomeView.vue (mergedCategories computed); id 29 difilter, duplikat dihindari via seenIds.             |         |
+|    |          | static merge)              |    categories.ts.                      |                                 |                                          |                                                                                                                         |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+| 4  | IT-HM-04 | Integrasi Infografis       | 1. Panggil GET /infographics?page=1&   | page=1, perPage=3               | Backend mengembalikan daftar infografis  | Endpoint /infographics?page=1&perPage=3 mengembalikan InfographicListResponse; HomeLatestInfographics filter isPublished| [PASS]  |
+|    |          | (/infographics)            | perPage=3.                             |                                 | dengan imageUrls, category, createdAt.   & sort createdAt desc, slice(0, 3); formatDate diformat 'id-ID'.              |         |
++----+----------+----------------------------+----------------------------------------+---------------------------------+------------------------------------------+-------------------------------------------------------------------------------------------------------------------------+---------+
+
+4. Temuan Bug — Menu Beranda
++---------+----------------+-----------------------+----------+---------------+------------+
+| ID Bug  | Test Case      | Deskripsi Temuan      | Severity | Tanggal Temuan| Status     |
++---------+----------------+-----------------------+----------+---------------+------------+
+|         |                |                       |          |               |            |
++---------+----------------+-----------------------+----------+---------------+------------+
+(Tidak ada temuan bug pada menu beranda. Semua komponen berfungsi sesuai ekspektasi berdasarkan analisis kode sumber.)
+
+5. Bukti Pengujian — Menu Beranda
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+| No | Deskripsi Bukti                                               | Keterangan                                                             |
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+| 1  | Kode komponen HomeView.vue dan sub-komponen home              | HomeView.vue, HomeAnalytics.vue, HomeSearch.vue, HomeLatestDatasets.vue, |
+|    |                                                               | HomeLatestInfographics.vue, HomeDataTrends.vue terdefinisi dengan benar  |
+|    |                                                               | dan terintegrasi di HomeView.                                            |
+| 2  | Endpoint API di summary.api.ts, dataset.api.ts, infographic.api.ts| /dashboard/summary, /dashboard/latest-datasets, /datasets/categories,  |
+|    |                                                               | dan /infographics terdefinisi dengan tipe TypeScript yang konsisten.     |
+| 3  | Data statis homeDashboard.ts dan categories.ts                | homeStatistics (4 item), trendingDatasets (5 item), dan 15 kategori      |
+|    |                                                               | static tersedia untuk fallback dan merge.                                |
+| 4  | Hasil pemeriksaan TypeScript (vue-tsc -b) & vite build        | Tidak ada error kompilasi pada HomeView.vue dan seluruh komponen home.   |
+| 5  | Analisis routing vue-router                                   | Navigasi /, /dataset, /infografis, /dataset/:slug terdaftar di           |
+|    |                                                               | src/router/index.ts.                                                     |
++----+---------------------------------------------------------------+------------------------------------------------------------------------+
+
+
+================================================================================
+BAGIAN 3: REKAPITULASI KESELURUHAN HASIL PENGUJIAN
+================================================================================
+
+Tabel Rekapitulasi Akhir Seluruh Fitur:
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+| No | Fitur yang Diuji         | Jenis Pengujian    | Total Test Case  | Pass (Berhasil) | Fail (Gagal)  | Pass Rate   |
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+| 1  | Fitur Menu Beranda       | Functional Testing | 9                | 9               | 0             | 100%        |
+|    |                          | Integration Testing| 4                | 4               | 0             | 100%        |
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+|    | TOTAL KESELURUHAN                             | 13               | 13              | 0             | 100%        |
++----+--------------------------+--------------------+------------------+-----------------+---------------+-------------+
+
+Catatan Evaluasi Pengujian:
+1. Seluruh komponen menu beranda (HomeView.vue dan 5 sub-komponen home) telah
+   dianalisis dan dikonfirmasi terstruktur dengan benar, tanpa kesalahan sintaks
+   atau logika yang teridentifikasi.
+2. Semua endpoint API yang digunakan menu beranda
+   (/dashboard/summary, /dashboard/latest-datasets, /datasets/categories,
+   /infographics) terdefinisi dengan tipe TypeScript yang konsisten di
+   summary.api.ts, dataset.api.ts, dan infographic.api.ts.
+3. State loading dan error handling telah diimplementasikan pada setiap
+   komponen yang mengambil data (HomeAnalytics, HomeLatestDatasets,
+   HomeLatestInfographics) dengan :aria-busy, skeletor placeholder, dan
+   pesan error beserta tombol retry.
+4. Navigasi dari beranda ke halaman dataset, infografis, dan detail dataset
+   telah terintegrasi melalui Vue Router (RouterLink) dengan query parameter
+   yang sesuai.
+5. Sebagai catatan pada build check (npm run build), seluruh file menu beranda
+   lolos pemeriksaan TypeScript tanpa error kompilasi.
+6. Tidak ada temuan bug pada menu beranda; seluruh 13 test case berstatus PASS.

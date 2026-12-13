@@ -1,5 +1,33 @@
 import type { Category } from '@/types'
 
+export const HIDDEN_CATEGORY_IDS = new Set([29, 34])
+
+export function isHiddenCategoryId(id: number | string | null | undefined): boolean {
+  return id != null && id !== '' && HIDDEN_CATEGORY_IDS.has(Number(id))
+}
+
+// Backup bila API tidak mengirim kategoriId (hanya nama kategori).
+export const HIDDEN_CATEGORY_NAMES = new Set([
+  'kmda (kabupaten malang dalam angka) bps',
+  'uji icon',
+])
+
+export function isHiddenCategoryName(name: string | null | undefined): boolean {
+  return !!name && HIDDEN_CATEGORY_NAMES.has(name.trim().toLocaleLowerCase('id-ID'))
+}
+
+export function isHiddenDatasetCategory(item: {
+  kategoriId?: number | string | null
+  kategori?: { id?: number | string; nama?: string } | string | null
+}): boolean {
+  if (isHiddenCategoryId(item.kategoriId)) return true
+  if (typeof item.kategori === 'string') return isHiddenCategoryName(item.kategori)
+  if (item.kategori && typeof item.kategori === 'object') {
+    return isHiddenCategoryId(item.kategori.id) || isHiddenCategoryName(item.kategori.nama)
+  }
+  return false
+}
+
 export const categories: Category[] = [
   {
     id: '13',

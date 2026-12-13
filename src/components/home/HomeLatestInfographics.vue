@@ -28,7 +28,7 @@ onMounted(async () => {
         <h2 id="home-infographics-heading">Infografis terbaru</h2>
         <p>Ringkasan visual informasi dan data Kabupaten Malang.</p>
       </div>
-      <RouterLink to="/infografis" class="browse-link">Lihat semua <span aria-hidden="true">→</span></RouterLink>
+      <RouterLink to="/infografis" class="browse-link">Lihat semua infografis<span aria-hidden="true">→</span></RouterLink>
     </header>
 
     <div v-if="isLoading" class="infographic-grid" role="status" aria-label="Memuat infografis terbaru">

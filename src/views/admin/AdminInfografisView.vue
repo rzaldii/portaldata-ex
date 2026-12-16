@@ -52,7 +52,7 @@ function hasPendingStatus(item: AdminInfographic): boolean {
 
 type InfographicFormPayload = {
   data: Omit<AdminInfographic, 'id' | 'createdAt' | 'updatedAt' | 'viewCount'>;
-  files: File[];
+  imageOrder: ({ type: 'url'; url: string } | { type: 'file'; file: File })[];
 };
 
 function getFormErrorMessage(error: unknown): string {
@@ -63,8 +63,21 @@ function getFormErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Gagal menyimpan infografis. Coba lagi.';
 }
 
-async function uploadFormImages(files: File[], uploadedUrls: string[]): Promise<void> {
-  for (const file of files) uploadedUrls.push(await uploadInfographicImage(file));
+async function resolveFormImages(
+  images: InfographicFormPayload['imageOrder'],
+  uploadedUrls: string[],
+): Promise<string[]> {
+  const imageUrls: string[] = [];
+  for (const image of images) {
+    if (image.type === 'url') {
+      imageUrls.push(image.url);
+      continue;
+    }
+    const uploadedUrl = await uploadInfographicImage(image.file);
+    uploadedUrls.push(uploadedUrl);
+    imageUrls.push(uploadedUrl);
+  }
+  return imageUrls;
 }
 
 async function cleanupUploadedImages(urls: string[]) {
@@ -149,8 +162,8 @@ async function handleFormSave(payload: InfographicFormPayload) {
   formError.value = '';
   let uploadedUrls: string[] = [];
   try {
-    await uploadFormImages(payload.files, uploadedUrls);
-    await create({ ...payload.data, imageUrls: [...payload.data.imageUrls, ...uploadedUrls] });
+    const imageUrls = await resolveFormImages(payload.imageOrder, uploadedUrls);
+    await create({ ...payload.data, imageUrls });
     isFormOpen.value = false;
     editingInfographic.value = null;
     applyFilters();
@@ -167,8 +180,8 @@ async function handleFormUpdate(id: number, payload: InfographicFormPayload) {
   formError.value = '';
   let uploadedUrls: string[] = [];
   try {
-    await uploadFormImages(payload.files, uploadedUrls);
-    await update(id, { ...payload.data, imageUrls: [...payload.data.imageUrls, ...uploadedUrls] });
+    const imageUrls = await resolveFormImages(payload.imageOrder, uploadedUrls);
+    await update(id, { ...payload.data, imageUrls });
     isFormOpen.value = false;
     editingInfographic.value = null;
     applyFilters();

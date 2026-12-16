@@ -13,27 +13,108 @@ const emit = defineEmits<{
 
 const currentIndex = ref(0);
 const isFullscreen = ref(false);
+const zoomLevel = ref(1);
+const minZoom = 1;
+const maxZoom = 3;
+const zoomStep = 0.25;
+const viewerRef = ref<HTMLDivElement | null>(null);
+const posterRef = ref<HTMLDivElement | null>(null);
+const panOffset = ref({ x: 0, y: 0 });
+const isDragging = ref(false);
+const dragStart = ref({ pointerX: 0, pointerY: 0, panX: 0, panY: 0 });
+
+function resetPan() {
+  panOffset.value = { x: 0, y: 0 };
+  isDragging.value = false;
+}
 
 function closeModal() {
   currentIndex.value = 0;
   isFullscreen.value = false;
+  zoomLevel.value = 1;
+  resetPan();
   emit('close');
 }
 
 function goToPrevious() {
   if (props.infographic) {
     currentIndex.value = (currentIndex.value - 1 + props.infographic.imageUrls.length) % props.infographic.imageUrls.length;
+    zoomLevel.value = 1;
+    resetPan();
   }
 }
 
 function goToNext() {
   if (props.infographic) {
     currentIndex.value = (currentIndex.value + 1) % props.infographic.imageUrls.length;
+    zoomLevel.value = 1;
+    resetPan();
   }
 }
 
 function goToIndex(index: number) {
   currentIndex.value = index;
+  zoomLevel.value = 1;
+  resetPan();
+}
+
+function zoomIn() {
+  zoomLevel.value = Math.min(maxZoom, Number((zoomLevel.value + zoomStep).toFixed(2)));
+}
+
+function zoomOut() {
+  zoomLevel.value = Math.max(minZoom, Number((zoomLevel.value - zoomStep).toFixed(2)));
+  if (zoomLevel.value === minZoom) resetPan();
+}
+
+function resetZoom() {
+  zoomLevel.value = 1;
+  resetPan();
+}
+
+function constrainPan(x: number, y: number) {
+  const viewer = viewerRef.value;
+  const poster = posterRef.value;
+  if (!viewer || !poster) return { x, y };
+
+  const viewerStyle = window.getComputedStyle(viewer);
+  const availableWidth = viewer.clientWidth - parseFloat(viewerStyle.paddingLeft) - parseFloat(viewerStyle.paddingRight);
+  const availableHeight = viewer.clientHeight - parseFloat(viewerStyle.paddingTop) - parseFloat(viewerStyle.paddingBottom);
+  const maxX = Math.max(0, (poster.offsetWidth * zoomLevel.value - availableWidth) / 2);
+  const maxY = Math.max(0, (poster.offsetHeight * zoomLevel.value - availableHeight) / 2);
+
+  return {
+    x: Math.min(maxX, Math.max(-maxX, x)),
+    y: Math.min(maxY, Math.max(-maxY, y)),
+  };
+}
+
+function startPan(event: PointerEvent) {
+  if (zoomLevel.value <= minZoom) return;
+  event.preventDefault();
+  isDragging.value = true;
+  dragStart.value = {
+    pointerX: event.clientX,
+    pointerY: event.clientY,
+    panX: panOffset.value.x,
+    panY: panOffset.value.y,
+  };
+  (event.currentTarget as HTMLDivElement).setPointerCapture(event.pointerId);
+}
+
+function movePan(event: PointerEvent) {
+  if (!isDragging.value) return;
+  panOffset.value = constrainPan(
+    dragStart.value.panX + event.clientX - dragStart.value.pointerX,
+    dragStart.value.panY + event.clientY - dragStart.value.pointerY,
+  );
+}
+
+function endPan(event: PointerEvent) {
+  if (!isDragging.value) return;
+  isDragging.value = false;
+  const target = event.currentTarget as HTMLDivElement;
+  if (target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId);
 }
 
 function handleKeydown(event: KeyboardEvent) {
@@ -51,6 +132,16 @@ function handleKeydown(event: KeyboardEvent) {
       break;
     case 'f':
       toggleFullscreen();
+      break;
+    case '+':
+    case '=':
+      zoomIn();
+      break;
+    case '-':
+      zoomOut();
+      break;
+    case '0':
+      resetZoom();
       break;
   }
 }
@@ -119,6 +210,8 @@ watch(() => props.isOpen, (newVal) => {
     document.addEventListener('keydown', handleKeydown);
     document.body.style.overflow = 'hidden';
     currentIndex.value = 0;
+    zoomLevel.value = 1;
+    resetPan();
   } else {
     document.removeEventListener('keydown', handleKeydown);
     document.body.style.overflow = '';
@@ -130,7 +223,7 @@ watch(() => props.isOpen, (newVal) => {
   <Transition name="modal-fade">
     <div v-if="isOpen" class="fixed inset-0 z-[2000] flex items-center justify-center p-4" @click.self="closeModal">
       <!-- Backdrop -->
-      <div class="absolute inset-0 bg-black/25 backdrop-blur-[2px]" />
+      <div class="absolute inset-0 bg-black/25 backdrop-blur-[2px]" @click="closeModal" />
 
       <!-- Modal window -->
       <div
@@ -199,14 +292,59 @@ watch(() => props.isOpen, (newVal) => {
         <div class="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-12 md:overflow-hidden">
           <!-- Left: carousel viewer -->
           <div class="flex min-h-0 flex-col justify-between border-b border-[#f3f4f6] bg-[#f4f7f9] dark:border-[#30363d] dark:bg-[#1c2333] md:col-span-7 md:border-b-0 md:border-r">
-            <div class="relative flex min-h-[320px] flex-1 items-center justify-center overflow-auto px-5 py-[62px]">
+            <div ref="viewerRef" class="relative flex min-h-[320px] flex-1 items-center justify-center overflow-auto px-5 py-[62px]">
+              <div class="absolute right-3 top-3 z-20 flex items-center gap-1 rounded-lg border border-[#e5e7eb] bg-white/95 p-1 shadow-md backdrop-blur dark:border-[#30363d] dark:bg-[#21262d]/95">
+                <button
+                  type="button"
+                  class="rounded-md px-2 py-1 text-sm font-semibold text-[#303841] hover:bg-[#f3f4f6] disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-200 dark:hover:bg-[#30363d]"
+                  aria-label="Perkecil gambar"
+                  title="Perkecil (-)"
+                  :disabled="zoomLevel <= minZoom"
+                  @click="zoomOut"
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  class="min-w-12 rounded-md px-1 py-1 text-xs font-medium text-[#4b5563] hover:bg-[#f3f4f6] dark:text-slate-300 dark:hover:bg-[#30363d]"
+                  aria-label="Atur ulang zoom"
+                  title="Atur ulang zoom (0)"
+                  @click="resetZoom"
+                >
+                  {{ Math.round(zoomLevel * 100) }}%
+                </button>
+                <button
+                  type="button"
+                  class="rounded-md px-2 py-1 text-sm font-semibold text-[#303841] hover:bg-[#f3f4f6] disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-200 dark:hover:bg-[#30363d]"
+                  aria-label="Perbesar gambar"
+                  title="Perbesar (+)"
+                  :disabled="zoomLevel >= maxZoom"
+                  @click="zoomIn"
+                >
+                  +
+                </button>
+                <span v-if="zoomLevel > minZoom" class="hidden px-2 text-[11px] font-medium text-[#6b7280] sm:inline dark:text-slate-400">
+                  Seret gambar untuk menggeser
+                </span>
+              </div>
+
               <!-- Poster -->
-              <div class="w-full max-w-[440px] rounded-lg border border-[#e5e7eb]/80 bg-white p-px shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#30363d] dark:bg-[#161b22]">
+              <div
+                ref="posterRef"
+                class="w-full max-w-[440px] rounded-lg border border-[#e5e7eb]/80 bg-white p-px shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-[#30363d] dark:bg-[#161b22]"
+                :class="zoomLevel > minZoom ? (isDragging ? 'cursor-grabbing transition-none' : 'cursor-grab transition-transform duration-200') : ''"
+                :style="{ transform: `translate(${panOffset.x}px, ${panOffset.y}px) scale(${zoomLevel})`, touchAction: zoomLevel > minZoom ? 'none' : 'auto' }"
+                @pointerdown="startPan"
+                @pointermove="movePan"
+                @pointerup="endPan"
+                @pointercancel="endPan"
+              >
                 <img
                   v-if="infographic"
                   :src="infographic.imageUrls[currentIndex]"
                   :alt="`${infographic.title} - Halaman ${currentIndex + 1} dari ${infographic.imageUrls.length}`"
-                  class="max-h-[55vh] w-full rounded-[7px] object-contain md:max-h-[480px]"
+                  class="max-h-[55vh] w-full select-none rounded-[7px] object-contain md:max-h-[480px]"
+                  draggable="false"
                 />
               </div>
 

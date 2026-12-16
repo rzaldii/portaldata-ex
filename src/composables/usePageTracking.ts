@@ -13,7 +13,7 @@ export function initPageTracking(router: Router) {
 
   // Track page views on route change
   router.afterEach((to) => {
-    currentPath = to.fullPath;
+    currentPath = to.path;
     trackCurrentPage();
   });
 }

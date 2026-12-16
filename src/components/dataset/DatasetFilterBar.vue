@@ -80,11 +80,6 @@ const hasActiveFilters = computed(() =>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <BaseSelect :model-value="category" @update:model-value="emit('update:category', $event)"
         :options="categoryOptions" />
-      <!-- <BaseSelect
-        :model-value="agency"
-        @update:model-value="emit('update:agency', $event)"
-        :options="agencyOptions"
-      /> -->
       <BaseSelect :model-value="year" @update:model-value="emit('update:year', $event)" :options="yearOptions" />
       <BaseSelect :model-value="sort" @update:model-value="emit('update:sort', $event)" :options="sortOptions" />
     </div>

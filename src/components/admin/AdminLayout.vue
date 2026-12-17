@@ -15,7 +15,7 @@ async function handleLogout() {
 <template>
   <div class="min-h-screen bg-[#f2f1ef] flex flex-col">
     <!-- Header -->
-    <header class="bg-white border-b border-[#e8e7e4] px-4 py-2">
+    <header class="sticky top-0 z-[60] bg-white border-b border-[#e8e7e4] px-4 py-2">
       <div class="flex items-center justify-between gap-4">
         <RouterLink to="/" class="flex items-center gap-2 px-2 shrink-0">
           <img src="/images/logo/kabupaten-malang.png" alt="" class="size-[44px] object-contain" />
@@ -45,9 +45,9 @@ async function handleLogout() {
       </div>
     </header>
 
-    <div class="flex flex-1 min-h-0">
+    <div class="flex flex-1 min-h-0 lg:pl-[288px]">
       <!-- Sidebar -->
-      <aside class="hidden lg:flex w-[288px] shrink-0 bg-white border-r border-[#c5c6cd] flex-col">
+      <aside class="fixed top-[60px] left-0 bottom-0 w-[288px] shrink-0 bg-white border-r border-[#c5c6cd] flex-col overflow-y-auto z-[40] hidden lg:flex">
         <div class="p-4">
           <p class="px-2 text-xs font-semibold uppercase tracking-[0.6px] leading-4 text-[#75777d]">Menu Utama</p>
           <nav class="mt-2 flex flex-col gap-2">
@@ -115,7 +115,8 @@ async function handleLogout() {
 
     <!-- Footer -->
     <footer class="bg-white border-t border-[#e8e7e4]">
-      <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-16 py-12 flex flex-wrap items-center justify-between gap-6">
+      <div class="max-w-[1280px] mx-auto px-4 py-12 flex flex-wrap items-center justify-between gap-6">
+        <div class="h-4 w-20"></div>
         <p class="text-xl font-bold leading-7 text-[#111827]">PortalData</p>
         <nav class="flex gap-6">
           <RouterLink to="/tentang" class="text-xs font-medium leading-[14px] text-[#4b5563] underline">Tentang Kami</RouterLink>
